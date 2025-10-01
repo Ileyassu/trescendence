@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Transcendence</title>
+    <style>
+        /* --- Google Font --- */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400&display=swap');
+
+        /* --- CSS Reset & Body Styling --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0f0c29; /* Dark purple-blue background */
+            background-image: linear-gradient(to top, #0f0c29, #302b63, #24243e);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden; /* Hide scrollbars */
+        }
+
+        /* --- Main Container --- */
+        .welcome-container {
+            text-align: center;
+            padding: 2rem;
+            animation: fadeIn 2s ease-in-out;
+        }
+
+        /* --- Text Styling --- */
+        h1 {
+            font-family: 'Orbitron', sans-serif; /* A futuristic, game-like font */
+            font-size: 4rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            /* Neon glow effect */
+            text-shadow:
+                0 0 5px #fff,
+                0 0 10px #fff,
+                0 0 20px #0077ff,
+                0 0 30px #0077ff,
+                0 0 40px #0077ff;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: #e0e0e0;
+            margin-bottom: 2rem;
+        }
+
+        /* --- Button Styling --- */
+        .enter-button {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            text-decoration: none;
+            color: #ffffff;
+            background-color: transparent;
+            border: 2px solid #00aaff;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px #00aaff, inset 0 0 10px #00aaff;
+        }
+
+        .enter-button:hover {
+            background-color: #00aaff;
+            color: #0f0c29;
+            box-shadow: 0 0 20px #00aaff, inset 0 0 10px #00aaff;
+        }
+
+        /* --- Animation --- */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="welcome-container">
+        <h1>Transcendence</h1>
+        <h3>The ultimate Pong experience awaits.</h3>
+        <a href="#" class="enter-button">ENTER</a>
+    </div>
+
+</body>
+</html>
