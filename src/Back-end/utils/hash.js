@@ -1,13 +1,11 @@
-const hash = require ("bcrypt")
+const hash = require("bcrypt");
 
-function hashPassword (password)
-{
-	return (hash.hashSync(password, 10));
+function hashPassword(password) {
+	return hash.hashSync(password, 10);
 }
 
-function comparePassword (password, hashedPassword)
-{
-	return (hash.compareSync(password, hashedPassword));
+function comparePassword(password, hashedPassword) {
+	return hash.compareSync(password, hashedPassword);
 }
 
 module.exports = { hashPassword, comparePassword };

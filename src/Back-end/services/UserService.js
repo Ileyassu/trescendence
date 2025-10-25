@@ -1,71 +1,143 @@
-const db = require ("../db/db_config");
-const hash = require ("../utils/hash");
-const path = require ("path");
-const fs = require ("fs");
+const db = require("../db/db_config");
+const path = require("path");
+const fs = require("fs");
+const hash = require("../utils/hash");
 
-function getAllUsers () {
-	return db.prepare ("SELECT id, username, image_url FROM users").all ();
+function getAllUsers() {
+	return db
+		.prepare(
+			"SELECT id, username, email, matches_played, matches_won, scores_count, image_url FROM users"
+		)
+		.all();
 }
 
-function getUserById (id) {
-	return db.prepare("SELECT id, username, image_url FROM users WHERE id = ?").get(id);
+function getUserById(id) {
+	return db
+		.prepare(
+			"SELECT id, username, email, matches_played, matches_won, scores_count, image_url FROM users WHERE id = ?"
+		)
+		.get(id);
 }
 
-// Create a user; expects raw password hash (caller should hash beforehand if needed)
-// Throws an object { code: 'USER_EXISTS' } if username is taken
-function createUser (userName, password) {
+function getUserByUsername(username) {
+	return db
+		.prepare(
+			"SELECT id, username, email, matches_played, matches_won, scores_count FROM users WHERE username = ?"
+		)
+		.get(username);
+}
+
+function getUserByPartOfUsername(username) {
+	const users = db.prepare("SELECT id, username FROM users").all();
+	return users.filter((u) => u.username.includes(username));
+}
+
+function createUser(userName, password, email) {
 	try {
 		if (!fs.existsSync(path.join(__dirname, "../../../uploads/"))) {
 			fs.mkdirSync(path.join(__dirname, "../../../uploads/"));
 		}
-		const defaultImageUrl = path.join(__dirname, "../../../uploads/default_profile.png");
-		const passwordHash = hash.hashPassword (password);
-		const stmt = db.prepare ("INSERT INTO users (username, password_hash, image_url) VALUES (?, ?, ?)");
-		const info = stmt.run (userName, passwordHash, defaultImageUrl);
+		const defaultImageUrl = path.join(
+			__dirname,
+			"../../../uploads/default_profile.png"
+		);
+		const passwordHash = hash.hashPassword(password);
+		const stmt = db.prepare(
+			"INSERT INTO users (username, email, password_hash, image_url) VALUES (?, ?, ?, ?)"
+		);
+		const info = stmt.run(userName, email, passwordHash, defaultImageUrl);
 
-		return getUserById (info.lastInsertRowid);
-	}
-	catch (err) {
-		if (err && err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
-			throw { code: 'USER_EXISTS', message: 'Username already taken' };
+		return getUserById(info.lastInsertRowid);
+	} catch (err) {
+		if (err && err.code === "SQLITE_CONSTRAINT_UNIQUE") {
+			throw { code: "USER_EXISTS", message: "Username already taken" };
 		}
 		throw err;
 	}
 }
 
-function deleteUser (id, password) {
-	const user = db.prepare ("SELECT * FROM users WHERE id = ?").get (id);
+function deleteUser(id, password) {
+	const user = db.prepare("SELECT * FROM users WHERE id = ?").get(id);
 	if (!user) {
-		throw { code: 'NO_USER', message: 'No such user' };
+		throw { code: "NO_USER", message: "No such user" };
 	}
-	if (!hash.comparePassword (password, user.password_hash)) {
-		throw { code: 'WRONG_PASSWORD', message: 'Incorrect password' };
+	if (!hash.comparePassword(password, user.password_hash)) {
+		throw { code: "WRONG_PASSWORD", message: "Incorrect password" };
 	}
-	db.prepare ("DELETE FROM users WHERE id = ?").run (id);
-	return { code: 'NO_CONTENT', message: 'User deleted successfully' };
+	db.prepare("DELETE FROM users WHERE id = ?").run(id);
+	return { code: "NO_CONTENT", message: "User deleted successfully" };
 }
 
-function loginUser (username, password, fastify){
-	const user = db.prepare ("SELECT * FROM users WHERE username = ?").get (username);
+function loginUser(username, password, fastify) {
+	const user = db.prepare("SELECT * FROM users WHERE username = ?").get(username);
 	if (!user) {
-		throw { code: 'NO_USER', message: 'No such user' };
+		throw { code: "NO_USER", message: "No such user" };
 	}
-	if (!hash.comparePassword (password, user.password_hash)) {
-		throw { code: 'WRONG_PASSWORD', message: 'Incorrect password' };
+	if (!hash.comparePassword(password, user.password_hash)) {
+		throw { code: "WRONG_PASSWORD", message: "Incorrect password" };
 	}
-	const token = fastify.jwt.sign({ id: user.id, username: user.username, role: 'user', }, { expiresIn: '1h' });
+	const token = fastify.jwt.sign(
+		{ id: user.id, username: user.username, role: "user" },
+		{ expiresIn: "1h" }
+	);
 
-	return { token: token };
+	return { token: token, success: true, id: user.id };
 }
 
-function updateUserImage (id, imageUrl) {
-	const user = db.prepare ("SELECT image_url FROM users WHERE id = ?").get (id);
+function updateUserImage(id, imageUrl) {
+	const user = db.prepare("SELECT image_url FROM users WHERE id = ?").get(id);
 	if (!user) {
-		throw { code: 'NO_USER', message: 'No such user' };
+		throw { code: "NO_USER", message: "No such user" };
 	}
-	const stmt = db.prepare ("UPDATE users SET image_url = ? WHERE id = ?");
-	stmt.run (imageUrl, id);
-	return getUserById (id);
+	const stmt = db.prepare("UPDATE users SET image_url = ? WHERE id = ?");
+	stmt.run(imageUrl, id);
+	return getUserById(id);
 }
 
-module.exports = { getAllUsers, getUserById, createUser, deleteUser, loginUser, updateUserImage };
+function followUser(followerId, followedId) {
+	if (followerId === followedId) {
+		throw { code: "CANNOT_FOLLOW_SELF", message: "Cannot follow yourself" };
+	}
+	db.prepare("INSERT INTO followers (follower_id, followed_id) VALUES (?, ?)").run(
+		followerId,
+		followedId
+	);
+	return { code: "NO_CONTENT", message: "Followed successfully" };
+}
+
+function unfollowUser(followerId, followedId) {
+	db.prepare("DELETE FROM followers WHERE follower_id = ? AND followed_id = ?").run(
+		followerId,
+		followedId
+	);
+	return { code: "NO_CONTENT", message: "Unfollowed successfully" };
+}
+
+function getFollowers(userId) {
+	return db
+		.prepare(
+			`
+		SELECT u.id, u.username
+		FROM users u
+		JOIN followers f ON u.id = f.follower_id
+		WHERE f.followed_id = ?
+	`
+		)
+		.all(userId);
+}
+
+module.exports = {
+	fs,
+	path,
+	getAllUsers,
+	getUserById,
+	createUser,
+	deleteUser,
+	loginUser,
+	updateUserImage,
+	followUser,
+	unfollowUser,
+	getFollowers,
+	getUserByPartOfUsername,
+	getUserByUsername
+};

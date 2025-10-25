@@ -1,16 +1,51 @@
 CREATE TABLE IF NOT EXISTS users (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	username TEXT NOT NULL UNIQUE,
+	email TEXT NOT NULL UNIQUE,
 	password_hash TEXT NOT NULL,
-	image_url TEXT
+	bio TEXT DEFAULT NULL,
+	image_url TEXT,
+	matches_played INTEGER DEFAULT 0,
+	matches_won INTEGER DEFAULT 0,
+	scores_count INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS followers (
+	follower_id INTEGER NOT NULL,
+	followed_id INTEGER NOT NULL,
+	PRIMARY KEY (follower_id, followed_id),
+	FOREIGN KEY (follower_id) REFERENCES users(id),
+	FOREIGN KEY (followed_id) REFERENCES users(id)
 );
 
 CREATE TABLE IF NOT EXISTS matches (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	player1_id INTEGER NOT NULL,
 	player2_id INTEGER NOT NULL,
+	player1_score INTEGER DEFAULT 0,
+	player2_score INTEGER DEFAULT 0,
 	winner_id INTEGER,
 	FOREIGN KEY (player1_id) REFERENCES users(id),
 	FOREIGN KEY (player2_id) REFERENCES users(id),
 	FOREIGN KEY (winner_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS chats (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	user1_id INTEGER NOT NULL,
+	user2_id INTEGER NOT NULL,
+	FOREIGN KEY(user1_id) REFERENCES users(id),
+	FOREIGN KEY(user2_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	chat_id INTEGER NOT NULL,
+	sender_id INTEGER NOT NULL,
+	recever_id INTEGER NOT NULL,
+	message_content TEXT NOT NULL,
+	time DATETIME DEFAULT CURRENT_TIMESTAMP,
+	FOREIGN KEY(chat_id) REFERENCES chats(id),
+	FOREIGN KEY(sender_id) REFERENCES users(id),
+	FOREIGN KEY(recever_id) REFERENCES users(id)
 );
