@@ -2,6 +2,7 @@ const db = require("../db/db_config");
 const path = require("path");
 const fs = require("fs");
 const hash = require("../utils/hash");
+const Fa2 = require("../utils/2fa");
 
 function getAllUsers() {
 	return db
@@ -14,7 +15,7 @@ function getAllUsers() {
 function getUserById(id) {
 	return db
 		.prepare(
-			"SELECT id, username, email, matches_played, matches_won, scores_count, image_url FROM users WHERE id = ?"
+			"SELECT id, username, email, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret FROM users WHERE id = ?"
 		)
 		.get(id);
 }
@@ -22,7 +23,7 @@ function getUserById(id) {
 function getUserByUsername(username) {
 	return db
 		.prepare(
-			"SELECT id, username, email, matches_played, matches_won, scores_count FROM users WHERE username = ?"
+			"SELECT id, username, email, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret FROM users WHERE username = ?"
 		)
 		.get(username);
 }
@@ -34,6 +35,17 @@ function getUserByPartOfUsername(username) {
 
 function createUser(userName, password, email) {
 	try {
+		if (userName.length < 3 || password.length < 6) {
+			throw { code: "INVALID_INPUT", message: "Username or password too short" };
+		}
+
+		if (userName.includes(" ") || userName.includes('\t') || userName.includes('\n') || password.includes(" ") || password.includes('\t') || password.includes('\n')) {
+			throw { code: "INVALID_INPUT", message: "Username or password cannot contain spaces" };
+		}
+
+		if (userName.length > 10){
+			throw { code: "INVALID_INPUT", message: "Username too long" };
+		}
 		if (!fs.existsSync(path.join(__dirname, "../../../uploads/"))) {
 			fs.mkdirSync(path.join(__dirname, "../../../uploads/"));
 		}
@@ -78,10 +90,10 @@ function loginUser(username, password, fastify) {
 	}
 	const token = fastify.jwt.sign(
 		{ id: user.id, username: user.username, role: "user" },
-		{ expiresIn: "1h" }
+		{ expiresIn: "24h" }
 	);
 
-	return { token: token, success: true, id: user.id };
+	return { token: token, success: true, id: user.id, TwoFAEnabled: user.two_factor_enabled };
 }
 
 function updateUserImage(id, imageUrl) {
@@ -126,6 +138,32 @@ function getFollowers(userId) {
 		.all(userId);
 }
 
+async function enableTwoFactorAuth(userId) {
+	const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+	const stmt = db.prepare("UPDATE users SET two_factor_enabled = 1 WHERE id = ?");
+	stmt.run(userId);
+	const secret = Fa2.generate2FASecret(user.username);
+	const stmt2 = db.prepare("UPDATE users SET two_factor_secret = ? WHERE id = ?");
+	stmt2.run(secret.base32, userId);
+	const qrcode = await Fa2.generate2FAQRCode(secret);
+	return { code: "ACTIVATED", message: "Two-factor authentication enabled", qrcode : qrcode}
+}
+
+function disableTwoFactorAuth(userId) {
+	const stmt = db.prepare("UPDATE users SET two_factor_enabled = 0 WHERE id = ?");
+	stmt.run(userId);
+	const stmt2 = db.prepare("UPDATE users SET two_factor_secret = NULL WHERE id = ?");
+	stmt2.run(userId);
+}
+
+function verifyUserPassword(userId, password) {
+	const user = db.prepare("SELECT password_hash FROM users WHERE id = ?").get(userId);
+	if (!user) {
+		return false;
+	}
+	return hash.comparePassword(password, user.password_hash);
+}
+
 module.exports = {
 	fs,
 	path,
@@ -139,5 +177,8 @@ module.exports = {
 	unfollowUser,
 	getFollowers,
 	getUserByPartOfUsername,
-	getUserByUsername
+	getUserByUsername,
+	enableTwoFactorAuth,
+	disableTwoFactorAuth,
+	verifyUserPassword,
 };

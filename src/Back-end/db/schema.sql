@@ -4,7 +4,9 @@ CREATE TABLE IF NOT EXISTS users (
 	email TEXT NOT NULL UNIQUE,
 	password_hash TEXT NOT NULL,
 	bio TEXT DEFAULT NULL,
-	image_url TEXT,
+	two_factor_enabled BOOLEAN DEFAULT 0,
+	two_factor_secret TEXT DEFAULT NULL,
+	image_url TEXT NOT NULL,
 	matches_played INTEGER DEFAULT 0,
 	matches_won INTEGER DEFAULT 0,
 	scores_count INTEGER DEFAULT 0
@@ -13,9 +15,19 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS followers (
 	follower_id INTEGER NOT NULL,
 	followed_id INTEGER NOT NULL,
+	created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 	PRIMARY KEY (follower_id, followed_id),
-	FOREIGN KEY (follower_id) REFERENCES users(id),
-	FOREIGN KEY (followed_id) REFERENCES users(id)
+	FOREIGN KEY (follower_id) REFERENCES users(id) ON DELETE CASCADE,
+	FOREIGN KEY (followed_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS blockers (
+	blocker_id INTEGER NOT NULL,
+	blocked_id INTEGER NOT NULL,
+	created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY (blocker_id, blocked_id),
+	FOREIGN KEY (blocker_id) REFERENCES users(id) ON DELETE CASCADE,
+	FOREIGN KEY (blocked_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS matches (
@@ -25,6 +37,7 @@ CREATE TABLE IF NOT EXISTS matches (
 	player1_score INTEGER DEFAULT 0,
 	player2_score INTEGER DEFAULT 0,
 	winner_id INTEGER,
+	time DATETIME DEFAULT CURRENT_TIMESTAMP,
 	FOREIGN KEY (player1_id) REFERENCES users(id),
 	FOREIGN KEY (player2_id) REFERENCES users(id),
 	FOREIGN KEY (winner_id) REFERENCES users(id)
@@ -42,10 +55,10 @@ CREATE TABLE IF NOT EXISTS messages (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	chat_id INTEGER NOT NULL,
 	sender_id INTEGER NOT NULL,
-	recever_id INTEGER NOT NULL,
+	receiver_id INTEGER NOT NULL,
 	message_content TEXT NOT NULL,
 	time DATETIME DEFAULT CURRENT_TIMESTAMP,
 	FOREIGN KEY(chat_id) REFERENCES chats(id),
 	FOREIGN KEY(sender_id) REFERENCES users(id),
-	FOREIGN KEY(recever_id) REFERENCES users(id)
+	FOREIGN KEY(receiver_id) REFERENCES users(id)
 );

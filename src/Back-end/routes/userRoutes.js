@@ -48,6 +48,15 @@ async function userRoutes(fastify) {
 
 	// get followers
 	fastify.get("/users/:id/followers", { preHandler: [fastify.authenticate] }, controller.getFollowers);
+
+	// enable 2FA
+	fastify.post("/users/:id/2fa/enable", { preHandler: [fastify.authenticate] }, controller.enableTwoFactorAuth);
+
+	// disable 2FA
+	fastify.post("/users/:id/2fa/disable", { preHandler: [fastify.authenticate] }, controller.disableTwoFactorAuth);
+
+	// verify 2FA (no auth needed - this is part of login)
+	fastify.post("/users/:id/2fa/verify", controller.verifyTwoFactorAuth);
 }
 
 module.exports = userRoutes;

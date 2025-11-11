@@ -1,4 +1,5 @@
 const UserService = require("../services/UserService");
+const Fa2 = require("../utils/2fa");
 
 function getMain(request, reply)
 {
@@ -79,6 +80,13 @@ function loginUser(request, reply)
 	try
 	{
 		const user = UserService.loginUser(username, password, request.server);
+		if (user.TwoFAEnabled) {
+			return reply.send({
+				id: user.id,
+				success: true,
+				two_factor_required: true
+			});
+		}
 		return reply.send(user);
 	}
 	catch (err)
@@ -370,6 +378,95 @@ function searchUsersByUsername(request, reply)
 	}
 }
 
+async function enableTwoFactorAuth(request, reply) {
+	const { id } = request.params;
+
+	// Security: Verify user can only enable their own 2FA
+	if (request.user.id !== parseInt(id)) {
+		return reply.code(403).send({ error: 'Forbidden: You can only enable 2FA for your own account' });
+	}
+
+	try {
+		const user = UserService.getUserById(id);
+		if (!user) {
+			return reply.code(404).send({ error: 'User not found' });
+		}
+		if (user.two_factor_enabled) {
+			return reply.code(400).send({ error: '2FA is already enabled' });
+		}
+		return reply.code(201).send(await UserService.enableTwoFactorAuth(id));
+	} catch (err) {
+		console.error('Error enabling 2FA:', err);
+		return reply.code(500).send({ error: 'internal error' });
+	}
+}
+
+async function disableTwoFactorAuth(request, reply) {
+	const { id } = request.params;
+	const { password } = request.body;
+
+	// Security: Verify user can only disable their own 2FA
+	if (request.user.id !== parseInt(id)) {
+		return reply.code(403).send({ error: 'Forbidden: You can only disable 2FA for your own account' });
+	}
+
+	if (!password) {
+		return reply.code(400).send({ error: 'Password required to disable 2FA' });
+	}
+
+	try {
+		const user = UserService.getUserById(id);
+		if (!user) {
+			return reply.code(404).send({ error: 'User not found' });
+		}
+
+		// Verify password before disabling 2FA
+		if (!UserService.verifyUserPassword(id, password)) {
+			return reply.code(401).send({ error: 'Invalid password' });
+		}
+
+		UserService.disableTwoFactorAuth(id);
+		return reply.code(200).send({ message: '2FA disabled successfully' });
+	} catch (err) {
+		console.error('Error disabling 2FA:', err);
+		return reply.code(500).send({ error: 'internal error' });
+	}
+}
+
+async function verifyTwoFactorAuth(request, reply) {
+	const { id } = request.params;
+	const { token: twoFactorToken } = request.body;
+
+	if (!twoFactorToken) {
+		return reply.code(400).send({ error: '2FA token required' });
+	}
+
+	console.log(`Verifying 2FA for user ID: ${id} with token: ${twoFactorToken}`);
+	try {
+		const user = UserService.getUserById(id);
+		if (!user) {
+			return reply.code(404).send({ error: 'User not found' });
+		}
+
+		if (!user.two_factor_enabled || !user.two_factor_secret) {
+			return reply.code(400).send({ error: '2FA is not enabled for this account' });
+		}
+
+		const isVerified = Fa2.verify2FAToken(user.two_factor_secret, twoFactorToken);
+
+		if (isVerified) {
+			const jwtToken = request.server.jwt.sign(
+				{ id: user.id, username: user.username, role: "user" },
+				{ expiresIn: "24h" });
+			return reply.send({ code: "VERIFIED", message: "Token is valid", token: jwtToken, success: true });
+		}
+		return reply.code(401).send({ error: 'Invalid 2FA token', success: false });
+	} catch (err) {
+		console.error('Error verifying 2FA token:', err);
+		return reply.code(500).send({ error: 'internal error' });
+	}
+}
+
 module.exports = {
 	getMain,
 	postUser,
@@ -386,5 +483,8 @@ module.exports = {
 	searchUsersByUsername,
 	googleLogin,
 	intraLogin,
-	githubLogin
+	githubLogin,
+	enableTwoFactorAuth,
+	disableTwoFactorAuth,
+	verifyTwoFactorAuth
 };

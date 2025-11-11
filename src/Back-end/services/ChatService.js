@@ -15,7 +15,6 @@ async function createChat(user_1, user_2) {
 
 async function getChatById(chat_id) {
 	try {
-		console.log("Retrieving chat with ID:", chat_id);
 		const stmt = db.prepare("SELECT * FROM chats WHERE id = ?");
 		const chat = stmt.get(chat_id);
 		return chat;
@@ -25,10 +24,10 @@ async function getChatById(chat_id) {
 	}
 }
 
-async function postMessage(chat_id, sender, recever, content) {
+async function postMessage(chat_id, sender, receiver, content) {
 	try {
-		const stmt = db.prepare("INSERT INTO messages (chat_id, sender_id, recever_id, message_content) VALUES (?, ?, ?, ?)");
-		const info = stmt.run(chat_id, sender, recever, content);
+		const stmt = db.prepare("INSERT INTO messages (chat_id, sender_id, receiver_id, message_content) VALUES (?, ?, ?, ?)");
+		const info = stmt.run(chat_id, sender, receiver, content);
 		return info.lastInsertRowid;
 	} catch (err) {
 		console.error("Error posting message:", err);
@@ -36,7 +35,7 @@ async function postMessage(chat_id, sender, recever, content) {
 	}
 }
 
-async function getMessages(messageId) {
+async function getMessage(messageId) {
 	try {
 		const stmt = db.prepare("SELECT * FROM messages WHERE id = ?");
 		const messages = stmt.get(messageId);
@@ -47,9 +46,21 @@ async function getMessages(messageId) {
 	}
 }
 
+async function getAllMessagesByChatId(chatId) {
+	try {
+		const stmt = db.prepare("SELECT * FROM messages WHERE chat_id = ? ORDER BY time ASC");
+		const messages = stmt.all(chatId);
+		return messages;
+	} catch (err) {
+		console.error("Error retrieving all messages for chat:", err);
+		throw err;
+	}
+}
+
 module.exports = {
 	createChat,
 	getChatById,
 	postMessage,
-	getMessages
+	getMessage,
+	getAllMessagesByChatId
 };

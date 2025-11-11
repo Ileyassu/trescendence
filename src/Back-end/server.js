@@ -18,6 +18,7 @@ dotenv.config({ path: '../../.env', quiet: true });
 const UserRoutes = require('./routes/userRoutes');
 const ChatRoutes = require('./routes/ChatRoutes');
 const GameRoutes = require('./routes/GameRoutes');
+const os = require('os');
 
 // Multipart configuration
 fastify.register(multipart, {
@@ -36,7 +37,7 @@ fastify.register(cors, {
 
 // JWT configuration
 fastify.register(jwt, {
-  secret: process.env.JWT_SECRET || 'lb3ab3'
+  secret: process.env.JWT_SECRET
 });
 
 // Authentication decorator
@@ -108,11 +109,17 @@ fastify.register(websocket);
 // Routes
 fastify.register(UserRoutes);
 fastify.register(ChatRoutes.chatRoutes);
-// fastify.register(ChatRoutes.chatWebSocketRoutes);
+fastify.register(ChatRoutes.chatWebSocketRoutes);
 fastify.register(GameRoutes);
 
 // Start server
 fastify.listen({ port: 3000, host: '0.0.0.0' }, (err, address) => {
   if (err) throw err;
-  console.log(`Server running on ${address}`);
+  const networkInterfaces = os.networkInterfaces();
+  const addresses = Object.values(networkInterfaces)
+    .flat()
+    .filter(iface => iface.family === 'IPv4' && !iface.internal)
+    .map(iface => iface.address);
+
+  console.log(`Server running on\nLocal: ${address}\nNetwork: ${address.split(':')[0]}://${addresses}:${address.split(':').pop()}`);
 });
