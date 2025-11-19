@@ -8,7 +8,6 @@ async function createChat(user_1, user_2) {
 		const info = stmt.run(user_1, user_2);
 		return info.lastInsertRowid;
 	} catch (err) {
-		console.error("Error creating chat:", err);
 		throw err;
 	}
 }
@@ -19,7 +18,6 @@ async function getChatById(chat_id) {
 		const chat = stmt.get(chat_id);
 		return chat;
 	} catch (err) {
-		console.error("Error retrieving chat by ID:", err);
 		throw err;
 	}
 }
@@ -30,7 +28,6 @@ async function postMessage(chat_id, sender, receiver, content) {
 		const info = stmt.run(chat_id, sender, receiver, content);
 		return info.lastInsertRowid;
 	} catch (err) {
-		console.error("Error posting message:", err);
 		throw err;
 	}
 }
@@ -41,7 +38,6 @@ async function getMessage(messageId) {
 		const messages = stmt.get(messageId);
 		return messages;
 	} catch (err) {
-		console.error("Error retrieving messages:", err);
 		throw err;
 	}
 }
@@ -52,7 +48,6 @@ async function getAllMessagesByChatId(chatId) {
 		const messages = stmt.all(chatId);
 		return messages;
 	} catch (err) {
-		console.error("Error retrieving all messages for chat:", err);
 		throw err;
 	}
 }

@@ -3,6 +3,7 @@ const path = require("path");
 const fs = require("fs");
 const hash = require("../utils/hash");
 const Fa2 = require("../utils/2fa");
+const { validateUsername, validatePassword, validateEmail } = require("../utils/validation");
 
 function getAllUsers() {
 	return db
@@ -35,17 +36,25 @@ function getUserByPartOfUsername(username) {
 
 function createUser(userName, password, email) {
 	try {
-		if (userName.length < 3 || password.length < 6) {
-			throw { code: "INVALID_INPUT", message: "Username or password too short" };
+		// Validate username: 3-20 chars, alphanumeric only
+		const usernameValidation = validateUsername(userName);
+		if (!usernameValidation.valid) {
+			throw { code: "INVALID_INPUT", message: usernameValidation.error };
+		}
+		userName = usernameValidation.value;
+
+		// Validate password: min 8 chars
+		const passwordValidation = validatePassword(password);
+		if (!passwordValidation.valid) {
+			throw { code: "INVALID_INPUT", message: passwordValidation.error };
 		}
 
-		if (userName.includes(" ") || userName.includes('\t') || userName.includes('\n') || password.includes(" ") || password.includes('\t') || password.includes('\n')) {
-			throw { code: "INVALID_INPUT", message: "Username or password cannot contain spaces" };
+		// Validate email: proper email format
+		const emailValidation = validateEmail(email);
+		if (!emailValidation.valid) {
+			throw { code: "INVALID_INPUT", message: emailValidation.error };
 		}
-
-		if (userName.length > 10){
-			throw { code: "INVALID_INPUT", message: "Username too long" };
-		}
+		email = emailValidation.value;
 		if (!fs.existsSync(path.join(__dirname, "../../../uploads/"))) {
 			fs.mkdirSync(path.join(__dirname, "../../../uploads/"));
 		}
@@ -107,12 +116,17 @@ function updateUserImage(id, imageUrl) {
 }
 
 function followUser(followerId, followedId) {
-	if (followerId === followedId) {
-		throw { code: "CANNOT_FOLLOW_SELF", message: "Cannot follow yourself" };
+	const { validateFollowAction } = require("../utils/validation");
+
+	// Validate both IDs and ensure they're different
+	const validation = validateFollowAction(followerId, followedId);
+	if (!validation.valid) {
+		throw { code: "INVALID_INPUT", message: validation.error };
 	}
+
 	db.prepare("INSERT INTO followers (follower_id, followed_id) VALUES (?, ?)").run(
-		followerId,
-		followedId
+		validation.value.followerId,
+		validation.value.targetId
 	);
 	return { code: "NO_CONTENT", message: "Followed successfully" };
 }
@@ -135,6 +149,28 @@ function getFollowers(userId) {
 		WHERE f.followed_id = ?
 	`
 		)
+		.all(userId);
+}
+
+function blockUser(blockerId, blockedId) {
+	db.prepare("INSERT INTO block (blocker_id, blocked_id) VALUES (?, ?)").run(
+		blockerId,
+		blockedId
+	);
+	return { code: "NO_CONTENT", message: "User blocked successfully" };
+}
+
+function unblockUser(blockerId, blockedId) {
+	db.prepare("DELETE FROM block WHERE blocker_id = ? AND blocked_id = ?").run(
+		blockerId,
+		blockedId
+	);
+	return { code: "NO_CONTENT", message: "User unblocked successfully" };
+}
+
+function getBlockedUsers(userId) {
+	return db
+		.prepare(`SELECT * FROM block WHERE blocker_id = ?`)
 		.all(userId);
 }
 
@@ -176,6 +212,9 @@ module.exports = {
 	followUser,
 	unfollowUser,
 	getFollowers,
+	blockUser,
+	unblockUser,
+	getBlockedUsers,
 	getUserByPartOfUsername,
 	getUserByUsername,
 	enableTwoFactorAuth,

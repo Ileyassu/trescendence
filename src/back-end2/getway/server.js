@@ -1,0 +1,145 @@
+const fs = require('fs');
+const fastify = require('fastify')({
+	logger: false,
+	https: {
+		key: fs.readFileSync('./certs/void-space.test-key.pem'),
+		cert: fs.readFileSync('./certs/void-space.test.pem')
+	}
+});
+const jwt = require('@fastify/jwt');
+const multipart = require('@fastify/multipart');
+const cors = require('@fastify/cors');
+const oauth2 = require('@fastify/oauth2');
+const websocket = require('@fastify/websocket');
+const rateLimit = require('@fastify/rate-limit');
+const dotenv = require('dotenv');
+
+dotenv.config({ path: '../../.env', quiet: true });
+
+const UserRoutes = require('../../Back-end/routes/UserRoutes');
+const ChatRoutes = require('../../Back-end/routes/ChatRoutes');
+const GameRoutes = require('../../Back-end/routes/GameRoutes');
+const { globalErrorHandler } = require('../../Back-end/utils/errorHandler');
+const os = require('os');
+
+// headers
+fastify.addHook('onSend', async (_request, reply) => {
+	reply.header(
+		"Content-Security-Policy",
+		[
+			"default-src 'self'",
+			"script-src 'self'",
+			"style-src 'self' 'unsafe-inline'",
+			"img-src 'self' data:",
+			`connect-src 'self' ${process.env.WS_URL || 'wss://localhost:3000'}`,
+			"frame-ancestors 'none'",
+			"base-uri 'self'"
+		].join("; ")
+	);
+	reply.header( "Strict-Transport-Security", "max-age=31536000; includeSubDomains" );
+});
+
+// Multipart configuration
+fastify.register(multipart, {
+	attachFieldsToBody: false,
+	limits: {
+		fileSize: 5 * 1024 * 1024 // 5 MB limit
+	}
+});
+
+fastify.register(rateLimit, {
+	max: 60,
+	timeWindow: '1 minute'
+});
+
+// CORS configuration
+fastify.register(cors, {
+	origin: '*',
+	methods: ['GET', 'POST', 'PUT', 'DELETE'],
+	allowedHeaders: ['Content-Type', 'Authorization']
+});
+
+// JWT configuration
+fastify.register(jwt, {
+	secret: process.env.JWT_SECRET
+});
+
+// Authentication decorator
+fastify.decorate('authenticate', async (req, reply) => {
+	await req.jwtVerify();
+});
+
+
+// Google OAuth2
+fastify.register(oauth2, {
+	name: 'googleOAuth2',
+	credentials: {
+		client: {
+			id: process.env.GOOGLE_CLIENT_ID,
+			secret: process.env.GOOGLE_CLIENT_SECRET
+		},
+		auth: oauth2.GOOGLE_CONFIGURATION
+	},
+	scope: ['profile', 'email'],
+	startRedirectPath: '/login/auth/google',
+	callbackUri: 'https://localhost:3000/login/auth/google/callback'
+});
+
+// 42 Intra OAuth2
+fastify.register(oauth2, {
+	name: '42IntraOAuth2',
+	credentials: {
+		client: {
+			id: process.env.INTRA_CLIENT_ID,
+			secret: process.env.INTRA_CLIENT_SECRET
+		},
+		auth: {
+			authorizeHost: 'https://api.intra.42.fr',
+			authorizePath: '/oauth/authorize',
+			tokenHost: 'https://api.intra.42.fr',
+			tokenPath: '/oauth/token'
+		}
+	},
+	scope: ['public'],
+	startRedirectPath: '/login/auth/42',
+	callbackUri: 'https://localhost:3000/login/auth/42/callback'
+});
+
+// GitHub OAuth2
+fastify.register(oauth2, {
+	name: 'githubOAuth2',
+	credentials: {
+		client: {
+			id: process.env.GITHUB_CLIENT_ID,
+			secret: process.env.GITHUB_CLIENT_SECRET
+		},
+		auth: oauth2.GITHUB_CONFIGURATION
+	},
+	scope: ['user'],
+	startRedirectPath: '/login/auth/github',
+	callbackUri: 'https://localhost:3000/login/auth/github/callback'
+});
+
+// WebSocket support
+fastify.register(websocket);
+
+// Global error handler
+fastify.setErrorHandler(globalErrorHandler);
+
+// Routes
+fastify.register(UserRoutes);
+fastify.register(ChatRoutes.chatRoutes);
+fastify.register(ChatRoutes.chatWebSocketRoutes);
+fastify.register(GameRoutes);
+
+// Start server
+fastify.listen({ port: 3000, host: '0.0.0.0' }, (err, address) => {
+	if (err) throw err;
+	const networkInterfaces = os.networkInterfaces();
+	const addresses = Object.values(networkInterfaces)
+		.flat()
+		.filter(iface => iface.family === 'IPv4' && !iface.internal)
+		.map(iface => iface.address);
+
+	console.log(`🚀 Server running on\n✨ \x1b[1m\x1b[34mLocal:\x1b[0m ${address}\n🌐 \x1b[1m\x1b[32mNetwork:\x1b[0m ${address.split(':')[0]}://${addresses}:${address.split(':').pop()}`);
+});

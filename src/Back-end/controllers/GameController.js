@@ -1,30 +1,53 @@
 const GameService = require("../services/GameService");
+const { validateMatchId, validateScore, validateUserId } = require("../utils/validation");
+const { ValidationError, NotFoundError } = require("../utils/errorHandler");
+const time = require("../utils/time");
+
+const green = '\x1b[32m';
+const reset = '\x1b[0m';
+const bold = '\x1b[1m';
 
 async function createMatch(request, reply) {
 	const player1Id = request.body.player1Id;
 	const player2Id = request.body.player2Id;
-	if (!player1Id || !player2Id) {
-		return reply.code(400).send({ error: "player1Id and player2Id are required" });
+
+	if (!player1Id || !player2Id)
+		throw ValidationError("player1Id and player2Id are required");
+
+	// Validate both player IDs (must be numbers)
+	const player1Validation = validateUserId(player1Id, 'player1Id');
+	if (!player1Validation.valid)
+		throw ValidationError(player1Validation.error);
+
+	const player2Validation = validateUserId(player2Id, 'player2Id');
+	if (!player2Validation.valid)
+		throw ValidationError(player2Validation.error);
+
+	// Prevent match with yourself
+	if (player1Validation.value === player2Validation.value) {
+		throw ValidationError("Cannot create match with yourself");
 	}
-	try {
-		const match = await GameService.createMatch(player1Id, player2Id);
-		return reply.code(201).send({ match: match });
-	} catch (error) {
-		return reply.code(500).send({ error: "Failed to create match", details: error });
-	}
+
+	const match = await GameService.createMatch(player1Validation.value, player2Validation.value);
+	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Match created - Match ID: ${match.id}, Player1: ${player1Validation.value}, Player2: ${player2Validation.value}${reset}`);
+	return reply.code(201).send({ match: match });
 }
 
 async function getMatchById(request, reply) {
 	const { id } = request.params;
-	if (!id) {
-		return reply.code(400).send({ error: "Match ID is required" });
-	}
-	try {
-		const res = await GameService.getMatchById(id);
-		return reply.code(200).send({ match: res });
-	} catch (error) {
-		return reply.code(404).send({ error: "Match not found", details: error });
-	}
+
+	if (!id)
+		throw ValidationError("Match ID is required");
+
+	// Validate match ID (must be a positive integer)
+	const validation = validateMatchId(id);
+	if (!validation.valid)
+		throw ValidationError(validation.error);
+
+	const res = await GameService.getMatchById(validation.value);
+	if (!res)
+		throw NotFoundError("Match not found");
+	return reply.code(200).send({ match: res });
 }
 
 async function updateMatchScore(request, reply) {
@@ -32,41 +55,55 @@ async function updateMatchScore(request, reply) {
 	const player1Score = request.body.player1Score;
 	const player2Score = request.body.player2Score;
 
-	if (!id || player1Score === undefined || player2Score === undefined) {
-		return reply.code(400).send({ error: "Match ID, player1Score and player2Score are required" });
-	}
-	try {
-		const updatedMatch = await GameService.updateMatchScore(id, player1Score, player2Score);
-		return reply.code(200).send({ match: updatedMatch });
-	} catch (error) {
-		return reply.code(500).send({ error: "Failed to update match score", details: error });
-	}
+	if (!id || player1Score === undefined || player2Score === undefined)
+		throw ValidationError("Match ID, player1Score and player2Score are required");
+
+	// Validate match ID
+	const matchIdValidation = validateMatchId(id);
+	if (!matchIdValidation.valid)
+		throw ValidationError(matchIdValidation.error);
+
+	// Validate scores (must be integers >= 0)
+	const score1Validation = validateScore(player1Score, 'player1Score');
+	if (!score1Validation.valid)
+		throw ValidationError(score1Validation.error);
+
+	const score2Validation = validateScore(player2Score, 'player2Score');
+	if (!score2Validation.valid)
+		throw ValidationError(score2Validation.error);
+
+	const updatedMatch = await GameService.updateMatchScore(
+		matchIdValidation.value,
+		score1Validation.value,
+		score2Validation.value
+	);
+	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Match score updated - Match ID: ${matchIdValidation.value}, Score: ${score1Validation.value}-${score2Validation.value}, Winner: ${updatedMatch.winner_id}${reset}`);
+	return reply.code(200).send({ match: updatedMatch });
 }
 
 async function deleteMatch(request, reply) {
 	const { id } = request.params;
-	if (!id) {
-		return reply.code(400).send({ error: "Match ID is required" });
-	}
-	try {
-		const result = await GameService.deleteMatch(id);
-		return reply.code(204).send();
-	} catch (error) {
-		return reply.code(500).send({ error: "Failed to delete match", details: error });
-	}
+	if (!id)
+		throw ValidationError("Match ID is required");
+
+	await GameService.deleteMatch(id);
+	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Match deleted - Match ID: ${id}${reset}`);
+	return reply.code(204).send();
 }
 
 async function getAllMatchesByUserId(request, reply) {
 	const { userId } = request.params;
-	if (!userId) {
-		return reply.code(400).send({ error: "User ID is required" });
-	}
-	try {
-		const matches = await GameService.getAllMatchesByUserId(userId);
-		return reply.code(200).send({ matches: matches });
-	} catch (error) {
-		return reply.code(500).send({ error: "Failed to get matches for user", details: error });
-	}
+
+	if (!userId)
+		throw ValidationError("User ID is required");
+
+	// Validate user ID
+	const validation = validateUserId(userId, 'User ID');
+	if (!validation.valid)
+		throw ValidationError(validation.error);
+
+	const matches = await GameService.getAllMatchesByUserId(validation.value);
+	return reply.code(200).send({ matches: matches });
 }
 
 module.exports = { createMatch, getMatchById, updateMatchScore, deleteMatch, getAllMatchesByUserId };
