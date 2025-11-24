@@ -1,0 +1,33 @@
+services:
+    back-end:
+        build: ./Back-end
+        container_name: back-end
+        ports:
+          - "3000:3000"
+        env_file:
+            - ../.env
+        networks:
+            - ft_transcendence
+        volumes:
+            - db_volume:/db
+            - uploads_volume:/uploads
+            - ./Back-end:/app
+        restart: always
+
+volumes:
+    db_volume:
+        driver: local
+        driver_opts:
+            type: 'none'
+            o: 'bind'
+            device: '/home/abdelilah/data/db'
+    uploads_volume:
+        driver: local
+        driver_opts:
+            type: 'none'
+            o: 'bind'
+            device: '/home/abdelilah/data/uploads'
+
+networks:
+    ft_transcendence:
+        driver: bridge

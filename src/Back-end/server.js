@@ -14,12 +14,12 @@ const websocket = require('@fastify/websocket');
 const rateLimit = require('@fastify/rate-limit');
 const dotenv = require('dotenv');
 
-dotenv.config({ path: '../../.env', quiet: true });
+dotenv.config({ quiet: true });
 
-const UserRoutes = require('../../Back-end/routes/UserRoutes');
-const ChatRoutes = require('../../Back-end/routes/ChatRoutes');
-const GameRoutes = require('../../Back-end/routes/GameRoutes');
-const { globalErrorHandler } = require('../../Back-end/utils/errorHandler');
+const UserRoutes = require('./routes/UserRoutes');
+const ChatRoutes = require('./routes/ChatRoutes');
+const GameRoutes = require('./routes/GameRoutes');
+const { globalErrorHandler } = require('./utils/errorHandler');
 const os = require('os');
 
 // headers
@@ -54,7 +54,7 @@ fastify.register(rateLimit, {
 
 // CORS configuration
 fastify.register(cors, {
-	origin: '*',
+	origin: ['http://localhost:5173', 'https://localhost:5173'],
 	methods: ['GET', 'POST', 'PUT', 'DELETE'],
 	allowedHeaders: ['Content-Type', 'Authorization']
 });

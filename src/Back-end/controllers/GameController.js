@@ -72,13 +72,19 @@ async function updateMatchScore(request, reply) {
 	if (!score2Validation.valid)
 		throw ValidationError(score2Validation.error);
 
-	const updatedMatch = await GameService.updateMatchScore(
-		matchIdValidation.value,
-		score1Validation.value,
-		score2Validation.value
-	);
-	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Match score updated - Match ID: ${matchIdValidation.value}, Score: ${score1Validation.value}-${score2Validation.value}, Winner: ${updatedMatch.winner_id}${reset}`);
-	return reply.code(200).send({ match: updatedMatch });
+	try {
+		const updatedMatch = await GameService.updateMatchScore(
+			matchIdValidation.value,
+			score1Validation.value,
+			score2Validation.value
+		);
+		console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Match score updated - Match ID: ${matchIdValidation.value}, Score: ${score1Validation.value}-${score2Validation.value}, Winner: ${updatedMatch.winner_id}${reset}`);
+		return reply.code(200).send({ match: updatedMatch });
+	} catch (err) {
+		if (err.code === 'MATCH_NOT_FOUND')
+			throw NotFoundError('Match not found');
+		throw err;
+	}
 }
 
 async function deleteMatch(request, reply) {

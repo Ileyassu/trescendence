@@ -16,7 +16,7 @@ function getAllUsers() {
 function getUserById(id) {
 	return db
 		.prepare(
-			"SELECT id, username, email, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret FROM users WHERE id = ?"
+			"SELECT id, username, email, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
 		)
 		.get(id);
 }
@@ -24,7 +24,7 @@ function getUserById(id) {
 function getUserByUsername(username) {
 	return db
 		.prepare(
-			"SELECT id, username, email, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret FROM users WHERE username = ?"
+			"SELECT id, username, email, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
 		)
 		.get(username);
 }

@@ -18,7 +18,7 @@ function sanitizeOAuthData(text) {
 
 function getMain(request, reply)
 {
-	const body = UserService.fs.readFileSync(__dirname + "/../../../index.html", "utf-8");
+	const body = UserService.fs.readFileSync(__dirname + "/../index.html", "utf-8");
 	reply.header("content-type", "text/html").send(body);
 }
 
