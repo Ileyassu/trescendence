@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+
+@theme {
+  --color-primary: #00d9ff; /*zr9*/
+  --color-secondary: #f0f0f0;
+  --color-primary-background: #000000;
+  --color-secondary-background: #121212; /*k7el*/
+  --color-primary-text: #1d1d1d;
+  --color-secondary-text: #878787;
+}
+
+html {
+  font-size: 112.5%; /* Makes all elements 12.5% larger */
+}
+
+body {
+  font-family: "Poppins", sans-serif;
+  background: #121212;
+}
+
+@keyframes grid {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-4rem);
+  }
+}
+
+.animate-grid {
+  animation: grid 20s linear infinite;
+}
