@@ -12,6 +12,7 @@ services:
             - db_volume:/db
             - uploads_volume:/uploads
             - ./Back-end:/app
+            - /app/node_modules
         restart: always
     front-end:
         build: ./Front-end
@@ -32,13 +33,13 @@ volumes:
         driver_opts:
             type: 'none'
             o: 'bind'
-            device: '/home/abdelilah/data/db'
+            device: '/home/ilyas/data/db'
     uploads_volume:
         driver: local
         driver_opts:
             type: 'none'
             o: 'bind'
-            device: '/home/abdelilah/data/uploads'
+            device: '/home/ilyas/data/uploads'
 
 networks:
     ft_transcendence:
