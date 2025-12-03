@@ -13,6 +13,18 @@ services:
             - uploads_volume:/uploads
             - ./Back-end:/app
         restart: always
+    front-end:
+        build: ./Front-end
+        container_name: front-end
+        ports:
+          - "5173:5173"
+        env_file:
+            - ../.env
+        networks:
+            - ft_transcendence
+        volumes:
+            - ./Front-end:/app
+        restart: always
 
 volumes:
     db_volume:

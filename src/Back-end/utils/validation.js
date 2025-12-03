@@ -5,7 +5,7 @@ function validateUsername(username) {
 	if (username.length < 3 || username.length > 20) {
 		return { valid: false, error: 'Username must be between 3 and 20 characters' };
 	}
-	if (!/^[a-zA-Z0-9]+$/.test(username)) {
+	if (!/^[a-zA-Z0-9 ]+$/.test(username)) {
 		return { valid: false, error: 'Username can only contain letters and numbers' };
 	}
 	return { valid: true, value: username };
