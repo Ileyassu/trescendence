@@ -1,21 +1,32 @@
 import { createElement, User, Settings, LogOut, Trophy, Mail } from "lucide";
+import {logout} from "./Logout"
+import { getCachedUser, getUserName } from "@/utils/api";
+
+
 
 export function ProfileIcon() {
+  const user = getCachedUser();
+  const username = user?.username;
+  const email = user?.email;
+  let profileImg = user?.image_url;
+  if (profileImg == '/uploads/default_profile.png')
+      profileImg = '/media/avatar/default-avatar.png'
+  console.log(profileImg);
   const container = (
     <div class="relative group">
       <div class="flex flex-row justify-center items-center cursor-pointer">
         <a class="mr-4" href="/profile">
           <img
-            src="/media/avatar/avatar.png"
+            src={profileImg}
             class="rounded-full w-10 h-10 object-cover border-2 border-primary/30 group-hover:border-primary transition-all duration-300"
             alt=""
           />
         </a>
-        <p class="text-secondary text-[15px] pr-2">UserName</p>
+        <p class="text-secondary text-[15px] pr-2">{(username)}</p>
         <svg
           class="w-4 h-4 text-secondary-text transition-transform duration-300 group-hover:rotate-180"
           fill="none"
-          stroke="currentColor"
+          stroke="currentColor" 
           viewBox="0 0 24 24"
         >
           <path
@@ -33,13 +44,13 @@ export function ProfileIcon() {
         <div class="px-4 py-4 border-b border-primary/10 bg-linear-to-br from-primary/5 to-transparent">
           <div class="flex items-center gap-3">
             <img
-              src="/media/avatar/avatar.png"
+              src={profileImg}
               class="w-12 h-12 rounded-full border-2 border-primary/40"
               alt=""
             />
             <div>
-              <p class="text-white font-semibold text-sm">UserName</p>
-              <p class="text-secondary-text text-xs">user@example.com</p>
+              <p class="text-white font-semibold text-sm">{username}</p>
+              <p class="text-secondary-text text-xs">{email}</p>
             </div>
           </div>
         </div>
@@ -54,7 +65,7 @@ export function ProfileIcon() {
             id="logout-btn"
           >
             <span class="logout-icon"></span>
-            <span class="text-sm font-medium">Logout</span>
+            <span class="text-sm font-medium cursor-pointer">Logout</span>
           </button>
         </div>
       </div>
@@ -64,7 +75,6 @@ export function ProfileIcon() {
   // Menu items data
   const menuItems = [
     { icon: User, label: "My Profile", href: "/profile" },
-    { icon: Trophy, label: "My Stats", href: "/stats" },
     { icon: Mail, label: "Messages", href: "/messages" },
     { icon: Settings, label: "Settings", href: "/settings" },
   ];
@@ -99,6 +109,11 @@ export function ProfileIcon() {
   // Add logout icon
   const logoutBtn = container.querySelector("#logout-btn");
   if (logoutBtn) {
+    logoutBtn.addEventListener("click", (e)=>{
+      e.preventDefault();
+      logout();
+      
+    })
     const logoutIconSpan = logoutBtn.querySelector(
       ".logout-icon"
     ) as HTMLElement;

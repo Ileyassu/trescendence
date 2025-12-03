@@ -1,3 +1,4 @@
+import { logout } from "./Logout";
 import { createElement } from "lucide";
 import {
   Home,
@@ -7,6 +8,7 @@ import {
   BarChart3,
   Settings,
   LogOut,
+  User,
 } from "lucide";
 
 export function Sidebar() {
@@ -42,9 +44,16 @@ export function Sidebar() {
   // Menu items data
   const menuItems = [
     { icon: Home, label: "Home", href: "/dashboard", active: true },
+    { icon: User, label: "Profile", href: "/profile", active: false },
     { icon: Gamepad2, label: "Game", href: "/game", active: false },
     { icon: MessageSquare, label: "Chat", href: "/chat", active: false },
-    { icon: Trophy, label: "Tournament", href: "/tournament", active: false },
+    {
+      icon: Trophy,
+      label: "Tournament",
+      href: "/tournament",
+      active: false,
+      isLogout: true,
+    },
     {
       icon: BarChart3,
       label: "Leaderboard",
@@ -52,7 +61,7 @@ export function Sidebar() {
       active: false,
     },
     { icon: Settings, label: "Settings", href: "/settings", active: false },
-    { icon: LogOut, label: "Logout", href: "/logout", active: false },
+    { icon: LogOut, label: "Logout", href: "#", active: false, isLogout: true },
   ];
 
   // Find nav element
@@ -73,7 +82,12 @@ export function Sidebar() {
       link.style.borderLeft = "3px solid #00D9FF";
       link.style.paddingLeft = "13px"; // Adjust padding to account for border
     }
-
+    if (item.isLogout) {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        logout();
+      });
+    }
     // Create icon
     const iconElement = createElement(item.icon, {
       size: 20,

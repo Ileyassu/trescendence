@@ -1,9 +1,15 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
+import { getCachedUser } from "@/utils/api";
 import { Container } from "lucide";
 import { ContainerIcon } from "lucide-react";
 
 export function ProfileSettings() {
+  const user = getCachedUser();
+  const username = user?.username;
+  const email = user?.email;
+  const profileImg = user?.image_url;
+
   const container = (
     <div class="flex min-h-screen relative bg-black">
       {/* Animated Grid Background */}
@@ -82,7 +88,7 @@ export function ProfileSettings() {
                       <div class="relative group">
                         <img
                           id="profile-avatar"
-                          src="/media/avatar/avatar.png"
+                          src={profileImg}
                           alt="Profile"
                           class="w-20 h-20 rounded-full border-3 border-primary/30 object-cover"
                         />
@@ -103,10 +109,10 @@ export function ProfileSettings() {
                       </div>
                       <div>
                         <h3 class="text-white font-semibold text-lg">
-                          UserName
+                          {username}
                         </h3>
                         <p class="text-secondary-text text-sm">
-                          user@example.com
+                          {email}
                         </p>
                         <p class="text-primary/60 text-xs mt-1">
                           Click on avatar to upload new photo

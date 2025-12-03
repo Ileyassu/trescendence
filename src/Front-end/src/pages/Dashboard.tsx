@@ -4,8 +4,12 @@ import { WelcomeCard } from "@/components/afterLogin/WelcomeCard";
 import { TrendingAreas } from "@/components/afterLogin/TrendingAreas";
 import { RecentlyAdded } from "@/components/afterLogin/RecentlyAdded";
 import { TopPlayers } from "@/components/afterLogin/TopPlayers";
+import { requireAuth } from "@/requiredAuth";
+import { cacheUser, getCurrentUser, getUserById } from "@/utils/api";
+import { getCachedUser } from "@/utils/api";
 
 export function Dashboard() {
+  requireAuth();
   const container = (
     <div class="flex min-h-screen relative bg-black">
       {/* Animated Grid Background */}
@@ -66,7 +70,21 @@ export function Dashboard() {
       </div>
     </div>
   ) as HTMLElement;
-
+  const loadUserData = async () => {
+    try {
+      const user = await getCurrentUser();
+      if (user){
+        console.log(user);
+        cacheUser(user)
+      }
+      else {
+        console.error("No User was found")
+      }
+    } catch (error) {
+      console.error('No User data received');
+    }
+  }
+  loadUserData();
   // Add components to main content
   const mainContent = container.querySelector("main > div.flex-1");
   if (mainContent) {
