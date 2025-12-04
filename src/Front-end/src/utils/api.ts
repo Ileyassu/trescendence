@@ -37,7 +37,7 @@ function getAuthHeaders(): HeadersInit {
   const headers: any = getPublicHeaders();
   if (token) headers["Authorization"] = `Bearer ${token}`;
   return headers;
-}
+} 
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
@@ -47,7 +47,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
     throw new Error(error.error || error.message || "API request failed");
   }
   return response.json();
-}
+} 
 
 // ==================== Authentication APIs ====================
 

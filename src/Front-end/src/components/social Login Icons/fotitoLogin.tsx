@@ -1,13 +1,12 @@
-export interface fotitoIcons {
-  text?: string;
-  path?: string;
-  link?: string;
+interface fotitoIcons {
+  path: string;
+  link: string;
 }
 
-export function FotitoLogin({ path, link, text }: fotitoIcons) {
+export function FotitoLogin({ path, link }: fotitoIcons) {
   const handleClick = () => {
     if (link) {
-      window.location.href = link;
+      location.href = link;
     }
   };
 

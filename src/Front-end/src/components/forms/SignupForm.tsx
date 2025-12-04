@@ -2,33 +2,6 @@ import { SignUpBtn } from "./SignUpBtn";
 import { FotitoLogin } from "../social Login Icons/fotitoLogin";
 import { register } from "@/utils/api";
 
-// const register = async (username: string, email: string, password: string) => {
-//   console.log("wewewewewe");
-//   try {
-//     const response = await fetch("https://localhost:3000/auth/register", {
-//       method: "POST",
-//       headers: {
-//         "Content-Type": "application/json",
-//       },
-//       body: JSON.stringify({ username, email, password }),
-//     });
-
-//     const data = await response.json();
-//     console.log(data);
-
-//     if (data.success) {
-//       alert("Registration successful!");
-//       window.location.href = "/login";
-//     } else {
-//       alert("Error: " + data.error);
-//       console.log(data);
-//     }
-//   } catch (error) {
-//     console.error("Registration failed:", error);
-//     alert("Failed to connect to server");
-//   }
-// };
-
 export function SignUpForm() {
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
