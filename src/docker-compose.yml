@@ -12,19 +12,19 @@ services:
             - db_volume:/db
             - uploads_volume:/uploads
             - ./Back-end:/app
-            - /app/node_modules
         restart: always
     front-end:
         build: ./Front-end
         container_name: front-end
         ports:
-          - "5173:5173"
-        env_file:
-            - ../.env
-        networks:
-            - ft_transcendence
+            - "5173:5173"
         volumes:
             - ./Front-end:/app
+            - /app/node_modules
+        networks:
+            - ft_transcendence
+        depends_on:
+            - back-end
         restart: always
 
 volumes:
@@ -33,13 +33,13 @@ volumes:
         driver_opts:
             type: 'none'
             o: 'bind'
-            device: '/home/ilyas/data/db'
+            device: '/home/abdelilah/data/db'
     uploads_volume:
         driver: local
         driver_opts:
             type: 'none'
             o: 'bind'
-            device: '/home/ilyas/data/uploads'
+            device: '/home/abdelilah/data/uploads'
 
 networks:
     ft_transcendence:

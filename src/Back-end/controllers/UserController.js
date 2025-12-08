@@ -149,7 +149,7 @@ async function googleLogin(request, reply)
 	}
 	const jwtToken = request.server.jwt.sign({ id: user.id, username: user.username, role: 'user' }, { expiresIn: '1h' });
 	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${user.id}, Username: ${user.username}${reset}`);
-	return reply.send({ token: jwtToken, success: true, id: user.id });
+	return reply.redirect(`http://localhost:5173/auth/callback?token=${jwtToken}&userId=${user.id}`);
 }
 
 async function intraLogin(request, reply)
@@ -189,7 +189,7 @@ async function intraLogin(request, reply)
 	}
 	const jwtToken = request.server.jwt.sign({ id: user.id, username: user.username, role: 'user' }, { expiresIn: '1h' });
 	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${user.id}, Username: ${user.username}${reset}`);
-	return reply.send({ token: jwtToken, success: true, id: user.id });
+	return reply.redirect(`http://localhost:5173/auth/callback?token=${jwtToken}&userId=${user.id}`);
 }
 
 async function githubLogin(request, reply)
@@ -229,7 +229,7 @@ async function githubLogin(request, reply)
 	}
 	const jwtToken = request.server.jwt.sign({ id: user.id, username: user.username, role: 'user' }, { expiresIn: '1h' });
 	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${user.id}, Username: ${user.username}${reset}`);
-	return reply.send({ token: jwtToken, success: true, id: user.id });
+	return reply.redirect(`http://localhost:5173/auth/callback?token=${jwtToken}&userId=${user.id}`);
 }
 
 async function updateUserImage(request, reply)
