@@ -232,6 +232,81 @@ async function githubLogin(request, reply)
 	return reply.redirect(`http://localhost:5173/auth/callback?token=${jwtToken}&userId=${user.id}`);
 }
 
+async function updateUserPassword(request, reply)
+{
+	const { id } = request.params;
+	const { oldPassword, newPassword } = request.body;
+
+	// Validate user ID
+	const idValidation = validateUserId(id, 'User ID');
+	if (!idValidation.valid)
+		throw ValidationError(idValidation.error);
+
+	if (!oldPassword || !newPassword)
+		throw ValidationError('oldPassword and newPassword are required');
+
+	try {
+		UserService.updateUserPassword(idValidation.value, newPassword, oldPassword);
+		console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User password updated - ID: ${idValidation.value}${reset}`);
+		return reply.send({ message: 'Password updated successfully', success: true });
+	} catch (err) {
+		if (err.code === 'NO_USER')
+			throw NotFoundError('User not found');
+		if (err.code === 'WRONG_PASSWORD')
+			throw AuthenticationError('Incorrect old password');
+		throw err;
+	}
+}
+
+async function updateUserUsername(request, reply)
+{
+	const { id } = request.params;
+	const { newUsername } = request.body;
+
+	// Validate user ID
+	const idValidation = validateUserId(id, 'User ID');
+	if (!idValidation.valid)
+		throw ValidationError(idValidation.error);
+
+	if (!newUsername)
+		throw ValidationError('newUsername is required');
+
+	try {
+		UserService.updateUserUsername(idValidation.value, newUsername);
+		console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User username updated - ID: ${idValidation.value}${reset}`);
+		return reply.send({ message: 'Username updated successfully', success: true });
+	} catch (err) {
+		if (err.code === 'NO_USER')
+			throw NotFoundError('User not found');
+		if (err.code === 'USER_EXISTS')
+			throw ConflictError('Username already taken');
+		throw err;
+	}
+}
+
+async function updateUserEmail(request, reply)
+{
+	const { id } = request.params;
+	const { newEmail } = request.body;
+	// Validate user ID
+	const idValidation = validateUserId(id, 'User ID');
+	if (!idValidation.valid)
+		throw ValidationError(idValidation.error);
+	if (!newEmail)
+		throw ValidationError('newEmail is required');
+	try {
+		UserService.updateUserEmail(idValidation.value, newEmail);
+		console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User email updated - ID: ${idValidation.value}${reset}`);
+		return reply.send({ message: 'Email updated successfully', success: true });
+	} catch (err) {
+		if (err.code === 'NO_USER')
+			throw NotFoundError('User not found');
+		if (err.code === 'USER_EXISTS')
+			throw ConflictError('Email already taken');
+		throw err;
+	}
+}
+
 async function updateUserImage(request, reply)
 {
 	const { id } = request.params;
@@ -278,6 +353,31 @@ async function updateUserImage(request, reply)
 	return reply.send({
 		message: 'Image updated successfully',
 		image_url: filePath
+	});
+}
+
+async function updateUserBio(request, reply)
+{
+	const { id } = request.params;
+	const { bio } = request.body;
+
+	// Validate user ID
+	const idValidation = validateUserId(id, 'User ID');
+	if (!idValidation.valid)
+		throw ValidationError(idValidation.error);
+
+	// Sanitize bio input
+	const sanitizedBio = sanitizeText(bio);
+
+	const user = UserService.getUserById(idValidation.value);
+	if (!user)
+		throw NotFoundError('User not found');
+
+	UserService.updateUserBio(idValidation.value, sanitizedBio);
+	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User bio updated - ID: ${idValidation.value}${reset}`);
+	return reply.send({
+		message: 'Bio updated successfully',
+		bio: sanitizedBio
 	});
 }
 
@@ -485,9 +585,13 @@ module.exports = {
 	getUserById,
 	deleteUser,
 	loginUser,
+	updateUserPassword,
+	updateUserUsername,
+	updateUserEmail,
 	updateUserImage,
 	getUserImage,
 	deleteUserImage,
+	updateUserBio,
 	followUser,
 	unfollowUser,
 	getFollowers,

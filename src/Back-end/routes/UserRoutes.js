@@ -31,6 +31,24 @@ async function userRoutes(fastify) {
 	// github oauth2 login
 	fastify.get("/login/auth/github/callback", {config: {rateLimit: { max: 10, timeWindow: '1 minute' }}}, controller.githubLogin);
 
+	// update user password
+	fastify.put("/users/:id/update-password", {
+		preHandler: [fastify.authenticate],
+		config: {rateLimit: { max: 5, timeWindow: '1 minute' }}
+	}, controller.updateUserPassword);
+
+	// update user username
+	fastify.put("/users/:id/update-username", {
+		preHandler: [fastify.authenticate],
+		config: {rateLimit: { max: 5, timeWindow: '1 minute' }}
+	}, controller.updateUserUsername);
+
+	// update user email
+	fastify.put("/users/:id/update-email", {
+		preHandler: [fastify.authenticate],
+		config: {rateLimit: { max: 5, timeWindow: '1 minute' }}
+	}, controller.updateUserEmail);
+
 	// update user image
 	fastify.put("/users/:id/update-image", {
 		preHandler: [fastify.authenticate],
@@ -45,6 +63,12 @@ async function userRoutes(fastify) {
 		preHandler: [fastify.authenticate],
 		config: {rateLimit: { max: 5, timeWindow: '1 minute' }}
 	}, controller.deleteUserImage);
+
+	// update user bio
+	fastify.put("/users/:id/update-bio", {
+		preHandler: [fastify.authenticate],
+		config: {rateLimit: { max: 5, timeWindow: '1 minute' }}
+	}, controller.updateUserBio);
 
 	// follow user
 	fastify.post("/users/:id/follow", {

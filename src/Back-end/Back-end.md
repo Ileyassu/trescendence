@@ -169,7 +169,110 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 8. Update User Image
+### 8. Update User Password
+**PUT** `/users/:id/update-password`
+- **Auth Required:** Yes (must be your own account)
+- **Rate Limit:** 3 requests/5 minutes
+- **Request Body:**
+```json
+{
+  "current_password": "string",
+  "new_password": "string (min 8 chars)"
+}
+```
+- **Response (200):**
+```json
+{
+  "message": "Password updated successfully"
+}
+```
+- **Errors:**
+  - 401: Invalid current password
+  - 400: New password does not meet requirements
+  - 403: Can only update your own password
+  - 404: User not found
+
+---
+
+### 9. Update User Email
+**PUT** `/users/:id/update-email`
+- **Auth Required:** Yes (must be your own account)
+- **Rate Limit:** 5 requests/minute
+- **Request Body:**
+```json
+{
+  "email": "string (valid email format)",
+  "password": "string"
+}
+```
+- **Response (200):**
+```json
+{
+  "message": "Email updated successfully",
+  "email": "newemail@example.com"
+}
+```
+- **Errors:**
+  - 400: Invalid email format
+  - 401: Invalid password
+  - 403: Can only update your own email
+  - 404: User not found
+  - 409: Email already in use
+
+---
+
+### 10. Update Username
+**PUT** `/users/:id/update-username`
+- **Auth Required:** Yes (must be your own account)
+- **Rate Limit:** 5 requests/minute
+- **Request Body:**
+```json
+{
+  "username": "string (3-20 chars, alphanumeric only)",
+  "password": "string"
+}
+```
+- **Response (200):**
+```json
+{
+  "message": "Username updated successfully",
+  "username": "newusername"
+}
+```
+- **Errors:**
+  - 400: Invalid username format
+  - 401: Invalid password
+  - 403: Can only update your own username
+  - 404: User not found
+  - 409: Username already exists
+
+---
+
+### 11. Update User Bio
+**PUT** `/users/:id/update-bio`
+- **Auth Required:** Yes (must be your own account)
+- **Rate Limit:** 10 requests/minute
+- **Request Body:**
+```json
+{
+  "bio": "string (max 500 chars)"
+}
+```
+- **Response (200):**
+```json
+{
+  "message": "Bio updated successfully",
+  "bio": "This is my new bio"
+}
+```
+- **Errors:**
+  - 400: Bio exceeds character limit
+  - 403: Can only update your own bio
+  - 404: User not found
+
+---
+
+### 12. Update User Image
 **PUT** `/users/:id/update-image`
 - **Auth Required:** Yes
 - **Rate Limit:** 5 requests/minute
@@ -189,7 +292,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 9. Get User Image
+### 13. Get User Image
 **GET** `/users/:id/image`
 - **Auth Required:** Yes
 - **Response (200):** Image binary data (JPEG/PNG)
@@ -198,7 +301,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 10. Delete User Image
+### 14. Delete User Image
 **DELETE** `/users/:id/image`
 - **Auth Required:** Yes
 - **Rate Limit:** 5 requests/minute
@@ -215,7 +318,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 11. Follow User
+### 15. Follow User
 **POST** `/users/:id/follow`
 - **Auth Required:** Yes
 - **Rate Limit:** 10 requests/minute
@@ -238,7 +341,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 12. Unfollow User
+### 16. Unfollow User
 **POST** `/users/:id/unfollow`
 - **Auth Required:** Yes
 - **Rate Limit:** 10 requests/minute
@@ -258,7 +361,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 13. Get Followers
+### 17. Get Followers
 **GET** `/users/:id/followers`
 - **Auth Required:** Yes
 - **Response (200):**
@@ -272,12 +375,13 @@ Authorization: Bearer <your_jwt_token>
     "id": 3,
     "username": "follower2"
   }
+  ......
 ]
 ```
 
 ---
 
-### 14. Block User
+### 18. Block User
 **POST** `/users/:id/block`
 - **Auth Required:** Yes
 - **Rate Limit:** 10 requests/minute
@@ -299,7 +403,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 15. Unblock User
+### 19. Unblock User
 **POST** `/users/:id/unblock`
 - **Auth Required:** Yes
 - **Rate Limit:** 10 requests/minute
@@ -319,7 +423,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 16. Enable Two-Factor Authentication (2FA)
+### 20. Enable Two-Factor Authentication (2FA)
 **POST** `/users/:id/2fa/enable`
 - **Auth Required:** Yes (must be your own account)
 - **Rate Limit:** 3 requests/5 minutes
@@ -339,7 +443,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 17. Disable Two-Factor Authentication (2FA)
+### 21. Disable Two-Factor Authentication (2FA)
 **POST** `/users/:id/2fa/disable`
 - **Auth Required:** Yes (must be your own account)
 - **Rate Limit:** 3 requests/5 minutes
@@ -362,7 +466,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 18. Verify 2FA Token
+### 22. Verify 2FA Token
 **POST** `/users/:id/2fa/verify`
 - **Auth Required:** No (called after login when 2FA is enabled)
 - **Rate Limit:** 5 requests/minute
@@ -735,6 +839,6 @@ All errors follow this format:
 
 ---
 
-**Last Updated:** November 23, 2025
+**Last Updated:** December 14, 2025
 **API Version:** 1.0
 **Backend Framework:** Fastify + SQLite

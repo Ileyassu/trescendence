@@ -8,7 +8,7 @@ const { validateUsername, validatePassword, validateEmail } = require("../utils/
 function getAllUsers() {
 	return db
 		.prepare(
-			"SELECT id, username, email, matches_played, matches_won, scores_count, image_url FROM users"
+			"SELECT id, username, email, bio, matches_played, matches_won, scores_count, image_url FROM users"
 		)
 		.all();
 }
@@ -16,7 +16,7 @@ function getAllUsers() {
 function getUserById(id) {
 	return db
 		.prepare(
-			"SELECT id, username, email, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
+			"SELECT id, username, email, bio, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
 		)
 		.get(id);
 }
@@ -24,7 +24,7 @@ function getUserById(id) {
 function getUserByUsername(username) {
 	return db
 		.prepare(
-			"SELECT id, username, email, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
+			"SELECT id, username, email, bio, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
 		)
 		.get(username);
 }
@@ -105,6 +105,69 @@ function loginUser(username, password, fastify) {
 	return { token: token, success: true, id: user.id, TwoFAEnabled: user.two_factor_enabled };
 }
 
+function updateUserPassword(id, newPassword, oldPassword) {
+	const user = db.prepare("SELECT password_hash FROM users WHERE id = ?").get(id);
+	if (!user) {
+		throw { code: "NO_USER", message: "No such user" };
+	}
+
+	// Validate old password
+	if (!hash.comparePassword(oldPassword, user.password_hash)) {
+		throw { code: "WRONG_PASSWORD", message: "Incorrect old password" };
+	}
+
+	// Validate new password
+	const passwordValidation = validatePassword(newPassword);
+	if (!passwordValidation.valid) {
+		throw { code: "INVALID_INPUT", message: passwordValidation.error };
+	}
+
+	const newHashedPassword = hash.hashPassword(passwordValidation.value);
+	const stmt = db.prepare("UPDATE users SET password_hash = ? WHERE id = ?");
+	stmt.run(newHashedPassword, id);
+	return getUserById(id);
+}
+
+function updateUserUsername(id, newUsername) {
+	const user = db.prepare("SELECT username FROM users WHERE id = ?").get(id);
+	if (!user) {
+		throw { code: "NO_USER", message: "No such user" };
+	}
+
+	// Validate new username
+	const usernameValidation = validateUsername(newUsername);
+	if (!usernameValidation.valid) {
+		throw { code: "INVALID_INPUT", message: usernameValidation.error };
+	}
+	newUsername = usernameValidation.value;
+
+	if (getUserByUsername(newUsername)) {
+		throw { code: "USER_EXISTS", message: "Username already taken" };
+	}
+
+	const stmt = db.prepare("UPDATE users SET username = ? WHERE id = ?");
+	stmt.run(newUsername, id);
+	return getUserById(id);
+}
+
+function updateUserEmail(id, newEmail) {
+	const user = db.prepare("SELECT email FROM users WHERE id = ?").get(id);
+	if (!user) {
+		throw { code: "NO_USER", message: "No such user" };
+	}
+
+	// Validate new email
+	const emailValidation = validateEmail(newEmail);
+	if (!emailValidation.valid) {
+		throw { code: "INVALID_INPUT", message: emailValidation.error };
+	}
+	newEmail = emailValidation.value;
+
+	const stmt = db.prepare("UPDATE users SET email = ? WHERE id = ?");
+	stmt.run(newEmail, id);
+	return getUserById(id);
+}
+
 function updateUserImage(id, imageUrl) {
 	const user = db.prepare("SELECT image_url FROM users WHERE id = ?").get(id);
 	if (!user) {
@@ -112,6 +175,16 @@ function updateUserImage(id, imageUrl) {
 	}
 	const stmt = db.prepare("UPDATE users SET image_url = ? WHERE id = ?");
 	stmt.run(imageUrl, id);
+	return getUserById(id);
+}
+
+function updateUserBio(id, bio) {
+	const user = db.prepare("SELECT bio FROM users WHERE id = ?").get(id);
+	if (!user) {
+		throw { code: "NO_USER", message: "No such user" };
+	}
+	const stmt = db.prepare("UPDATE users SET bio = ? WHERE id = ?");
+	stmt.run(bio, id);
 	return getUserById(id);
 }
 
@@ -208,7 +281,11 @@ module.exports = {
 	createUser,
 	deleteUser,
 	loginUser,
+	updateUserPassword,
+	updateUserUsername,
+	updateUserEmail,
 	updateUserImage,
+	updateUserBio,
 	followUser,
 	unfollowUser,
 	getFollowers,
