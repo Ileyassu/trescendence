@@ -75,7 +75,14 @@ export function Dashboard() {
       const user = await getCurrentUser();
       if (user){
         console.log(user);
-        cacheUser(user)
+        cacheUser(user);
+        
+        // Trigger re-render of Header after caching user data
+        const headerContainer = container.querySelector("header");
+        if (headerContainer && headerContainer.parentElement) {
+          const newHeader = Header();
+          headerContainer.parentElement.replaceChild(newHeader, headerContainer);
+        }
       }
       else {
         console.error("No User was found")

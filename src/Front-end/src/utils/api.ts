@@ -37,7 +37,7 @@ function getAuthHeaders(): HeadersInit {
   const headers: any = getPublicHeaders();
   if (token) headers["Authorization"] = `Bearer ${token}`;
   return headers;
-} 
+}
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
@@ -47,7 +47,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
     throw new Error(error.error || error.message || "API request failed");
   }
   return response.json();
-} 
+}
 
 // ==================== Authentication APIs ====================
 
@@ -84,6 +84,17 @@ export async function getUserById(userId: number): Promise<User> {
     headers: getAuthHeaders(),
   });
   return handleResponse<User>(response);
+}
+
+/**
+ * Get all users
+ */
+export async function getAllUsers(): Promise<User[]> {
+  const response = await fetch(`${API_URL}/users`, {
+    method: "GET",
+    headers: getAuthHeaders(),
+  });
+  return handleResponse<User[]>(response);
 }
 
 /**
@@ -155,6 +166,7 @@ export function getCachedUser(): User | null {
   if (!cached) return null;
 
   try {
+    console.log(JSON.parse(cached));
     return JSON.parse(cached) as User;
   } catch (error) {
     console.error("Failed to parse cached user:", error);
@@ -167,4 +179,250 @@ export function getCachedUser(): User | null {
  */
 export function clearCachedUser(): void {
   localStorage.removeItem("cachedUser");
+}
+
+export async function loginCallback(
+  username: string,
+  password: string,
+  path: string
+) {
+  try {
+    clearCachedUser();
+    const response = await fetch(`https://localhost:3000/auth/${path}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ username, password }),
+    });
+
+    const data = await response.json();
+    console.log(data.id);
+
+    if (data.two_factor_required) {
+      alert("2FA verification required");
+      // TODO: Redirect to 2FA page with userId
+      localStorage.setItem("tempUserId", data.id);
+      window.location.href = "/verify-2fa";
+    } else if (data.token) {
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("userId", data.id);
+      const user = await getCurrentUser();
+      if (user) cacheUser(user);
+      // alert("Login successful!");
+      window.location.href = "/dashboard";
+    } else {
+      alert("Error: " + data.error);
+    }
+  } catch (error) {
+    console.error("Login failed:", error);
+    alert("Failed to connect to server");
+  }
+}
+
+// ==================== User Update APIs ====================
+
+/**
+ * Update user profile image
+ */
+export async function updateUserImage(
+  userId: number,
+  file: File
+): Promise<{ message: string; image_url: string }> {
+  const token = localStorage.getItem("token");
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API_URL}/users/${userId}/update-image`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to update image" }));
+    throw new Error(error.message || "Failed to update image");
+  }
+
+  return response.json();
+}
+
+/**
+ * Update user bio
+ */
+export async function updateUserBio(
+  userId: number,
+  bio: string
+): Promise<{ message: string; bio: string }> {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_URL}/users/${userId}/update-bio`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ bio }),
+  });
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to update bio" }));
+    throw new Error(error.message || "Failed to update bio");
+  }
+
+  return response.json();
+}
+
+/**
+ * Update user password
+ */
+export async function updateUserPassword(
+  userId: number,
+  currentPassword: string,
+  newPassword: string
+): Promise<{ message: string }> {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_URL}/users/${userId}/update-password`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+    }),
+  });
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to update password" }));
+    throw new Error(error.message || "Failed to update password");
+  }
+
+  return response.json();
+}
+
+/**
+ * Update username
+ */
+export async function updateUsername(
+  userId: number,
+  username: string,
+  password: string
+): Promise<{ message: string; username: string }> {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_URL}/users/${userId}/update-username`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ newUsername: username, password }),
+  });
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to update username" }));
+    throw new Error(error.message || "Failed to update username");
+  }
+
+  return response.json();
+}
+
+/**
+ * Update email
+ */
+export async function updateEmail(
+  userId: number,
+  email: string,
+  password: string
+): Promise<{ message: string; email: string }> {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_URL}/users/${userId}/update-email`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ newEmail: email, password }),
+  });
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to update email" }));
+    throw new Error(error.message || "Failed to update email");
+  }
+
+  return response.json();
+}
+
+// ==================== Friends/Follow APIs ====================
+
+export interface Follower {
+  id: number;
+  username: string;
+}
+
+/**
+ * Follow a user (add friend)
+ */
+export async function followUser(
+  userId: number,
+  followedId: number
+): Promise<{ code: string; message: string }> {
+  const response = await fetch(`${API_URL}/users/${userId}/follow`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ followed_id: followedId }),
+  });
+  return handleResponse<{ code: string; message: string }>(response);
+}
+
+/**
+ * Unfollow a user (remove friend)
+ */
+export async function unfollowUser(
+  userId: number,
+  followedId: number
+): Promise<{ code: string; message: string }> {
+  const response = await fetch(`${API_URL}/users/${userId}/unfollow`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ followed_id: followedId }),
+  });
+  return handleResponse<{ code: string; message: string }>(response);
+}
+
+/**
+ * Get user's followers (friends list)
+ */
+export async function getFollowers(userId: number): Promise<Follower[]> {
+  const response = await fetch(`${API_URL}/users/${userId}/followers`, {
+    method: "GET",
+    headers: getAuthHeaders(),
+  });
+  return handleResponse<Follower[]>(response);
+}
+
+/**
+ * Search users by username
+ */
+export async function searchUsers(username: string): Promise<Follower[]> {
+  const response = await fetch(
+    `${API_URL}/users/search?username=${encodeURIComponent(username)}`,
+    {
+      method: "GET",
+      headers: getAuthHeaders(),
+    }
+  );
+  return handleResponse<Follower[]>(response);
 }

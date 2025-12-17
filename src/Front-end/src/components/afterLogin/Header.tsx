@@ -1,5 +1,12 @@
 import { ProfileIcon } from "./ProfileIcon";
+import { NotificationDropdown } from "./NotificationDropdown";
 import { createElement, Search, Bell } from "lucide";
+import {
+  searchUsers,
+  followUser,
+  getCachedUser,
+  type Follower,
+} from "@/utils/api";
 
 export function Header() {
   const header = (
@@ -10,16 +17,32 @@ export function Header() {
           <div class="relative w-full max-w-xl">
             <input
               type="text"
+              id="user-search"
               class="w-full h-11 pl-11 pr-4 rounded-xl bg-primary-dark/40 border border-secondary-text/20 text-white placeholder:text-secondary-text/50 focus:border-primary focus:bg-primary-dark/60 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all duration-200"
-              placeholder="Search users..."
+              placeholder="Search users to add as friends..."
             />
+            {/* Search Results Dropdown */}
+            <div
+              id="search-results"
+              class="absolute top-full mt-2 w-full bg-black/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 hidden max-h-96 overflow-y-auto"
+            ></div>
           </div>
         </div>
 
         {/* Right side - Notification + Profile */}
         <div class="flex items-center gap-3">
           {/* Notification Bell */}
-          <button class="relative p-2.5 rounded-lg hover:bg-primary/10 transition-all duration-200 group"></button>
+          <div class="relative">
+            <button
+              id="notification-button"
+              class="relative p-2.5 rounded-lg hover:bg-primary/10 transition-all duration-200 group"
+            ></button>
+            {/* Notification Badge */}
+            <span
+              id="notification-badge"
+              class="hidden absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-red-500 text-white text-xs font-bold rounded-full items-center justify-center text-center leading-5"
+            ></span>
+          </div>
 
           <div class="ml-2">
             <ProfileIcon />
@@ -46,7 +69,7 @@ export function Header() {
   }
 
   // Add notification bell icon
-  const bellButton = header.querySelector("button");
+  const bellButton = header.querySelector("#notification-button");
   if (bellButton) {
     const bellIcon = createElement(Bell, {
       size: 22,
@@ -59,11 +82,161 @@ export function Header() {
     );
     bellButton.appendChild(bellIcon);
 
-    // Add notification dot (pulsing animation)
-    const dot = document.createElement("span");
-    dot.className =
-      "absolute top-2 right-2 w-2 h-2 bg-primary rounded-full animate-pulse";
-    bellButton.appendChild(dot);
+    // Add notification dropdown
+    const notificationContainer = bellButton.parentElement;
+    if (notificationContainer) {
+      const notificationDropdown = NotificationDropdown();
+      notificationContainer.appendChild(notificationDropdown);
+
+      // Toggle dropdown on click
+      bellButton.addEventListener("click", (e) => {
+        e.stopPropagation();
+        notificationDropdown.classList.toggle("hidden");
+      });
+
+      // Hide dropdown when clicking outside
+      document.addEventListener("click", (e) => {
+        if (!notificationContainer.contains(e.target as Node)) {
+          notificationDropdown.classList.add("hidden");
+        }
+      });
+    }
+  }
+
+  // Handle user search
+  const searchInput = header.querySelector("#user-search") as HTMLInputElement;
+  const searchResults = header.querySelector("#search-results") as HTMLElement;
+  const currentUser = getCachedUser();
+
+  let searchTimeout: number;
+
+  if (searchInput && searchResults) {
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.trim();
+
+      // Clear previous timeout
+      clearTimeout(searchTimeout);
+
+      if (query.length < 2) {
+        searchResults.classList.add("hidden");
+        return;
+      }
+
+      // Debounce search
+      searchTimeout = window.setTimeout(async () => {
+        try {
+          const users = await searchUsers(query);
+
+          searchResults.innerHTML = "";
+
+          if (users.length === 0) {
+            const noResults = document.createElement("div");
+            noResults.className = "p-4 text-center text-secondary-text text-sm";
+            noResults.textContent = "No users found";
+            searchResults.appendChild(noResults);
+          } else {
+            users.forEach((user: Follower) => {
+              // Don't show current user in results
+              if (currentUser && user.id === currentUser.id) {
+                return;
+              }
+
+              const userItem = document.createElement("div");
+              userItem.className =
+                "flex items-center gap-3 p-3 hover:bg-primary/10 transition-colors cursor-pointer border-b border-white/5 last:border-0";
+
+              // Avatar
+              const avatar = document.createElement("div");
+              avatar.className =
+                "w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold";
+              avatar.textContent = user.username.charAt(0).toUpperCase();
+
+              // User info
+              const info = document.createElement("div");
+              info.className = "flex-1";
+
+              const name = document.createElement("p");
+              name.className = "text-white text-sm font-medium";
+              name.textContent = user.username;
+
+              const id = document.createElement("p");
+              id.className = "text-secondary-text text-xs";
+              id.textContent = `ID: ${user.id}`;
+
+              info.appendChild(name);
+              info.appendChild(id);
+
+              // Follow button
+              const followBtn = document.createElement("button");
+              followBtn.className =
+                "px-4 py-1.5 bg-primary hover:bg-primary/90 text-black text-xs font-bold rounded-lg transition-all";
+              followBtn.textContent = "Add Friend";
+
+              followBtn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                if (!currentUser) return;
+
+                try {
+                  await followUser(currentUser.id, user.id);
+                  followBtn.textContent = "Added ✓";
+                  followBtn.disabled = true;
+                  followBtn.className =
+                    "px-4 py-1.5 bg-green-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+
+                  // Update the Recently Added Friends widget without page reload
+                  window.dispatchEvent(new CustomEvent("friendAdded"));
+                } catch (error: any) {
+                  console.error("Failed to follow user:", error);
+
+                  // Check if it's a duplicate friend error
+                  if (
+                    error.message &&
+                    error.message.includes("UNIQUE constraint")
+                  ) {
+                    followBtn.textContent = "Already Friends";
+                    followBtn.disabled = true;
+                    followBtn.className =
+                      "px-4 py-1.5 bg-gray-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+                  } else {
+                    followBtn.textContent = "Failed";
+                    followBtn.className =
+                      "px-4 py-1.5 bg-red-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+                  }
+                }
+              });
+
+              userItem.appendChild(avatar);
+              userItem.appendChild(info);
+              userItem.appendChild(followBtn);
+
+              // Click on user item to view profile
+              userItem.addEventListener("click", () => {
+                window.location.href = `/profile?id=${user.id}`;
+              });
+
+              searchResults.appendChild(userItem);
+            });
+          }
+
+          searchResults.classList.remove("hidden");
+        } catch (error) {
+          console.error("Search failed:", error);
+          searchResults.innerHTML = "";
+          const errorDiv = document.createElement("div");
+          errorDiv.className = "p-4 text-center text-red-400 text-sm";
+          errorDiv.textContent = "Failed to search users";
+          searchResults.appendChild(errorDiv);
+          searchResults.classList.remove("hidden");
+        }
+      }, 300); // 300ms debounce
+    });
+
+    // Hide results when clicking outside
+    document.addEventListener("click", (e) => {
+      if (!header.contains(e.target as Node)) {
+        searchResults.classList.add("hidden");
+      }
+    });
   }
 
   return header;

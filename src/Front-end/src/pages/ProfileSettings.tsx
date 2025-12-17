@@ -1,14 +1,23 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
-import { getCachedUser } from "@/utils/api";
-import { Container } from "lucide";
-import { ContainerIcon } from "lucide-react";
+import {
+  getCachedUser,
+  updateUserImage,
+  updateUserBio,
+  updateUserPassword,
+  updateUsername,
+  updateEmail,
+  cacheUser,
+  getCurrentUser,
+} from "@/utils/api";
 
 export function ProfileSettings() {
   const user = getCachedUser();
   const username = user?.username;
   const email = user?.email;
-  const profileImg = user?.image_url;
+
+  // Use placeholder initially
+  let profileImg = "/media/avatar/avatar.png";
 
   const container = (
     <div class="flex min-h-screen relative bg-black">
@@ -111,9 +120,7 @@ export function ProfileSettings() {
                         <h3 class="text-white font-semibold text-lg">
                           {username}
                         </h3>
-                        <p class="text-secondary-text text-sm">
-                          {email}
-                        </p>
+                        <p class="text-secondary-text text-sm">{email}</p>
                         <p class="text-primary/60 text-xs mt-1">
                           Click on avatar to upload new photo
                         </p>
@@ -128,7 +135,6 @@ export function ProfileSettings() {
                       <input
                         id="username"
                         type="text"
-                        value=""
                         placeholder="New username"
                         class="w-full bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                       />
@@ -265,10 +271,16 @@ export function ProfileSettings() {
 
               {/* Action Buttons */}
               <div class="flex gap-3 justify-end">
-                <button class="px-5 py-2 bg-white/10 hover:bg-white/20 text-white text-sm font-medium rounded-lg transition-all duration-300">
+                <button
+                  id="cancel-btn"
+                  class="px-5 py-2 bg-white/10 hover:bg-white/20 text-white text-sm font-medium rounded-lg transition-all duration-300"
+                >
                   Cancel
                 </button>
-                <button id="save-changes" class="px-5 py-2 bg-primary hover:bg-primary/90 text-black text-sm font-bold rounded-lg transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-primary/40">
+                <button
+                  id="save-changes"
+                  class="px-5 py-2 bg-primary hover:bg-primary/90 text-black text-sm font-bold rounded-lg transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-primary/40"
+                >
                   Save Changes
                 </button>
               </div>
@@ -278,39 +290,241 @@ export function ProfileSettings() {
       </div>
     </div>
   ) as HTMLElement;
-  const saveChanges = container.querySelector("#save-changes") as HTMLButtonElement;
-  
-  
-  const TmpNewPassword = (container.querySelector("#new-password") as HTMLInputElement)?.value;
-  const TmpConfirmPassword = container.querySelector("#confirm-password") as HTMLInputElement;
 
-  if(TmpConfirmPassword) {
+  // Populate form fields with current user data
+  if (user) {
+    const usernameInput = container.querySelector(
+      "#username"
+    ) as HTMLInputElement;
+    const emailInput = container.querySelector(
+      "#email-address"
+    ) as HTMLInputElement;
+    const bioInput = container.querySelector("#bio") as HTMLTextAreaElement;
+
+    if (usernameInput) usernameInput.value = user.username || "";
+    if (emailInput) emailInput.value = user.email || "";
+    if (bioInput) bioInput.value = user.bio || "";
+  }
+
+  const saveChanges = container.querySelector(
+    "#save-changes"
+  ) as HTMLButtonElement;
+  const cancelBtn = container.querySelector("#cancel-btn") as HTMLButtonElement;
+
+  // Cancel button - reset to original values
+  if (cancelBtn && user) {
+    cancelBtn.addEventListener("click", () => {
+      const usernameInput = container.querySelector(
+        "#username"
+      ) as HTMLInputElement;
+      const emailInput = container.querySelector(
+        "#email-address"
+      ) as HTMLInputElement;
+      const bioInput = container.querySelector("#bio") as HTMLTextAreaElement;
+      const currentPasswordInput = container.querySelector(
+        "#current-password"
+      ) as HTMLInputElement;
+      const newPasswordInput = container.querySelector(
+        "#new-password"
+      ) as HTMLInputElement;
+      const confirmPasswordInput = container.querySelector(
+        "#confirm-password"
+      ) as HTMLInputElement;
+
+      if (usernameInput) usernameInput.value = user.username || "";
+      if (emailInput) emailInput.value = user.email || "";
+      if (bioInput) bioInput.value = user.bio || "";
+      if (currentPasswordInput) currentPasswordInput.value = "";
+      if (newPasswordInput) newPasswordInput.value = "";
+      if (confirmPasswordInput) confirmPasswordInput.value = "";
+    });
+  }
+
+  const TmpNewPassword = (
+    container.querySelector("#new-password") as HTMLInputElement
+  )?.value;
+  const TmpConfirmPassword = container.querySelector(
+    "#confirm-password"
+  ) as HTMLInputElement;
+
+  if (TmpConfirmPassword) {
     TmpConfirmPassword.addEventListener("click", () => {
       console.log("wewe");
-    })
+    });
   }
 
   if (saveChanges) {
-    saveChanges.addEventListener("click", () => {
-      const username = (container.querySelector("#username") as HTMLInputElement)?.value;
-      const email = (container.querySelector("#email-address") as HTMLInputElement)?.value;
-      const currentPassword = (container.querySelector("#current-password") as HTMLInputElement)?.value;
-      const newPassword = (container.querySelector("#new-password") as HTMLInputElement)?.value;
-      const confirmPassword = (container.querySelector("#confirm-password") as HTMLInputElement)?.value;
-      const bio = (container.querySelector("#bio") as HTMLTextAreaElement)?.value;
-      console.log(newPassword);
-      
-      console.log("All data ready to send:", {
-      username,
-      email,
-      bio,
-      currentPassword,
-      newPassword,
-      confirmPassword
-    });
+    saveChanges.addEventListener("click", async () => {
+      if (!user) return;
 
-    })
+      const usernameInput = (
+        container.querySelector("#username") as HTMLInputElement
+      )?.value.trim();
+      const emailInput = (
+        container.querySelector("#email-address") as HTMLInputElement
+      )?.value.trim();
+      const currentPassword = (
+        container.querySelector("#current-password") as HTMLInputElement
+      )?.value.trim();
+      const newPassword = (
+        container.querySelector("#new-password") as HTMLInputElement
+      )?.value.trim();
+      const confirmPassword = (
+        container.querySelector("#confirm-password") as HTMLInputElement
+      )?.value.trim();
+      const bio = (
+        container.querySelector("#bio") as HTMLTextAreaElement
+      )?.value.trim();
+
+      try {
+        let updatesMade = false;
+        const messages: string[] = [];
+
+        // Update username if provided
+        if (usernameInput && usernameInput !== user.username) {
+          if (!currentPassword) {
+            const confirmUpdate = confirm(
+              "You need to enter your current password to update your username.\n\n" +
+                "Note: If you signed up with Google/GitHub/42, you don't have a password yet. " +
+                "You can set one by using the 'Change Password' section below first."
+            );
+            if (!confirmUpdate) return;
+            alert(
+              "Please enter your current password in the 'Account Security' section."
+            );
+            return;
+          }
+          await updateUsername(user.id, usernameInput, currentPassword);
+          updatesMade = true;
+          messages.push("Username updated");
+        }
+
+        // Update email if provided
+        if (emailInput && emailInput !== user.email) {
+          if (!currentPassword) {
+            const confirmUpdate = confirm(
+              "You need to enter your current password to update your email.\n\n" +
+                "Note: If you signed up with Google/GitHub/42, you don't have a password yet. " +
+                "You can set one by using the 'Change Password' section below first."
+            );
+            if (!confirmUpdate) return;
+            alert(
+              "Please enter your current password in the 'Account Security' section."
+            );
+            return;
+          }
+          await updateEmail(user.id, emailInput, currentPassword);
+          updatesMade = true;
+          messages.push("Email updated");
+        }
+
+        // Update bio if provided
+        if (bio && bio !== (user.bio || "")) {
+          await updateUserBio(user.id, bio);
+          updatesMade = true;
+          messages.push("Bio updated");
+        }
+
+        // Update password if provided
+        if (newPassword && newPassword.trim() !== "") {
+          if (newPassword !== confirmPassword) {
+            alert("New passwords do not match!");
+            return;
+          }
+          if (newPassword.length < 8) {
+            alert("New password must be at least 8 characters");
+            return;
+          }
+
+          // For OAuth users setting password for first time
+          if (!currentPassword) {
+            const isFirstTimePassword = confirm(
+              "Did you sign up with Google/GitHub/42 and want to set a password for the first time?\n\n" +
+                "If yes, please enter any placeholder text in 'Current Password' field (e.g., 'oauth') and try again."
+            );
+            if (isFirstTimePassword) {
+              alert(
+                "Please enter 'oauth' or any text in the 'Current Password' field and try again."
+              );
+            }
+            return;
+          }
+
+          await updateUserPassword(user.id, currentPassword, newPassword);
+          updatesMade = true;
+          messages.push("Password updated");
+
+          // Clear password fields
+          (
+            container.querySelector("#current-password") as HTMLInputElement
+          ).value = "";
+          (container.querySelector("#new-password") as HTMLInputElement).value =
+            "";
+          (
+            container.querySelector("#confirm-password") as HTMLInputElement
+          ).value = "";
+        }
+
+        if (updatesMade) {
+          // Refresh cached user data
+          const updatedUser = await getCurrentUser();
+          if (updatedUser) {
+            cacheUser(updatedUser);
+          }
+
+          alert("Settings updated successfully!\n" + messages.join(", "));
+
+          // Reload page to reflect changes
+          window.location.reload();
+        } else {
+          alert("No changes to save");
+        }
+      } catch (error: any) {
+        console.error("Failed to update settings:", error);
+        alert("Failed to update settings: " + error.message);
+      }
+    });
   }
+
+  // Fetch authenticated profile image
+  const fetchProfileImage = async () => {
+    if (!user) return;
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(
+        `https://localhost:3000/users/${user.id}/image`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.ok) {
+        const blob = await response.blob();
+        const reader = new FileReader();
+
+        reader.onloadend = () => {
+          const base64data = reader.result as string;
+          const profileAvatar = container.querySelector(
+            "#profile-avatar"
+          ) as HTMLImageElement;
+          if (profileAvatar) {
+            profileAvatar.src = base64data;
+          }
+        };
+
+        reader.readAsDataURL(blob);
+      }
+    } catch (error) {
+      console.error("Failed to load profile image:", error);
+    }
+  };
+
+  // Fetch image after DOM is ready
+  fetchProfileImage();
+
   // Handle avatar upload
   const avatarUpload = container.querySelector(
     "#avatar-upload"
@@ -320,11 +534,14 @@ export function ProfileSettings() {
   ) as HTMLImageElement;
 
   if (avatarUpload && profileAvatar) {
-    avatarUpload.addEventListener("change", (event) => {
+    avatarUpload.addEventListener("change", async (event) => {
+      if (!user) return;
+
       const target = event.target as HTMLInputElement;
       const file = target.files?.[0];
-      console.log(target);
-      if (file && file.type.startsWith("image/")) { //checks the mime type
+
+      if (file && file.type.startsWith("image/")) {
+        // Show preview immediately
         const reader = new FileReader();
         reader.onload = (e) => {
           const result = e.target?.result;
@@ -332,8 +549,26 @@ export function ProfileSettings() {
             profileAvatar.src = result;
           }
         };
-
         reader.readAsDataURL(file);
+
+        // Upload to backend
+        try {
+          const response = await updateUserImage(user.id, file);
+          console.log("Image uploaded successfully:", response);
+
+          // Refresh cached user data
+          const updatedUser = await getCurrentUser();
+          if (updatedUser) {
+            cacheUser(updatedUser);
+          }
+
+          alert("Profile image updated successfully!");
+        } catch (error: any) {
+          console.error("Failed to upload image:", error);
+          alert("Failed to upload image: " + error.message);
+          // Reload original image on error
+          fetchProfileImage();
+        }
       }
     });
   }

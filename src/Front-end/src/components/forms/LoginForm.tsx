@@ -1,41 +1,6 @@
 import { LoginBtn } from "./LoginBtn";
 import { FotitoLogin } from "../social Login Icons/fotitoLogin";
-import { clearCachedUser, cacheUser, getCurrentUser } from "@/utils/api";
-const login = async (username: string, password: string) => {
-  try {
-    clearCachedUser();
-    const response = await fetch("https://localhost:3000/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ username, password }),
-    });
-
-    const data = await response.json();
-    console.log(data.id);
-
-    if (data.two_factor_required) {
-      alert("2FA verification required");
-      // TODO: Redirect to 2FA page with userId
-      localStorage.setItem("tempUserId", data.id);
-      window.location.href = "/verify-2fa";
-    } else if (data.token) {
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("userId", data.id);
-      const user = await getCurrentUser();
-      if (user)
-        cacheUser(user);
-      // alert("Login successful!");
-      window.location.href = "/dashboard";
-    } else {
-      alert("Error: " + data.error);
-    }
-  } catch (error) {
-    console.error("Login failed:", error);
-    alert("Failed to connect to server");
-  }
-};
+import { loginCallback } from "@/utils/api";
 
 export function LoginForm() {
   const handleSubmit = (e: Event) => {
@@ -51,8 +16,7 @@ export function LoginForm() {
       alert("Please fill in all fields");
       return;
     }
-
-    login(username, password);
+    loginCallback(username, password, 'login');
   };
 
   return (

@@ -1,70 +1,169 @@
+import { getFollowers, Follower } from "@/utils/api";
+import { getCachedUser } from "@/utils/api";
+
 export function RecentlyAdded() {
   const widget = (
     <div class="bg-gray-900/40 backdrop-blur-xl border border-gray-700/50 rounded-xl p-6 shadow-lg">
-      <h3 class="text-white text-lg font-semibold mb-4">Recently added</h3>
-      <div class="space-y-4"></div>
+      <h3 class="text-white text-lg font-semibold mb-4">Recent Followers</h3>
+      <div class="space-y-4" id="friends-container">
+        <div class="text-center text-secondary-text text-sm py-4">
+          Loading followers...
+        </div>
+      </div>
     </div>
   ) as HTMLElement;
 
-  // User data
-  const users = [
-    { name: "Propw", role: "@player", date: "Mon, 08 May" },
-    { name: "Propw", role: "@player", date: "Mon, 08 May" },
-    { name: "Propw", role: "@player", date: "Mon, 08 May" },
-  ];
+  const container = widget.querySelector("#friends-container");
 
-  const container = widget.querySelector("div.space-y-4");
+  // Fetch followers (friends)
+  const loadFriends = async () => {
+    console.log("RecentlyAdded: Starting loadFriends");
 
-  users.forEach((user) => {
-    const userItem = document.createElement("div");
-    userItem.className = "flex items-center gap-3";
+    // Wait for user to be cached
+    let user = getCachedUser();
+    let attempts = 0;
+    console.log("RecentlyAdded: Initial getCachedUser result:", user);
 
-    // Avatar with gradient border
-    const avatarWrapper = document.createElement("div");
-    avatarWrapper.className = "relative";
+    while (!user && attempts < 30) {
+      // Increased to 30 attempts (3 seconds)
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      user = getCachedUser();
+      attempts++;
+      if (attempts % 5 === 0) {
+        console.log(
+          `RecentlyAdded: Still waiting for user... attempt ${attempts}/30`
+        );
+      }
+    }
 
-    const avatarBorder = document.createElement("div");
-    avatarBorder.className =
-      "w-12 h-12 rounded-full bg-linear-to-br from-primary to-primary/30 p-[2px]";
+    if (!user || !container) {
+      console.error("RecentlyAdded: Missing user or container after waiting", {
+        user,
+        container,
+        attempts,
+      });
+      if (container) {
+        container.innerHTML = "";
+        const errorMessage = document.createElement("div");
+        errorMessage.className = "text-center text-red-400 text-sm py-4";
+        errorMessage.textContent = "Failed to load user data";
+        container.appendChild(errorMessage);
+      }
+      return;
+    }
 
-    const avatarInner = document.createElement("div");
-    avatarInner.className =
-      "w-full h-full rounded-full bg-primary-dark flex items-center justify-center";
+    console.log("RecentlyAdded: Loading friends for user", user.id);
 
-    const avatarText = document.createElement("span");
-    avatarText.className = "text-primary text-sm font-bold";
-    avatarText.textContent = user.name.charAt(0);
+    try {
+      const followers = await getFollowers(user.id);
 
-    avatarInner.appendChild(avatarText);
-    avatarBorder.appendChild(avatarInner);
-    avatarWrapper.appendChild(avatarBorder);
+      console.log("RecentlyAdded: Received followers", followers);
+      console.log("RecentlyAdded: Followers count:", followers.length);
+      console.log(
+        "RecentlyAdded: Followers data:",
+        JSON.stringify(followers, null, 2)
+      );
 
-    // User info
-    const info = document.createElement("div");
-    info.className = "flex-1";
+      // Clear loading message
+      container.innerHTML = "";
 
-    const name = document.createElement("p");
-    name.className = "text-white text-sm font-medium";
-    name.textContent = user.name;
+      if (followers.length === 0) {
+        const emptyMessage = document.createElement("div");
+        emptyMessage.className = "text-center text-secondary-text text-sm py-4";
+        emptyMessage.textContent = "No followers yet";
+        container.appendChild(emptyMessage);
+        return;
+      }
 
-    const role = document.createElement("p");
-    role.className = "text-secondary-text text-xs";
-    role.textContent = user.role;
+      // Show only the 5 most recent followers
+      const recentFriends = followers.slice(0, 5);
 
-    info.appendChild(name);
-    info.appendChild(role);
+      recentFriends.forEach((follower: Follower) => {
+        const userItem = document.createElement("div");
+        userItem.className =
+          "flex items-center gap-3 hover:bg-white/5 p-2 rounded-lg transition-colors cursor-pointer";
+        userItem.addEventListener("click", () => {
+          window.location.href = `/profile?id=${follower.id}`;
+        });
 
-    // Date
-    const date = document.createElement("p");
-    date.className = "text-secondary-text text-xs";
-    date.textContent = user.date;
+        // Avatar container
+        const avatarWrapper = document.createElement("div");
+        avatarWrapper.className = "relative";
 
-    userItem.appendChild(avatarWrapper);
-    userItem.appendChild(info);
-    userItem.appendChild(date);
+        // Avatar image (will be loaded via API)
+        const avatarImg = document.createElement("img");
+        avatarImg.className =
+          "w-12 h-12 rounded-full border-2 border-primary/30 object-cover";
+        avatarImg.alt = follower.username;
 
-    container?.appendChild(userItem);
-  });
+        // Fetch user's profile image
+        const token = localStorage.getItem("token");
+        fetch(`https://localhost:3000/users/${follower.id}/image`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((response) => (response.ok ? response.blob() : null))
+          .then((blob) => {
+            if (blob) {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                avatarImg.src = reader.result as string;
+              };
+              reader.readAsDataURL(blob);
+            } else {
+              // Fallback to placeholder
+              avatarImg.src = "/media/avatar/avatar.png";
+            }
+          })
+          .catch(() => {
+            avatarImg.src = "/media/avatar/avatar.png";
+          });
+
+        avatarWrapper.appendChild(avatarImg);
+
+        // User info
+        const info = document.createElement("div");
+        info.className = "flex-1";
+
+        const name = document.createElement("p");
+        name.className = "text-white text-sm font-medium";
+        name.textContent = follower.username;
+
+        const role = document.createElement("p");
+        role.className = "text-secondary-text text-xs";
+        role.textContent = "@player";
+
+        info.appendChild(name);
+        info.appendChild(role);
+
+        // Online status indicator
+        const status = document.createElement("div");
+        status.className = "w-2 h-2 rounded-full bg-green-500";
+        status.title = "Online";
+
+        userItem.appendChild(avatarWrapper);
+        userItem.appendChild(info);
+        userItem.appendChild(status);
+
+        container.appendChild(userItem);
+      });
+    } catch (error) {
+      console.error("Failed to load followers:", error);
+      container.innerHTML = "";
+      const errorMessage = document.createElement("div");
+      errorMessage.className = "text-center text-red-400 text-sm py-4";
+      errorMessage.textContent = "Failed to load followers";
+      container.appendChild(errorMessage);
+    }
+  };
+
+  loadFriends();
+
+  // Listen for friendAdded event to reload followers list
+  const handleFriendAdded = () => {
+    loadFriends();
+  };
+
+  window.addEventListener("friendAdded", handleFriendAdded);
 
   return widget;
 }

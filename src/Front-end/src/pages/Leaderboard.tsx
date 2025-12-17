@@ -1,9 +1,10 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
-import { Trophy, Medal, TrendingUp, Zap } from "lucide";
+import { Trophy, Medal, TrendingUp, Users } from "lucide";
 import { StatsCard } from "@/components/afterLogin/StatsCard";
 import { TopChampionsCard } from "@/components/afterLogin/TopChampionsCard";
 import { LeaderboardTable } from "@/components/afterLogin/LeaderboardTable";
+import { getAllUsers } from "@/utils/api";
 
 export function Leaderboard() {
   const container = (
@@ -72,16 +73,24 @@ export function Leaderboard() {
     </div>
   ) as HTMLElement;
 
-  // Stats data
-  const stats = [
-    { label: "Total Players", value: "2,547", icon: TrendingUp, color: "cyan" },
-    { label: "Active Games", value: "143", icon: Zap, color: "purple" },
-    { label: "Tournaments", value: "12", icon: Trophy, color: "pink" },
-    { label: "Top Score", value: "9,850", icon: Medal, color: "primary" },
+  const statsContainer = container.querySelector("#stats-container");
+  const tableContainer = container.querySelector("#table-container");
+  const championsContainer = container.querySelector("#champions-container");
+
+  // Initialize with loading stats
+  const initialStats = [
+    { label: "Total Players", value: "...", icon: Users, color: "cyan" },
+    {
+      label: "Active Players",
+      value: "...",
+      icon: TrendingUp,
+      color: "purple",
+    },
+    { label: "Total Matches", value: "...", icon: Trophy, color: "pink" },
+    { label: "Top Score", value: "...", icon: Medal, color: "primary" },
   ];
 
-  const statsContainer = container.querySelector("#stats-container");
-  stats.forEach((stat) => {
+  initialStats.forEach((stat) => {
     statsContainer?.appendChild(
       StatsCard({
         label: stat.label,
@@ -92,12 +101,65 @@ export function Leaderboard() {
     );
   });
 
+  // Fetch real stats from backend
+  getAllUsers()
+    .then((users) => {
+      const totalPlayers = users.length;
+      const activePlayers = users.filter((u) => u.matches_played > 0).length;
+      const totalMatches = users.reduce((sum, u) => sum + u.matches_played, 0);
+      const topScore =
+        users.length > 0 ? Math.max(...users.map((u) => u.scores_count)) : 0;
+
+      // Update stats
+      const updatedStats = [
+        {
+          label: "Total Players",
+          value: totalPlayers.toString(),
+          icon: Users,
+          color: "cyan",
+        },
+        {
+          label: "Active Players",
+          value: activePlayers.toString(),
+          icon: TrendingUp,
+          color: "purple",
+        },
+        {
+          label: "Total Matches",
+          value: totalMatches.toString(),
+          icon: Trophy,
+          color: "pink",
+        },
+        {
+          label: "Top Score",
+          value: topScore.toLocaleString(),
+          icon: Medal,
+          color: "primary",
+        },
+      ];
+
+      if (statsContainer) {
+        statsContainer.innerHTML = "";
+        updatedStats.forEach((stat) => {
+          statsContainer.appendChild(
+            StatsCard({
+              label: stat.label,
+              value: stat.value,
+              icon: stat.icon,
+              color: stat.color,
+            })
+          );
+        });
+      }
+    })
+    .catch((error) => {
+      console.error("Failed to load stats:", error);
+    });
+
   // Add Table
-  const tableContainer = container.querySelector("#table-container");
   tableContainer?.appendChild(LeaderboardTable());
 
   // Add Top Champions Card
-  const championsContainer = container.querySelector("#champions-container");
   championsContainer?.appendChild(TopChampionsCard());
 
   return container;

@@ -8,6 +8,7 @@ import { ProfileSettings } from "./pages/ProfileSettings";
 import { Leaderboard } from "./pages/Leaderboard";
 import { Profile } from "./pages/Profile";
 import { OAuthCallback } from "./components/social Login Icons/AuthCallback";
+import { PongGame } from "./pages/PongGame";
 
 const router = new Router("app");
 router.addRoute("/", HomePage);
@@ -18,5 +19,6 @@ router.addRoute("/dashboard", Dashboard);
 router.addRoute("/profile", Profile);
 router.addRoute("/settings", ProfileSettings);
 router.addRoute("/leaderboard", Leaderboard);
+router.addRoute("/game", PongGame);
 router.addRoute("/auth/callback", OAuthCallback)
 router.start();

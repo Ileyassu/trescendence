@@ -1,17 +1,45 @@
-import { createElement, User, Settings, LogOut, Trophy, Mail } from "lucide";
-import {logout} from "./Logout"
+import {
+  createElement,
+  User,
+  Settings,
+  LogOut,
+  Trophy,
+  Mail,
+  Loader2,
+} from "lucide";
+import { logout } from "./Logout";
 import { getCachedUser, getUserName } from "@/utils/api";
-
-
 
 export function ProfileIcon() {
   const user = getCachedUser();
-  const username = user?.username;
-  const email = user?.email;
-  let profileImg = user?.image_url;
-  if (profileImg == '/uploads/default_profile.png')
-      profileImg = '/media/avatar/default-avatar.png'
-  console.log(profileImg);
+
+  // If user data not loaded yet, show loading spinner
+  if (!user) {
+    const loadingContainer = (
+      <div class="flex items-center justify-center p-2">
+        <span class="animate-spin text-primary" id="spinner-icon"></span>
+      </div>
+    ) as HTMLElement;
+
+    const spinnerIcon = loadingContainer.querySelector("#spinner-icon");
+    if (spinnerIcon) {
+      const icon = createElement(Loader2, { size: 20, strokeWidth: 2 });
+      spinnerIcon.appendChild(icon);
+    }
+
+    return loadingContainer;
+  }
+
+  const username = user.username;
+  const email = user.email;
+
+  // Use a placeholder initially
+  let profileImg = "/media/avatar/avatar.png";
+
+  console.log(
+    "Profile image URL:",
+    `https://localhost:3000/users/${user.id}/image`
+  );
   const container = (
     <div class="relative group">
       <div class="flex flex-row justify-center items-center cursor-pointer">
@@ -22,11 +50,11 @@ export function ProfileIcon() {
             alt=""
           />
         </a>
-        <p class="text-secondary text-[15px] pr-2">{(username)}</p>
+        <p class="text-secondary text-[15px] pr-2">{username}</p>
         <svg
           class="w-4 h-4 text-secondary-text transition-transform duration-300 group-hover:rotate-180"
           fill="none"
-          stroke="currentColor" 
+          stroke="currentColor"
           viewBox="0 0 24 24"
         >
           <path
@@ -72,6 +100,43 @@ export function ProfileIcon() {
     </div>
   ) as HTMLElement;
 
+  // Fetch the authenticated image and convert to base64
+  const fetchProfileImage = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(
+        `https://localhost:3000/users/${user.id}/image`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.ok) {
+        const blob = await response.blob();
+        const reader = new FileReader();
+
+        reader.onloadend = () => {
+          const base64data = reader.result as string;
+
+          // Update all img elements with the base64 image
+          const imgElements = container.querySelectorAll("img");
+          imgElements.forEach((img) => {
+            (img as HTMLImageElement).src = base64data;
+          });
+        };
+
+        reader.readAsDataURL(blob);
+      }
+    } catch (error) {
+      console.error("Failed to load profile image:", error);
+    }
+  };
+
+  // Fetch image after DOM is ready
+  fetchProfileImage();
+
   // Menu items data
   const menuItems = [
     { icon: User, label: "My Profile", href: "/profile" },
@@ -109,11 +174,10 @@ export function ProfileIcon() {
   // Add logout icon
   const logoutBtn = container.querySelector("#logout-btn");
   if (logoutBtn) {
-    logoutBtn.addEventListener("click", (e)=>{
+    logoutBtn.addEventListener("click", (e) => {
       e.preventDefault();
       logout();
-      
-    })
+    });
     const logoutIconSpan = logoutBtn.querySelector(
       ".logout-icon"
     ) as HTMLElement;
