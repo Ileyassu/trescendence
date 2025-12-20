@@ -411,6 +411,28 @@ async function deleteUserImage(request, reply)
 	return reply.code(204).send({ message: 'Image deleted successfully', image_url: defaultImagePath });
 }
 
+async function updateUserSocialLinks(request, reply) {
+	const { id } = request.params;
+	const { github, linkedin, instagram } = request.body;
+
+	// Validate user ID
+	const idValidation = validateUserId(id, 'User ID');
+	if (!idValidation.valid)
+		throw ValidationError(idValidation.error);
+	if (!github && !linkedin && !instagram) {
+		throw ValidationError('At least one social link (github, linkedin, instagram) is required');
+	}
+
+	UserService.updateUserSocialLinks(idValidation.value, github, linkedin, instagram);
+	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User social links updated - ID: ${idValidation.value}${reset}`);
+	return reply.send({
+		message: 'Social links updated successfully',
+		github,
+		linkedin,
+		instagram
+	});
+}
+
 function followUser(request, reply)
 {
 	const follower_id = request.user.id;
@@ -592,6 +614,7 @@ module.exports = {
 	getUserImage,
 	deleteUserImage,
 	updateUserBio,
+	updateUserSocialLinks,
 	followUser,
 	unfollowUser,
 	getFollowers,

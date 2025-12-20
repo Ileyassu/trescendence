@@ -188,6 +188,26 @@ function updateUserBio(id, bio) {
 	return getUserById(id);
 }
 
+function updateUserSocialLinks(id, github, linkedin, instagram) {
+	const user = db.prepare("SELECT * FROM users WHERE id = ?").get(id);
+	if (!user) {
+		throw { code: "NO_USER", message: "No such user" };
+	}
+	if (github !== null && github !== undefined) {
+		const stmt = db.prepare("UPDATE users SET github = ? WHERE id = ?");
+		stmt.run(github, id);
+	}
+	if (linkedin !== null && linkedin !== undefined) {
+		const stmt = db.prepare("UPDATE users SET linkedin = ? WHERE id = ?");
+		stmt.run(linkedin, id);
+	}
+	if (instagram !== null && instagram !== undefined) {
+		const stmt = db.prepare("UPDATE users SET instagram = ? WHERE id = ?");
+		stmt.run(instagram, id);
+	}
+	return getUserById(id);
+}
+
 function followUser(followerId, followedId) {
 	const { validateFollowAction } = require("../utils/validation");
 
@@ -286,6 +306,7 @@ module.exports = {
 	updateUserEmail,
 	updateUserImage,
 	updateUserBio,
+	updateUserSocialLinks,
 	followUser,
 	unfollowUser,
 	getFollowers,

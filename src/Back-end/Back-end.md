@@ -272,7 +272,36 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 12. Update User Image
+### 12. Update User Social Links
+**PUT** `/users/:id/update-social-links`
+- **Auth Required:** Yes (must be your own account)
+- **Rate Limit:** 5 requests/minute
+- **Request Body:**
+```json
+{
+  "github": "string (optional)",
+  "linkedin": "string (optional)",
+  "instagram": "string (optional)"
+}
+
+- **Response (200):**
+
+```json
+{
+  "message": "Social links updated successfully",
+  "github": "github_link",
+  "linkedin": "linkedin_link",
+  "instagram": "instagram_link"
+}
+```
+- **Errors:**
+  - 400: At least one social link is required
+  - 403: Can only update your own social links
+  - 404: User not found
+---
+
+
+### 13. Update User Image
 **PUT** `/users/:id/update-image`
 - **Auth Required:** Yes
 - **Rate Limit:** 5 requests/minute
@@ -292,7 +321,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 13. Get User Image
+### 14. Get User Image
 **GET** `/users/:id/image`
 - **Auth Required:** Yes
 - **Response (200):** Image binary data (JPEG/PNG)
@@ -301,7 +330,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 14. Delete User Image
+### 15. Delete User Image
 **DELETE** `/users/:id/image`
 - **Auth Required:** Yes
 - **Rate Limit:** 5 requests/minute
@@ -318,7 +347,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 15. Follow User
+### 16. Follow User
 **POST** `/users/:id/follow`
 - **Auth Required:** Yes
 - **Rate Limit:** 10 requests/minute
@@ -341,7 +370,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 16. Unfollow User
+### 17. Unfollow User
 **POST** `/users/:id/unfollow`
 - **Auth Required:** Yes
 - **Rate Limit:** 10 requests/minute
@@ -361,7 +390,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 17. Get Followers
+### 18. Get Followers
 **GET** `/users/:id/followers`
 - **Auth Required:** Yes
 - **Response (200):**
@@ -381,7 +410,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 18. Block User
+### 19. Block User
 **POST** `/users/:id/block`
 - **Auth Required:** Yes
 - **Rate Limit:** 10 requests/minute
@@ -403,7 +432,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 19. Unblock User
+### 20. Unblock User
 **POST** `/users/:id/unblock`
 - **Auth Required:** Yes
 - **Rate Limit:** 10 requests/minute
@@ -423,7 +452,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 20. Enable Two-Factor Authentication (2FA)
+### 21. Enable Two-Factor Authentication (2FA)
 **POST** `/users/:id/2fa/enable`
 - **Auth Required:** Yes (must be your own account)
 - **Rate Limit:** 3 requests/5 minutes
@@ -443,7 +472,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 21. Disable Two-Factor Authentication (2FA)
+### 22. Disable Two-Factor Authentication (2FA)
 **POST** `/users/:id/2fa/disable`
 - **Auth Required:** Yes (must be your own account)
 - **Rate Limit:** 3 requests/5 minutes
@@ -466,7 +495,7 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 22. Verify 2FA Token
+### 23. Verify 2FA Token
 **POST** `/users/:id/2fa/verify`
 - **Auth Required:** No (called after login when 2FA is enabled)
 - **Rate Limit:** 5 requests/minute

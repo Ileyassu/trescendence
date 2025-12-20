@@ -70,6 +70,12 @@ async function userRoutes(fastify) {
 		config: {rateLimit: { max: 5, timeWindow: '1 minute' }}
 	}, controller.updateUserBio);
 
+	// update user social links
+	fastify.put("/users/:id/update-social-links", {
+		preHandler: [fastify.authenticate],
+		config: {rateLimit: { max: 5, timeWindow: '1 minute' }}
+	}, controller.updateUserSocialLinks);
+
 	// follow user
 	fastify.post("/users/:id/follow", {
 		preHandler: [fastify.authenticate],
