@@ -55,7 +55,7 @@ export function RecentlyAdded() {
     console.log("RecentlyAdded: Loading friends for user", user.id);
 
     try {
-      const followers = await getFollowers(user.id);
+      const followers = await getFollowers();
 
       console.log("RecentlyAdded: Received followers", followers);
       console.log("RecentlyAdded: Followers count:", followers.length);

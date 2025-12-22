@@ -4,11 +4,15 @@ import { createElement, Search, Bell } from "lucide";
 import {
   searchUsers,
   followUser,
+  getFollowers,
   getCachedUser,
   type Follower,
 } from "@/utils/api";
 
 export function Header() {
+  // Track users we've followed in this session to prevent duplicates
+  const followedUsersInSession = new Set<number>();
+
   const header = (
     <header class="sticky top-0 z-40 bg-primary-dark/30 backdrop-blur-sm h-20 flex items-center pt-6 px-8">
       <div class="flex items-center justify-between w-full max-w-full">
@@ -111,7 +115,7 @@ export function Header() {
   let searchTimeout: number;
 
   if (searchInput && searchResults) {
-    searchInput.addEventListener("input", () => {
+    searchInput.addEventListener("input", async () => {
       const query = searchInput.value.trim();
 
       // Clear previous timeout
@@ -141,6 +145,9 @@ export function Header() {
                 return;
               }
 
+              // Check if we've followed this user in this session
+              const isAlreadyFollowing = followedUsersInSession.has(user.id);
+
               const userItem = document.createElement("div");
               userItem.className =
                 "flex items-center gap-3 p-3 hover:bg-primary/10 transition-colors cursor-pointer border-b border-white/5 last:border-0";
@@ -166,44 +173,54 @@ export function Header() {
               info.appendChild(name);
               info.appendChild(id);
 
-              // Follow button
+              // Follow button - show different state if already following
               const followBtn = document.createElement("button");
-              followBtn.className =
-                "px-4 py-1.5 bg-primary hover:bg-primary/90 text-black text-xs font-bold rounded-lg transition-all";
-              followBtn.textContent = "Add Friend";
 
-              followBtn.addEventListener("click", async (e) => {
-                e.stopPropagation();
-                if (!currentUser) return;
+              if (isAlreadyFollowing) {
+                followBtn.className =
+                  "px-4 py-1.5 bg-gray-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+                followBtn.textContent = "Friends ✓";
+                followBtn.disabled = true;
+              } else {
+                followBtn.className =
+                  "px-4 py-1.5 bg-primary hover:bg-primary/90 text-black text-xs font-bold rounded-lg transition-all";
+                followBtn.textContent = "Add Friend";
 
-                try {
-                  await followUser(currentUser.id, user.id);
-                  followBtn.textContent = "Added ✓";
-                  followBtn.disabled = true;
-                  followBtn.className =
-                    "px-4 py-1.5 bg-green-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+                followBtn.addEventListener("click", async (e) => {
+                  e.stopPropagation();
+                  if (!currentUser) return;
 
-                  // Update the Recently Added Friends widget without page reload
-                  window.dispatchEvent(new CustomEvent("friendAdded"));
-                } catch (error: any) {
-                  console.error("Failed to follow user:", error);
-
-                  // Check if it's a duplicate friend error
-                  if (
-                    error.message &&
-                    error.message.includes("UNIQUE constraint")
-                  ) {
-                    followBtn.textContent = "Already Friends";
+                  try {
+                    await followUser(currentUser.id, user.id);
+                    // Track that we've followed this user
+                    followedUsersInSession.add(user.id);
+                    followBtn.textContent = "Added ✓";
                     followBtn.disabled = true;
                     followBtn.className =
-                      "px-4 py-1.5 bg-gray-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
-                  } else {
-                    followBtn.textContent = "Failed";
-                    followBtn.className =
-                      "px-4 py-1.5 bg-red-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+                      "px-4 py-1.5 bg-green-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+
+                    // Update the Recently Added Friends widget without page reload
+                    window.dispatchEvent(new CustomEvent("friendAdded"));
+                  } catch (error: any) {
+                    console.error("Failed to follow user:", error);
+
+                    // Check if it's a duplicate friend error
+                    if (
+                      error.message &&
+                      error.message.includes("UNIQUE constraint")
+                    ) {
+                      followBtn.textContent = "Already Friends";
+                      followBtn.disabled = true;
+                      followBtn.className =
+                        "px-4 py-1.5 bg-gray-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+                    } else {
+                      followBtn.textContent = "Failed";
+                      followBtn.className =
+                        "px-4 py-1.5 bg-red-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+                    }
                   }
-                }
-              });
+                });
+              }
 
               userItem.appendChild(avatar);
               userItem.appendChild(info);

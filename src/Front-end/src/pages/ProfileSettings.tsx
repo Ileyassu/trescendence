@@ -1,5 +1,6 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
+import { createElement, Github, Linkedin, Instagram } from "lucide";
 import {
   getCachedUser,
   updateUserImage,
@@ -9,6 +10,8 @@ import {
   updateEmail,
   cacheUser,
   getCurrentUser,
+  clearUserImageCache,
+  loadUserAvatar,
 } from "@/utils/api";
 
 export function ProfileSettings() {
@@ -96,7 +99,7 @@ export function ProfileSettings() {
                     <div class="flex items-center gap-4">
                       <div class="relative group">
                         <img
-                          id="profile-avatar"
+                          id="settings-avatar"
                           src={profileImg}
                           alt="Profile"
                           class="w-20 h-20 rounded-full border-3 border-primary/30 object-cover"
@@ -217,54 +220,57 @@ export function ProfileSettings() {
                 </div>
               </div>
 
-              {/* Preferences Card - Full Width */}
+              {/* Social Links Card - Full Width */}
               <div class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-5">
-                <h2 class="text-lg font-bold text-white mb-4">Preferences</h2>
+                <h2 class="text-lg font-bold text-white mb-4">Social Links</h2>
 
                 <div class="space-y-3">
-                  {/* Notification Toggle */}
-                  <div class="flex items-center justify-between py-2">
-                    <div>
-                      <h3 class="text-white font-medium text-sm">
-                        Email Notifications
-                      </h3>
-                      <p class="text-secondary-text text-xs">
-                        Receive email updates about your activity
-                      </p>
+                  {/* GitHub */}
+                  <div>
+                    <label class="block text-white text-sm font-medium mb-1.5">
+                      GitHub
+                    </label>
+                    <div class="flex items-center gap-3">
+                      <span id="github-icon" class="text-white"></span>
+                      <input
+                        id="github-link"
+                        type="text"
+                        placeholder="github.com/username"
+                        class="flex-1 bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                      />
                     </div>
-                    <button class="relative w-11 h-6 bg-primary/30 rounded-full transition-colors hover:bg-primary/40">
-                      <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform"></div>
-                    </button>
                   </div>
 
-                  {/* Game Invites Toggle */}
-                  <div class="flex items-center justify-between py-2">
-                    <div>
-                      <h3 class="text-white font-medium text-sm">
-                        Game Invites
-                      </h3>
-                      <p class="text-secondary-text text-xs">
-                        Allow others to invite you to games
-                      </p>
+                  {/* LinkedIn */}
+                  <div>
+                    <label class="block text-white text-sm font-medium mb-1.5">
+                      LinkedIn
+                    </label>
+                    <div class="flex items-center gap-3">
+                      <span id="linkedin-icon" class="text-white"></span>
+                      <input
+                        id="linkedin-link"
+                        type="text"
+                        placeholder="linkedin.com/in/username"
+                        class="flex-1 bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                      />
                     </div>
-                    <button class="relative w-11 h-6 bg-primary rounded-full">
-                      <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full transition-transform"></div>
-                    </button>
                   </div>
 
-                  {/* Profile Visibility Toggle */}
-                  <div class="flex items-center justify-between py-2">
-                    <div>
-                      <h3 class="text-white font-medium text-sm">
-                        Public Profile
-                      </h3>
-                      <p class="text-secondary-text text-xs">
-                        Make your profile visible to everyone
-                      </p>
+                  {/* Instagram */}
+                  <div>
+                    <label class="block text-white text-sm font-medium mb-1.5">
+                      Instagram
+                    </label>
+                    <div class="flex items-center gap-3">
+                      <span id="instagram-icon" class="text-white"></span>
+                      <input
+                        id="instagram-link"
+                        type="text"
+                        placeholder="instagram.com/username"
+                        class="flex-1 bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                      />
                     </div>
-                    <button class="relative w-11 h-6 bg-primary rounded-full">
-                      <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full transition-transform"></div>
-                    </button>
                   </div>
                 </div>
               </div>
@@ -465,6 +471,38 @@ export function ProfileSettings() {
           ).value = "";
         }
 
+        // Save social links
+        const githubLink = (
+          container.querySelector("#github-link") as HTMLInputElement
+        )?.value.trim();
+        const linkedinLink = (
+          container.querySelector("#linkedin-link") as HTMLInputElement
+        )?.value.trim();
+        const instagramLink = (
+          container.querySelector("#instagram-link") as HTMLInputElement
+        )?.value.trim();
+
+        const savedLinks = localStorage.getItem(`socialLinks_${user.id}`);
+        const currentLinks = savedLinks ? JSON.parse(savedLinks) : {};
+
+        if (
+          githubLink !== (currentLinks.github || "") ||
+          linkedinLink !== (currentLinks.linkedin || "") ||
+          instagramLink !== (currentLinks.instagram || "")
+        ) {
+          const socialLinks = {
+            github: githubLink,
+            linkedin: linkedinLink,
+            instagram: instagramLink,
+          };
+          localStorage.setItem(
+            `socialLinks_${user.id}`,
+            JSON.stringify(socialLinks)
+          );
+          updatesMade = true;
+          messages.push("Social links updated");
+        }
+
         if (updatesMade) {
           // Refresh cached user data
           const updatedUser = await getCurrentUser();
@@ -491,31 +529,12 @@ export function ProfileSettings() {
     if (!user) return;
 
     try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(
-        `https://localhost:3000/users/${user.id}/image`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.ok) {
-        const blob = await response.blob();
-        const reader = new FileReader();
-
-        reader.onloadend = () => {
-          const base64data = reader.result as string;
-          const profileAvatar = container.querySelector(
-            "#profile-avatar"
-          ) as HTMLImageElement;
-          if (profileAvatar) {
-            profileAvatar.src = base64data;
-          }
-        };
-
-        reader.readAsDataURL(blob);
+      const avatarUrl = await loadUserAvatar(user);
+      const profileAvatar = container.querySelector(
+        "#settings-avatar"
+      ) as HTMLImageElement;
+      if (profileAvatar) {
+        profileAvatar.src = avatarUrl;
       }
     } catch (error) {
       console.error("Failed to load profile image:", error);
@@ -525,12 +544,67 @@ export function ProfileSettings() {
   // Fetch image after DOM is ready
   fetchProfileImage();
 
+  // Add social link icons
+  const githubIcon = container.querySelector("#github-icon");
+  if (githubIcon) {
+    const icon = createElement(Github, { size: 20, strokeWidth: 2 });
+    githubIcon.appendChild(icon);
+  }
+
+  const linkedinIcon = container.querySelector("#linkedin-icon");
+  if (linkedinIcon) {
+    const icon = createElement(Linkedin, {
+      size: 20,
+      strokeWidth: 2,
+      color: "#0077b5",
+    });
+    linkedinIcon.appendChild(icon);
+  }
+
+  const instagramIcon = container.querySelector("#instagram-icon");
+  if (instagramIcon) {
+    const icon = createElement(Instagram, {
+      size: 20,
+      strokeWidth: 2,
+      color: "#ec4899",
+    });
+    instagramIcon.appendChild(icon);
+  }
+
+  // Load saved social links
+  function loadSocialLinks() {
+    if (!user) return;
+    const savedLinks = localStorage.getItem(`socialLinks_${user.id}`);
+    if (savedLinks) {
+      try {
+        const links = JSON.parse(savedLinks);
+        const githubInput = container.querySelector(
+          "#github-link"
+        ) as HTMLInputElement;
+        const linkedinInput = container.querySelector(
+          "#linkedin-link"
+        ) as HTMLInputElement;
+        const instagramInput = container.querySelector(
+          "#instagram-link"
+        ) as HTMLInputElement;
+
+        if (githubInput) githubInput.value = links.github || "";
+        if (linkedinInput) linkedinInput.value = links.linkedin || "";
+        if (instagramInput) instagramInput.value = links.instagram || "";
+      } catch (error) {
+        console.error("Error loading social links:", error);
+      }
+    }
+  }
+
+  loadSocialLinks();
+
   // Handle avatar upload
   const avatarUpload = container.querySelector(
     "#avatar-upload"
   ) as HTMLInputElement;
   const profileAvatar = container.querySelector(
-    "#profile-avatar"
+    "#settings-avatar"
   ) as HTMLImageElement;
 
   if (avatarUpload && profileAvatar) {
@@ -555,6 +629,9 @@ export function ProfileSettings() {
         try {
           const response = await updateUserImage(user.id, file);
           console.log("Image uploaded successfully:", response);
+
+          // Clear the image cache for this user so fresh image is fetched
+          clearUserImageCache(user.id);
 
           // Refresh cached user data
           const updatedUser = await getCurrentUser();

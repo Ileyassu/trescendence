@@ -1,14 +1,6 @@
-import {
-  createElement,
-  User,
-  Settings,
-  LogOut,
-  Trophy,
-  Mail,
-  Loader2,
-} from "lucide";
+import { createElement, User, Settings, LogOut, Mail, Loader2 } from "lucide";
 import { logout } from "./Logout";
-import { getCachedUser, getUserName } from "@/utils/api";
+import { getCachedUser, loadUserAvatar } from "@/utils/api";
 
 export function ProfileIcon() {
   const user = getCachedUser();
@@ -26,28 +18,22 @@ export function ProfileIcon() {
       const icon = createElement(Loader2, { size: 20, strokeWidth: 2 });
       spinnerIcon.appendChild(icon);
     }
-
     return loadingContainer;
   }
 
   const username = user.username;
   const email = user.email;
+  const defaultImg = "/media/avatar/avatar.png";
 
-  // Use a placeholder initially
-  let profileImg = "/media/avatar/avatar.png";
-
-  console.log(
-    "Profile image URL:",
-    `https://localhost:3000/users/${user.id}/image`
-  );
   const container = (
     <div class="relative group">
       <div class="flex flex-row justify-center items-center cursor-pointer">
         <a class="mr-4" href="/profile">
           <img
-            src={profileImg}
+            id="profile-avatar"
+            src={defaultImg}
             class="rounded-full w-10 h-10 object-cover border-2 border-primary/30 group-hover:border-primary transition-all duration-300"
-            alt=""
+            alt={`${username}'s avatar`}
           />
         </a>
         <p class="text-secondary text-[15px] pr-2">{username}</p>
@@ -72,9 +58,10 @@ export function ProfileIcon() {
         <div class="px-4 py-4 border-b border-primary/10 bg-linear-to-br from-primary/5 to-transparent">
           <div class="flex items-center gap-3">
             <img
-              src={profileImg}
+              id="dropdown-avatar"
+              src={defaultImg}
               class="w-12 h-12 rounded-full border-2 border-primary/40"
-              alt=""
+              alt={`${username}'s avatar`}
             />
             <div>
               <p class="text-white font-semibold text-sm">{username}</p>
@@ -99,43 +86,6 @@ export function ProfileIcon() {
       </div>
     </div>
   ) as HTMLElement;
-
-  // Fetch the authenticated image and convert to base64
-  const fetchProfileImage = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(
-        `https://localhost:3000/users/${user.id}/image`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.ok) {
-        const blob = await response.blob();
-        const reader = new FileReader();
-
-        reader.onloadend = () => {
-          const base64data = reader.result as string;
-
-          // Update all img elements with the base64 image
-          const imgElements = container.querySelectorAll("img");
-          imgElements.forEach((img) => {
-            (img as HTMLImageElement).src = base64data;
-          });
-        };
-
-        reader.readAsDataURL(blob);
-      }
-    } catch (error) {
-      console.error("Failed to load profile image:", error);
-    }
-  };
-
-  // Fetch image after DOM is ready
-  fetchProfileImage();
 
   // Menu items data
   const menuItems = [
@@ -171,7 +121,7 @@ export function ProfileIcon() {
     });
   }
 
-  // Add logout icon
+  // Add logout icon and handler
   const logoutBtn = container.querySelector("#logout-btn");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", (e) => {
@@ -189,6 +139,28 @@ export function ProfileIcon() {
       logoutIconSpan.appendChild(logoutIcon);
     }
   }
+
+  // Load user avatar asynchronously
+  loadUserAvatar(user)
+    .then((avatarUrl) => {
+      const profileAvatar = container.querySelector(
+        "#profile-avatar"
+      ) as HTMLImageElement;
+      const dropdownAvatar = container.querySelector(
+        "#dropdown-avatar"
+      ) as HTMLImageElement;
+
+      if (profileAvatar) {
+        profileAvatar.src = avatarUrl ?? defaultImg;
+      }
+      if (dropdownAvatar) {
+        dropdownAvatar.src = avatarUrl ?? defaultImg;
+      }
+    })
+    .catch((err) => {
+      console.error("Failed to load avatar:", err);
+      // Default images are already set, no need to do anything
+    });
 
   return container;
 }

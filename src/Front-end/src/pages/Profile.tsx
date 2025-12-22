@@ -1,7 +1,6 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
-import { getCachedUser } from "@/utils/api";
-import { API_URL } from "@/config";
+import { getCachedUser, loadUserAvatar, getFollowers, getUserById, followUser, unfollowUser } from "@/utils/api";
 import {
   createElement,
   Github,
@@ -11,6 +10,8 @@ import {
   Users,
   Trophy,
   Target,
+  UserPlus,
+  UserMinus,
 } from "lucide";
 
 export function Profile() {
@@ -21,8 +22,15 @@ export function Profile() {
     return document.createElement("div");
   }
 
-  // At this point, user is guaranteed to be non-null
-  const user = currentUser;
+  // Check if viewing someone else's profile via ?id= query parameter
+  const urlParams = new URLSearchParams(window.location.search);
+  const viewingUserId = urlParams.get('id');
+  const isOwnProfile = !viewingUserId || parseInt(viewingUserId) === currentUser.id;
+
+  const defaultImg = "/media/avatar/avatar.png";
+  
+  // Initially use currentUser, will be replaced if viewing another profile
+  let displayUser = currentUser;
 
   const container = (
     <div class="flex min-h-screen relative bg-black">
@@ -68,9 +76,9 @@ export function Profile() {
                 {/* Profile Image */}
                 <div class="relative">
                   <img
-                    id="profile-avatar"
-                    src={user.image_url || "/media/avatar/default-avatar.png"}
-                    alt={user.username}
+                    id="profile-page-avatar"
+                    src={defaultImg}
+                    alt="Profile"
                     class="w-32 h-32 rounded-full border-4 border-primary/30 object-cover"
                   />
                   <div
@@ -82,22 +90,22 @@ export function Profile() {
                 {/* Profile Info */}
                 <div class="flex-1">
                   <div class="flex items-center justify-between mb-2">
-                    <h1 class="text-3xl font-bold text-white">
-                      {user.username}
+                    <h1 id="profile-username" class="text-3xl font-bold text-white">
+                      Loading...
                     </h1>
                     <button
-                      id="edit-profile-btn"
+                      id="profile-action-btn"
                       class="flex items-center gap-2 px-4 py-2 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-white rounded-lg transition-all duration-300"
                     >
-                      <span id="edit-icon"></span>
-                      <span class="text-sm font-medium">Edit Profile</span>
+                      <span id="action-icon"></span>
+                      <span class="text-sm font-medium" id="action-text">Loading...</span>
                     </button>
                   </div>
 
-                  <p class="text-secondary-text mb-4">{user.email}</p>
+                  <p id="profile-email" class="text-secondary-text mb-4">Loading...</p>
 
                   <p id="user-bio" class="text-white/80 text-sm mb-4">
-                    {user.bio || "No bio yet. Click Edit Profile to add one."}
+                    Loading...
                   </p>
 
                   {/* Stats Row */}
@@ -137,15 +145,15 @@ export function Profile() {
                 <div class="space-y-4">
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Matches Played</span>
-                    <span class="text-white font-bold text-lg">
-                      {user.matches_played || 0}
+                    <span id="matches-played" class="text-white font-bold text-lg">
+                      0
                     </span>
                   </div>
 
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Matches Won</span>
-                    <span class="text-primary font-bold text-lg">
-                      {user.matches_won || 0}
+                    <span id="matches-won" class="text-primary font-bold text-lg">
+                      0
                     </span>
                   </div>
 
@@ -158,8 +166,8 @@ export function Profile() {
 
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Total Score</span>
-                    <span class="text-pink-500 font-bold text-lg">
-                      {user.scores_count || 0}
+                    <span id="total-score" class="text-pink-500 font-bold text-lg">
+                      0
                     </span>
                   </div>
                 </div>
@@ -172,46 +180,11 @@ export function Profile() {
                   <h2 class="text-xl font-bold text-white">Social Links</h2>
                 </div>
 
-                <div class="space-y-3">
-                  {/* GitHub */}
-                  <div class="flex items-center gap-3 p-3 bg-black/30 rounded-lg">
-                    <span id="github-icon"></span>
-                    <input
-                      id="github-link"
-                      type="text"
-                      placeholder="github.com/username"
-                      class="flex-1 bg-transparent border-none text-white text-sm placeholder:text-secondary-text focus:outline-none"
-                    />
+                <div id="social-links-container" class="space-y-3">
+                  {/* Social links will be populated dynamically */}
+                  <div class="text-secondary-text text-sm text-center py-4">
+                    No social links added yet
                   </div>
-
-                  {/* LinkedIn */}
-                  <div class="flex items-center gap-3 p-3 bg-black/30 rounded-lg">
-                    <span id="linkedin-icon"></span>
-                    <input
-                      id="linkedin-link"
-                      type="text"
-                      placeholder="linkedin.com/in/username"
-                      class="flex-1 bg-transparent border-none text-white text-sm placeholder:text-secondary-text focus:outline-none"
-                    />
-                  </div>
-
-                  {/* Instagram */}
-                  <div class="flex items-center gap-3 p-3 bg-black/30 rounded-lg">
-                    <span id="instagram-icon"></span>
-                    <input
-                      id="instagram-link"
-                      type="text"
-                      placeholder="instagram.com/username"
-                      class="flex-1 bg-transparent border-none text-white text-sm placeholder:text-secondary-text focus:outline-none"
-                    />
-                  </div>
-
-                  <button
-                    id="save-social-links"
-                    class="w-full mt-3 px-4 py-2 bg-primary hover:bg-primary/90 text-black font-bold rounded-lg transition-all duration-300 hover:scale-[1.02]"
-                  >
-                    Save Social Links
-                  </button>
                 </div>
               </div>
             </div>
@@ -243,12 +216,6 @@ export function Profile() {
       color: "black",
     });
     trophyBadge.appendChild(trophyIcon);
-  }
-
-  const editIcon = container.querySelector("#edit-icon");
-  if (editIcon) {
-    const icon = createElement(Edit2, { size: 16, strokeWidth: 2 });
-    editIcon.appendChild(icon);
   }
 
   const followersIcon = container.querySelector("#followers-icon");
@@ -291,44 +258,83 @@ export function Profile() {
     targetIcon.appendChild(icon);
   }
 
-  const githubIcon = container.querySelector("#github-icon");
-  if (githubIcon) {
-    const icon = createElement(Github, {
-      size: 20,
-      strokeWidth: 2,
-      color: "white",
-    });
-    githubIcon.appendChild(icon);
-  }
-
-  const linkedinIcon = container.querySelector("#linkedin-icon");
-  if (linkedinIcon) {
-    const icon = createElement(Linkedin, {
-      size: 20,
-      strokeWidth: 2,
-      color: "#3b82f6",
-    });
-    linkedinIcon.appendChild(icon);
-  }
-
-  const instagramIcon = container.querySelector("#instagram-icon");
-  if (instagramIcon) {
-    const icon = createElement(Instagram, {
-      size: 20,
-      strokeWidth: 2,
-      color: "#ec4899",
-    });
-    instagramIcon.appendChild(icon);
-  }
-
-  // Calculate win rate
-  const matchesPlayed = user.matches_played || 0;
-  const matchesWon = user.matches_won || 0;
-  const winRate =
-    matchesPlayed > 0 ? Math.round((matchesWon / matchesPlayed) * 100) : 0;
-  const winRateElement = container.querySelector("#win-rate");
-  if (winRateElement) {
-    winRateElement.textContent = `${winRate}%`;
+  // Update profile UI with user data
+  function updateProfileUI(user: any) {
+    displayUser = user;
+    
+    // Update username, email, bio
+    const usernameEl = container.querySelector("#profile-username");
+    if (usernameEl) usernameEl.textContent = user.username;
+    
+    const emailEl = container.querySelector("#profile-email");
+    if (emailEl) emailEl.textContent = user.email;
+    
+    const bioEl = container.querySelector("#user-bio");
+    if (bioEl) {
+      bioEl.textContent = user.bio || (isOwnProfile ? "No bio yet. Click Edit Profile to add one." : "No bio available.");
+    }
+    
+    // Update game stats
+    const matchesPlayedEl = container.querySelector("#matches-played");
+    if (matchesPlayedEl) matchesPlayedEl.textContent = (user.matches_played || 0).toString();
+    
+    const matchesWonEl = container.querySelector("#matches-won");
+    if (matchesWonEl) matchesWonEl.textContent = (user.matches_won || 0).toString();
+    
+    const totalScoreEl = container.querySelector("#total-score");
+    if (totalScoreEl) totalScoreEl.textContent = (user.scores_count || 0).toString();
+    
+    // Calculate win rate
+    const matchesPlayed = user.matches_played || 0;
+    const matchesWon = user.matches_won || 0;
+    const winRate = matchesPlayed > 0 ? Math.round((matchesWon / matchesPlayed) * 100) : 0;
+    const winRateElement = container.querySelector("#win-rate");
+    if (winRateElement) {
+      winRateElement.textContent = `${winRate}%`;
+    }
+    
+    // Load user avatar
+    loadUserAvatar(user)
+      .then((avatarUrl) => {
+        const profileAvatar = container.querySelector("#profile-page-avatar") as HTMLImageElement;
+        if (profileAvatar) {
+          profileAvatar.src = avatarUrl ?? defaultImg;
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load profile avatar:", err);
+      });
+    
+    // Update action button based on own profile or not
+    const actionBtn = container.querySelector("#profile-action-btn");
+    const actionIcon = container.querySelector("#action-icon");
+    const actionText = container.querySelector("#action-text");
+    
+    if (isOwnProfile) {
+      // Edit Profile button
+      if (actionText) actionText.textContent = "Edit Profile";
+      if (actionIcon) {
+        actionIcon.innerHTML = "";
+        const icon = createElement(Edit2, { size: 16, strokeWidth: 2 });
+        actionIcon.appendChild(icon);
+      }
+    } else {
+      // Check if already following
+      const followedUsersSet = JSON.parse(localStorage.getItem('followedUsers') || '{}');
+      const isFollowing = followedUsersSet[user.id] === true;
+      
+      if (actionText) actionText.textContent = isFollowing ? "Unfollow" : "Follow";
+      if (actionIcon) {
+        actionIcon.innerHTML = "";
+        const icon = createElement(isFollowing ? UserMinus : UserPlus, { size: 16, strokeWidth: 2 });
+        actionIcon.appendChild(icon);
+      }
+      
+      // Store follow state on button
+      if (actionBtn) {
+        (actionBtn as any).__isFollowing = isFollowing;
+      }
+    }
   }
 
   // Show message function
@@ -351,170 +357,274 @@ export function Profile() {
     }
   }
 
-  // Load followers
-  async function loadFollowers() {
+  // Load followers using cached API
+  async function loadFollowersData() {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) return;
+      const followers = await getFollowers();
+      const followersCount = container.querySelector("#followers-count");
+      const followersList = container.querySelector("#followers-list");
 
-      const response = await fetch(`${API_URL}/users/${user.id}/followers`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      if (followersCount) {
+        followersCount.textContent = followers.length.toString();
+      }
 
-      if (response.ok) {
-        const followers = await response.json();
-        const followersCount = container.querySelector("#followers-count");
-        const followersList = container.querySelector("#followers-list");
-
-        if (followersCount) {
-          followersCount.textContent = followers.length.toString();
-        }
-
-        if (followersList) {
-          if (followers.length === 0) {
-            followersList.innerHTML = `
-              <div class="col-span-2 text-secondary-text text-sm p-4 text-center">
-                No followers yet
+      if (followersList) {
+        if (followers.length === 0) {
+          followersList.innerHTML = `
+            <div class="col-span-2 text-secondary-text text-sm p-4 text-center">
+              No followers yet
+            </div>
+          `;
+        } else {
+          followersList.innerHTML = followers
+            .map(
+              (follower) => `
+            <div class="flex items-center gap-3 p-3 bg-black/30 rounded-lg hover:bg-black/40 transition-all">
+              <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                <span class="text-primary font-bold">${follower.username[0].toUpperCase()}</span>
               </div>
-            `;
-          } else {
-            followersList.innerHTML = followers
-              .map(
-                (follower: any) => `
-              <div class="flex items-center gap-3 p-3 bg-black/30 rounded-lg hover:bg-black/40 transition-all">
-                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                  <span class="text-primary font-bold">${follower.username[0].toUpperCase()}</span>
-                </div>
-                <span class="text-white font-medium">${follower.username}</span>
-              </div>
-            `
-              )
-              .join("");
-          }
+              <span class="text-white font-medium">${follower.username}</span>
+            </div>
+          `
+            )
+            .join("");
         }
       }
     } catch (error) {
       console.error("Error loading followers:", error);
+      const followersList = container.querySelector("#followers-list");
+      if (followersList) {
+        followersList.innerHTML = `
+          <div class="col-span-2 text-red-400 text-sm p-4 text-center">
+            ${
+              error instanceof Error && error.message.includes("throttled")
+                ? "Loading... please wait"
+                : "Failed to load followers"
+            }
+          </div>
+        `;
+      }
     }
   }
 
-  // Load following count (we need to count users where current user is the follower)
+  // Load following count (simplified version without nested loops)
   async function loadFollowingCount() {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
-      // Get all users and check who the current user follows
-      const response = await fetch(`${API_URL}/users`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        const allUsers = await response.json();
-        let followingCount = 0;
-
-        // For each user, check if current user follows them
-        for (const otherUser of allUsers) {
-          if (otherUser.id === user.id) continue;
-
-          const followersResponse = await fetch(
-            `${API_URL}/users/${otherUser.id}/followers`,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            }
-          );
-
-          if (followersResponse.ok) {
-            const followers = await followersResponse.json();
-            if (followers.some((f: any) => f.id === user.id)) {
-              followingCount++;
-            }
-          }
-        }
-
-        const followingCountElement =
-          container.querySelector("#following-count");
-        if (followingCountElement) {
-          followingCountElement.textContent = followingCount.toString();
-        }
+      const followingCountElement = container.querySelector("#following-count");
+      if (followingCountElement) {
+        // Backend doesn't have a getFollowing endpoint, so we track locally
+        const followingData = localStorage.getItem(`following_${displayUser.id}`);
+        const followingCount = followingData
+          ? JSON.parse(followingData).length
+          : 0;
+        followingCountElement.textContent = followingCount.toString();
       }
     } catch (error) {
       console.error("Error loading following count:", error);
-    }
-  }
-
-  // Edit profile button
-  const editProfileBtn = container.querySelector("#edit-profile-btn");
-  if (editProfileBtn) {
-    editProfileBtn.addEventListener("click", () => {
-      window.location.href = "/settings";
-    });
-  }
-
-  // Save social links button
-  const saveSocialLinksBtn = container.querySelector("#save-social-links");
-  if (saveSocialLinksBtn) {
-    saveSocialLinksBtn.addEventListener("click", () => {
-      const githubLink = (
-        container.querySelector("#github-link") as HTMLInputElement
-      )?.value;
-      const linkedinLink = (
-        container.querySelector("#linkedin-link") as HTMLInputElement
-      )?.value;
-      const instagramLink = (
-        container.querySelector("#instagram-link") as HTMLInputElement
-      )?.value;
-
-      // Store in localStorage for now (backend doesn't have social links fields)
-      const socialLinks = {
-        github: githubLink,
-        linkedin: linkedinLink,
-        instagram: instagramLink,
-      };
-
-      localStorage.setItem(
-        `socialLinks_${user.id}`,
-        JSON.stringify(socialLinks)
-      );
-      showMessage("Social links saved successfully!", false);
-    });
-  }
-
-  // Load saved social links
-  function loadSocialLinks() {
-    const savedLinks = localStorage.getItem(`socialLinks_${user.id}`);
-    if (savedLinks) {
-      try {
-        const links = JSON.parse(savedLinks);
-        const githubInput = container.querySelector(
-          "#github-link"
-        ) as HTMLInputElement;
-        const linkedinInput = container.querySelector(
-          "#linkedin-link"
-        ) as HTMLInputElement;
-        const instagramInput = container.querySelector(
-          "#instagram-link"
-        ) as HTMLInputElement;
-
-        if (githubInput) githubInput.value = links.github || "";
-        if (linkedinInput) linkedinInput.value = links.linkedin || "";
-        if (instagramInput) instagramInput.value = links.instagram || "";
-      } catch (error) {
-        console.error("Error loading social links:", error);
+      const followingCountElement = container.querySelector("#following-count");
+      if (followingCountElement) {
+        followingCountElement.textContent = "0";
       }
     }
   }
 
-  // Initialize
-  loadFollowers();
-  loadFollowingCount();
-  loadSocialLinks();
+  // Action button handler (Edit Profile OR Follow/Unfollow)
+  const actionBtn = container.querySelector("#profile-action-btn");
+  if (actionBtn) {
+    actionBtn.addEventListener("click", async () => {
+      if (isOwnProfile) {
+        // Navigate to settings
+        window.location.href = "/settings";
+      } else {
+        // Handle follow/unfollow
+        const isFollowing = (actionBtn as any).__isFollowing;
+        const actionText = container.querySelector("#action-text");
+        const actionIcon = container.querySelector("#action-icon");
+        
+        try {
+          // Disable button during request
+          (actionBtn as HTMLButtonElement).disabled = true;
+          actionBtn.classList.add("opacity-50", "cursor-not-allowed");
+          
+          if (isFollowing) {
+            await unfollowUser(currentUser.id, displayUser.id);
+            
+            // Update localStorage
+            const followedUsersSet = JSON.parse(localStorage.getItem('followedUsers') || '{}');
+            delete followedUsersSet[displayUser.id];
+            localStorage.setItem('followedUsers', JSON.stringify(followedUsersSet));
+            
+            // Update button state
+            (actionBtn as any).__isFollowing = false;
+            if (actionText) actionText.textContent = "Follow";
+            if (actionIcon) {
+              actionIcon.innerHTML = "";
+              const icon = createElement(UserPlus, { size: 16, strokeWidth: 2 });
+              actionIcon.appendChild(icon);
+            }
+            
+            showMessage("Unfollowed successfully", false);
+          } else {
+            await followUser(currentUser.id, displayUser.id);
+            
+            // Update localStorage
+            const followedUsersSet = JSON.parse(localStorage.getItem('followedUsers') || '{}');
+            followedUsersSet[displayUser.id] = true;
+            localStorage.setItem('followedUsers', JSON.stringify(followedUsersSet));
+            
+            // Update button state
+            (actionBtn as any).__isFollowing = true;
+            if (actionText) actionText.textContent = "Unfollow";
+            if (actionIcon) {
+              actionIcon.innerHTML = "";
+              const icon = createElement(UserMinus, { size: 16, strokeWidth: 2 });
+              actionIcon.appendChild(icon);
+            }
+            
+            showMessage("Followed successfully", false);
+          }
+          
+          // Reload followers list
+          loadFollowersData();
+        } catch (error) {
+          console.error("Error following/unfollowing user:", error);
+          showMessage("Failed to update follow status", true);
+        } finally {
+          // Re-enable button
+          (actionBtn as HTMLButtonElement).disabled = false;
+          actionBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        }
+      }
+    });
+  }
+
+  // Display social links (read-only)
+  function displaySocialLinks() {
+    const socialLinksContainer = container.querySelector(
+      "#social-links-container"
+    );
+    if (!socialLinksContainer) return;
+
+    const savedLinks = localStorage.getItem(`socialLinks_${displayUser.id}`);
+    if (!savedLinks) return;
+
+    try {
+      const links = JSON.parse(savedLinks);
+      const hasLinks = links.github || links.linkedin || links.instagram;
+
+      if (!hasLinks) return;
+
+      // Clear the "no links" message
+      socialLinksContainer.innerHTML = "";
+
+      // Helper to create a link item
+      const createLinkItem = (url: string, iconCreator: () => Element) => {
+        if (!url) return null;
+
+        // Ensure URL has protocol
+        let fullUrl = url;
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+          fullUrl = "https://" + url;
+        }
+
+        const linkItem = document.createElement("a");
+        linkItem.href = fullUrl;
+        linkItem.target = "_blank";
+        linkItem.rel = "noopener noreferrer";
+        linkItem.className =
+          "flex items-center gap-3 p-3 bg-black/30 rounded-lg hover:bg-black/50 transition-colors group";
+
+        const iconSpan = document.createElement("span");
+        iconSpan.appendChild(iconCreator());
+
+        const textSpan = document.createElement("span");
+        textSpan.className =
+          "text-white text-sm group-hover:text-primary transition-colors";
+        textSpan.textContent = url;
+
+        linkItem.appendChild(iconSpan);
+        linkItem.appendChild(textSpan);
+
+        return linkItem;
+      };
+
+      // Create GitHub link
+      if (links.github) {
+        const githubItem = createLinkItem(links.github, () =>
+          createElement(Github, { size: 20, strokeWidth: 2 })
+        );
+        if (githubItem) socialLinksContainer.appendChild(githubItem);
+      }
+
+      // Create LinkedIn link
+      if (links.linkedin) {
+        const linkedinItem = createLinkItem(links.linkedin, () =>
+          createElement(Linkedin, {
+            size: 20,
+            strokeWidth: 2,
+            color: "#0077b5",
+          })
+        );
+        if (linkedinItem) socialLinksContainer.appendChild(linkedinItem);
+      }
+
+      // Create Instagram link
+      if (links.instagram) {
+        const instagramItem = createLinkItem(links.instagram, () =>
+          createElement(Instagram, {
+            size: 20,
+            strokeWidth: 2,
+            color: "#ec4899",
+          })
+        );
+        if (instagramItem) socialLinksContainer.appendChild(instagramItem);
+      }
+    } catch (error) {
+      console.error("Error loading social links:", error);
+    }
+  }
+
+  // Listen for friend added/removed events to update the followers list
+  const handleFriendUpdate = () => {
+    // Clear the cache and reload followers
+    loadFollowersData();
+    loadFollowingCount(); // Also reload following count
+  };
+
+  window.addEventListener("friendAdded", handleFriendUpdate);
+
+  // Cleanup event listener when navigating away
+  const cleanup = () => {
+    window.removeEventListener("friendAdded", handleFriendUpdate);
+  };
+
+  // Store cleanup function for router to call
+  (container as any).__cleanup = cleanup;
+
+  // Initialize - fetch user data first, then load everything else
+  async function initializeProfile() {
+    try {
+      if (isOwnProfile) {
+        // Viewing own profile - use cached user
+        updateProfileUI(currentUser);
+      } else {
+        // Viewing another user's profile - fetch their data
+        const userId = parseInt(viewingUserId!);
+        const user = await getUserById(userId);
+        updateProfileUI(user);
+      }
+      
+      // After user data is loaded, load followers and social links
+      loadFollowersData();
+      loadFollowingCount();
+      displaySocialLinks();
+    } catch (error) {
+      console.error("Error loading profile:", error);
+      showMessage("Failed to load profile data", true);
+    }
+  }
+
+  initializeProfile();
 
   return container;
 }

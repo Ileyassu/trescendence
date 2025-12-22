@@ -41,7 +41,7 @@ export function NotificationDropdown() {
 
     try {
       // Get followers
-      const followers = await getFollowers(user.id);
+      const followers = await getFollowers();
 
       // Get stored notifications from localStorage
       const storedNotifications = localStorage.getItem("notifications");
@@ -108,7 +108,8 @@ export function NotificationDropdown() {
     const followingBackChecks = await Promise.all(
       notifications.map(async (notification) => {
         try {
-          const theirFollowers = await getFollowers(notification.user.id);
+          // Note: Backend only returns current user's followers, cannot get other user's followers
+          const theirFollowers = await getFollowers();
           const isFollowingBack = theirFollowers.some((f) => f.id === user.id);
           return { userId: notification.user.id, isFollowingBack };
         } catch (error) {
