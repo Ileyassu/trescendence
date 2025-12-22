@@ -41,27 +41,19 @@ export function Sidebar() {
     </aside>
   ) as HTMLElement;
 
+  // Get current path
+  const currentPath = window.location.pathname;
+
   // Menu items data
   const menuItems = [
-    { icon: Home, label: "Home", href: "/dashboard", active: true },
-    { icon: User, label: "Profile", href: "/profile", active: false },
-    { icon: Gamepad2, label: "Game", href: "/game", active: false },
-    { icon: MessageSquare, label: "Chat", href: "/chat", active: false },
-    {
-      icon: Trophy,
-      label: "Tournament",
-      href: "/tournament",
-      active: false,
-      isLogout: true,
-    },
-    {
-      icon: BarChart3,
-      label: "Leaderboard",
-      href: "/leaderboard",
-      active: false,
-    },
-    { icon: Settings, label: "Settings", href: "/settings", active: false },
-    { icon: LogOut, label: "Logout", href: "#", active: false, isLogout: true },
+    { icon: Home, label: "Home", href: "/dashboard" },
+    { icon: User, label: "Profile", href: "/profile" },
+    { icon: Gamepad2, label: "Game", href: "/game" },
+    { icon: MessageSquare, label: "Chat", href: "/chat" },
+    { icon: Trophy, label: "Tournament", href: "/tournament" },
+    { icon: BarChart3, label: "Leaderboard", href: "/leaderboard" },
+    { icon: Settings, label: "Settings", href: "/settings" },
+    { icon: LogOut, label: "Logout", href: "#", isLogout: true },
   ];
 
   // Find nav element
@@ -69,16 +61,19 @@ export function Sidebar() {
 
   // Build menu items manually
   menuItems.forEach((item) => {
+    // Check if this item is active based on current path
+    const isActive = currentPath === item.href;
+    
     const link = document.createElement("a");
     link.href = item.href;
     link.className = `flex items-center gap-3 px-4 py-3 rounded-lg mb-1 transition-all group ${
-      item.active
+      isActive
         ? "bg-primary/10 text-primary"
         : "text-secondary-text hover:bg-primary/5 hover:text-white"
     }`;
 
     // Add left border indicator for active item
-    if (item.active) {
+    if (isActive) {
       link.style.borderLeft = "3px solid #00D9FF";
       link.style.paddingLeft = "13px"; // Adjust padding to account for border
     }
@@ -92,7 +87,7 @@ export function Sidebar() {
     const iconElement = createElement(item.icon, {
       size: 20,
       strokeWidth: 2,
-      color: item.active ? "#00D9FF" : "#878787",
+      color: isActive ? "#00D9FF" : "#878787",
     });
 
     // set CSS class on SVG element (use setAttribute because className is read-only on SVGElement)

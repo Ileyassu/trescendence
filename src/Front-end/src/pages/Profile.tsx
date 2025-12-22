@@ -608,33 +608,31 @@ export function Profile() {
 
       // Create GitHub link
       if (links.github) {
-        const githubItem = createLinkItem(links.github, () =>
-          createElement(Github, { size: 20, strokeWidth: 2 })
-        );
+        const githubItem = createLinkItem(links.github, () => {
+          const icon = createElement(Github, { size: 20, strokeWidth: 2 });
+          icon.classList.add("text-white", "group-hover:text-primary");
+          return icon;
+        });
         if (githubItem) socialLinksContainer.appendChild(githubItem);
       }
 
       // Create LinkedIn link
       if (links.linkedin) {
-        const linkedinItem = createLinkItem(links.linkedin, () =>
-          createElement(Linkedin, {
-            size: 20,
-            strokeWidth: 2,
-            color: "#0077b5",
-          })
-        );
+        const linkedinItem = createLinkItem(links.linkedin, () => {
+          const icon = createElement(Linkedin, { size: 20, strokeWidth: 2 });
+          icon.classList.add("text-[#0077b5]");
+          return icon;
+        });
         if (linkedinItem) socialLinksContainer.appendChild(linkedinItem);
       }
 
       // Create Instagram link
       if (links.instagram) {
-        const instagramItem = createLinkItem(links.instagram, () =>
-          createElement(Instagram, {
-            size: 20,
-            strokeWidth: 2,
-            color: "#ec4899",
-          })
-        );
+        const instagramItem = createLinkItem(links.instagram, () => {
+          const icon = createElement(Instagram, { size: 20, strokeWidth: 2 });
+          icon.classList.add("text-pink-500");
+          return icon;
+        });
         if (instagramItem) socialLinksContainer.appendChild(instagramItem);
       }
     } catch (error) {
