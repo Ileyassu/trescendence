@@ -1,6 +1,13 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
-import { getCachedUser, loadUserAvatar, getFollowers, getUserById, followUser, unfollowUser } from "@/utils/api";
+import {
+  getCachedUser,
+  loadUserAvatar,
+  getFollowers,
+  getUserById,
+  followUser,
+  unfollowUser,
+} from "@/utils/api";
 import {
   createElement,
   Github,
@@ -24,11 +31,12 @@ export function Profile() {
 
   // Check if viewing someone else's profile via ?id= query parameter
   const urlParams = new URLSearchParams(window.location.search);
-  const viewingUserId = urlParams.get('id');
-  const isOwnProfile = !viewingUserId || parseInt(viewingUserId) === currentUser.id;
+  const viewingUserId = urlParams.get("id");
+  const isOwnProfile =
+    !viewingUserId || parseInt(viewingUserId) === currentUser.id;
 
   const defaultImg = "/media/avatar/avatar.png";
-  
+
   // Initially use currentUser, will be replaced if viewing another profile
   let displayUser = currentUser;
 
@@ -90,7 +98,10 @@ export function Profile() {
                 {/* Profile Info */}
                 <div class="flex-1">
                   <div class="flex items-center justify-between mb-2">
-                    <h1 id="profile-username" class="text-3xl font-bold text-white">
+                    <h1
+                      id="profile-username"
+                      class="text-3xl font-bold text-white"
+                    >
                       Loading...
                     </h1>
                     <button
@@ -98,11 +109,15 @@ export function Profile() {
                       class="flex items-center gap-2 px-4 py-2 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-white rounded-lg transition-all duration-300"
                     >
                       <span id="action-icon"></span>
-                      <span class="text-sm font-medium" id="action-text">Loading...</span>
+                      <span class="text-sm font-medium" id="action-text">
+                        Loading...
+                      </span>
                     </button>
                   </div>
 
-                  <p id="profile-email" class="text-secondary-text mb-4">Loading...</p>
+                  <p id="profile-email" class="text-secondary-text mb-4">
+                    Loading...
+                  </p>
 
                   <p id="user-bio" class="text-white/80 text-sm mb-4">
                     Loading...
@@ -145,14 +160,20 @@ export function Profile() {
                 <div class="space-y-4">
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Matches Played</span>
-                    <span id="matches-played" class="text-white font-bold text-lg">
+                    <span
+                      id="matches-played"
+                      class="text-white font-bold text-lg"
+                    >
                       0
                     </span>
                   </div>
 
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Matches Won</span>
-                    <span id="matches-won" class="text-primary font-bold text-lg">
+                    <span
+                      id="matches-won"
+                      class="text-primary font-bold text-lg"
+                    >
                       0
                     </span>
                   </div>
@@ -166,7 +187,10 @@ export function Profile() {
 
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Total Score</span>
-                    <span id="total-score" class="text-pink-500 font-bold text-lg">
+                    <span
+                      id="total-score"
+                      class="text-pink-500 font-bold text-lg"
+                    >
                       0
                     </span>
                   </div>
@@ -261,42 +285,52 @@ export function Profile() {
   // Update profile UI with user data
   function updateProfileUI(user: any) {
     displayUser = user;
-    
+
     // Update username, email, bio
     const usernameEl = container.querySelector("#profile-username");
     if (usernameEl) usernameEl.textContent = user.username;
-    
+
     const emailEl = container.querySelector("#profile-email");
     if (emailEl) emailEl.textContent = user.email;
-    
+
     const bioEl = container.querySelector("#user-bio");
     if (bioEl) {
-      bioEl.textContent = user.bio || (isOwnProfile ? "No bio yet. Click Edit Profile to add one." : "No bio available.");
+      bioEl.textContent =
+        user.bio ||
+        (isOwnProfile
+          ? "No bio yet. Click Edit Profile to add one."
+          : "No bio available.");
     }
-    
+
     // Update game stats
     const matchesPlayedEl = container.querySelector("#matches-played");
-    if (matchesPlayedEl) matchesPlayedEl.textContent = (user.matches_played || 0).toString();
-    
+    if (matchesPlayedEl)
+      matchesPlayedEl.textContent = (user.matches_played || 0).toString();
+
     const matchesWonEl = container.querySelector("#matches-won");
-    if (matchesWonEl) matchesWonEl.textContent = (user.matches_won || 0).toString();
-    
+    if (matchesWonEl)
+      matchesWonEl.textContent = (user.matches_won || 0).toString();
+
     const totalScoreEl = container.querySelector("#total-score");
-    if (totalScoreEl) totalScoreEl.textContent = (user.scores_count || 0).toString();
-    
+    if (totalScoreEl)
+      totalScoreEl.textContent = (user.scores_count || 0).toString();
+
     // Calculate win rate
     const matchesPlayed = user.matches_played || 0;
     const matchesWon = user.matches_won || 0;
-    const winRate = matchesPlayed > 0 ? Math.round((matchesWon / matchesPlayed) * 100) : 0;
+    const winRate =
+      matchesPlayed > 0 ? Math.round((matchesWon / matchesPlayed) * 100) : 0;
     const winRateElement = container.querySelector("#win-rate");
     if (winRateElement) {
       winRateElement.textContent = `${winRate}%`;
     }
-    
+
     // Load user avatar
     loadUserAvatar(user)
       .then((avatarUrl) => {
-        const profileAvatar = container.querySelector("#profile-page-avatar") as HTMLImageElement;
+        const profileAvatar = container.querySelector(
+          "#profile-page-avatar"
+        ) as HTMLImageElement;
         if (profileAvatar) {
           profileAvatar.src = avatarUrl ?? defaultImg;
         }
@@ -304,12 +338,12 @@ export function Profile() {
       .catch((err) => {
         console.error("Failed to load profile avatar:", err);
       });
-    
+
     // Update action button based on own profile or not
     const actionBtn = container.querySelector("#profile-action-btn");
     const actionIcon = container.querySelector("#action-icon");
     const actionText = container.querySelector("#action-text");
-    
+
     if (isOwnProfile) {
       // Edit Profile button
       if (actionText) actionText.textContent = "Edit Profile";
@@ -320,16 +354,22 @@ export function Profile() {
       }
     } else {
       // Check if already following
-      const followedUsersSet = JSON.parse(localStorage.getItem('followedUsers') || '{}');
+      const followedUsersSet = JSON.parse(
+        localStorage.getItem("followedUsers") || "{}"
+      );
       const isFollowing = followedUsersSet[user.id] === true;
-      
-      if (actionText) actionText.textContent = isFollowing ? "Unfollow" : "Follow";
+
+      if (actionText)
+        actionText.textContent = isFollowing ? "Unfollow" : "Follow";
       if (actionIcon) {
         actionIcon.innerHTML = "";
-        const icon = createElement(isFollowing ? UserMinus : UserPlus, { size: 16, strokeWidth: 2 });
+        const icon = createElement(isFollowing ? UserMinus : UserPlus, {
+          size: 16,
+          strokeWidth: 2,
+        });
         actionIcon.appendChild(icon);
       }
-      
+
       // Store follow state on button
       if (actionBtn) {
         (actionBtn as any).__isFollowing = isFollowing;
@@ -413,7 +453,9 @@ export function Profile() {
       const followingCountElement = container.querySelector("#following-count");
       if (followingCountElement) {
         // Backend doesn't have a getFollowing endpoint, so we track locally
-        const followingData = localStorage.getItem(`following_${displayUser.id}`);
+        const followingData = localStorage.getItem(
+          `following_${displayUser.id}`
+        );
         const followingCount = followingData
           ? JSON.parse(followingData).length
           : 0;
@@ -440,50 +482,66 @@ export function Profile() {
         const isFollowing = (actionBtn as any).__isFollowing;
         const actionText = container.querySelector("#action-text");
         const actionIcon = container.querySelector("#action-icon");
-        
+
         try {
           // Disable button during request
           (actionBtn as HTMLButtonElement).disabled = true;
           actionBtn.classList.add("opacity-50", "cursor-not-allowed");
-          
+
           if (isFollowing) {
             await unfollowUser(currentUser.id, displayUser.id);
-            
+
             // Update localStorage
-            const followedUsersSet = JSON.parse(localStorage.getItem('followedUsers') || '{}');
+            const followedUsersSet = JSON.parse(
+              localStorage.getItem("followedUsers") || "{}"
+            );
             delete followedUsersSet[displayUser.id];
-            localStorage.setItem('followedUsers', JSON.stringify(followedUsersSet));
-            
+            localStorage.setItem(
+              "followedUsers",
+              JSON.stringify(followedUsersSet)
+            );
+
             // Update button state
             (actionBtn as any).__isFollowing = false;
             if (actionText) actionText.textContent = "Follow";
             if (actionIcon) {
               actionIcon.innerHTML = "";
-              const icon = createElement(UserPlus, { size: 16, strokeWidth: 2 });
+              const icon = createElement(UserPlus, {
+                size: 16,
+                strokeWidth: 2,
+              });
               actionIcon.appendChild(icon);
             }
-            
+
             showMessage("Unfollowed successfully", false);
           } else {
             await followUser(currentUser.id, displayUser.id);
-            
+
             // Update localStorage
-            const followedUsersSet = JSON.parse(localStorage.getItem('followedUsers') || '{}');
+            const followedUsersSet = JSON.parse(
+              localStorage.getItem("followedUsers") || "{}"
+            );
             followedUsersSet[displayUser.id] = true;
-            localStorage.setItem('followedUsers', JSON.stringify(followedUsersSet));
-            
+            localStorage.setItem(
+              "followedUsers",
+              JSON.stringify(followedUsersSet)
+            );
+
             // Update button state
             (actionBtn as any).__isFollowing = true;
             if (actionText) actionText.textContent = "Unfollow";
             if (actionIcon) {
               actionIcon.innerHTML = "";
-              const icon = createElement(UserMinus, { size: 16, strokeWidth: 2 });
+              const icon = createElement(UserMinus, {
+                size: 16,
+                strokeWidth: 2,
+              });
               actionIcon.appendChild(icon);
             }
-            
+
             showMessage("Followed successfully", false);
           }
-          
+
           // Reload followers list
           loadFollowersData();
         } catch (error) {
@@ -613,7 +671,7 @@ export function Profile() {
         const user = await getUserById(userId);
         updateProfileUI(user);
       }
-      
+
       // After user data is loaded, load followers and social links
       loadFollowersData();
       loadFollowingCount();
