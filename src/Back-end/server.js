@@ -52,8 +52,13 @@ fastify.register(multipart, {
 });
 
 fastify.register(rateLimit, {
-  max: 60,
+  max: 100,
   timeWindow: "1 minute",
+  skipOnError: true,
+  allowList: (req) => {
+    // Exempt image endpoints from strict rate limiting
+    return req.url.includes('/image');
+  },
 });
 
 // CORS configuration

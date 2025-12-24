@@ -1,11 +1,18 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
-import { createElement, Play, Pause, RotateCcw, Trophy, Target, Clock } from "lucide";
-import { requireAuth } from "@/requiredAuth";
+import { logger } from "@/utils/logger";
+import {
+  createElement,
+  Play,
+  Pause,
+  RotateCcw,
+  Trophy,
+  Target,
+  Clock,
+} from "lucide";
 
 export function PongGame() {
-  requireAuth();
-
+  // Auth check will happen async in setupGame
   const container = (
     <div class="flex min-h-screen relative bg-black">
       {/* Animated Grid Background */}
@@ -67,19 +74,33 @@ export function PongGame() {
                 </div>
                 <div class="flex items-center justify-between">
                   <span class="text-secondary-text text-sm">Score</span>
-                  <span id="player1-score" class="text-cyan-400 text-3xl font-bold">0</span>
+                  <span
+                    id="player1-score"
+                    class="text-cyan-400 text-3xl font-bold"
+                  >
+                    0
+                  </span>
                 </div>
               </div>
 
               {/* Match Info */}
               <div class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-5">
                 <div class="text-center">
-                  <div class="flex items-center justify-center gap-2 mb-2" id="match-status">
-                  </div>
-                  <p class="text-secondary-text text-sm mb-4">Match Status: <span id="status-text" class="text-white">Waiting to Start</span></p>
+                  <div
+                    class="flex items-center justify-center gap-2 mb-2"
+                    id="match-status"
+                  ></div>
+                  <p class="text-secondary-text text-sm mb-4">
+                    Match Status:{" "}
+                    <span id="status-text" class="text-white">
+                      Waiting to Start
+                    </span>
+                  </p>
                   <div class="flex items-center justify-center gap-2">
                     <span class="text-secondary-text text-sm">Time:</span>
-                    <span id="game-timer" class="text-white text-xl font-bold">00:00</span>
+                    <span id="game-timer" class="text-white text-xl font-bold">
+                      00:00
+                    </span>
                   </div>
                 </div>
               </div>
@@ -97,7 +118,12 @@ export function PongGame() {
                 </div>
                 <div class="flex items-center justify-between">
                   <span class="text-secondary-text text-sm">Score</span>
-                  <span id="player2-score" class="text-pink-400 text-3xl font-bold">0</span>
+                  <span
+                    id="player2-score"
+                    class="text-pink-400 text-3xl font-bold"
+                  >
+                    0
+                  </span>
                 </div>
               </div>
             </div>
@@ -106,16 +132,19 @@ export function PongGame() {
             <div class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8">
               <div class="flex flex-col items-center justify-center">
                 {/* Canvas Placeholder */}
-                <div 
+                <div
                   id="game-canvas-container"
                   class="w-full max-w-4xl aspect-video bg-black/60 rounded-lg border-2 border-primary/30 flex items-center justify-center mb-6 relative overflow-hidden"
                 >
                   {/* Placeholder Content */}
                   <div class="text-center z-10">
                     <div class="mb-4" id="placeholder-icon"></div>
-                    <h3 class="text-white text-2xl font-bold mb-2">Game Canvas</h3>
+                    <h3 class="text-white text-2xl font-bold mb-2">
+                      Game Canvas
+                    </h3>
                     <p class="text-secondary-text text-sm">
-                      The Pong game will be rendered here once development is complete
+                      The Pong game will be rendered here once development is
+                      complete
                     </p>
                   </div>
 
@@ -163,16 +192,26 @@ export function PongGame() {
                 </h3>
                 <div class="space-y-3">
                   <div class="flex items-center justify-between">
-                    <span class="text-secondary-text text-sm">Player 1 (Left)</span>
-                    <span class="text-white text-sm font-medium">W / S or Arrow Up / Down</span>
+                    <span class="text-secondary-text text-sm">
+                      Player 1 (Left)
+                    </span>
+                    <span class="text-white text-sm font-medium">
+                      W / S or Arrow Up / Down
+                    </span>
                   </div>
                   <div class="flex items-center justify-between">
-                    <span class="text-secondary-text text-sm">Player 2 (Right)</span>
-                    <span class="text-white text-sm font-medium">Arrow Up / Down</span>
+                    <span class="text-secondary-text text-sm">
+                      Player 2 (Right)
+                    </span>
+                    <span class="text-white text-sm font-medium">
+                      Arrow Up / Down
+                    </span>
                   </div>
                   <div class="flex items-center justify-between">
                     <span class="text-secondary-text text-sm">Pause</span>
-                    <span class="text-white text-sm font-medium">Space or P</span>
+                    <span class="text-white text-sm font-medium">
+                      Space or P
+                    </span>
                   </div>
                 </div>
               </div>
@@ -233,22 +272,30 @@ export function PongGame() {
 
   const resetIcon = container.querySelector("#reset-icon");
   if (resetIcon) {
-    resetIcon.appendChild(createElement(RotateCcw, { size: 20, strokeWidth: 2 }));
+    resetIcon.appendChild(
+      createElement(RotateCcw, { size: 20, strokeWidth: 2 })
+    );
   }
 
   const targetIcon = container.querySelector("#target-icon");
   if (targetIcon) {
-    targetIcon.appendChild(createElement(Target, { size: 20, strokeWidth: 2, color: "#8b5cf6" }));
+    targetIcon.appendChild(
+      createElement(Target, { size: 20, strokeWidth: 2, color: "#8b5cf6" })
+    );
   }
 
   const trophyIcon = container.querySelector("#trophy-icon");
   if (trophyIcon) {
-    trophyIcon.appendChild(createElement(Trophy, { size: 20, strokeWidth: 2, color: "#8b5cf6" }));
+    trophyIcon.appendChild(
+      createElement(Trophy, { size: 20, strokeWidth: 2, color: "#8b5cf6" })
+    );
   }
 
   const matchStatusIcon = container.querySelector("#match-status");
   if (matchStatusIcon) {
-    matchStatusIcon.appendChild(createElement(Clock, { size: 20, strokeWidth: 2, color: "#8b5cf6" }));
+    matchStatusIcon.appendChild(
+      createElement(Clock, { size: 20, strokeWidth: 2, color: "#8b5cf6" })
+    );
   }
 
   // Game state
@@ -256,6 +303,12 @@ export function PongGame() {
   let isPaused = false;
   let gameTime = 0;
   let timerInterval: number | null = null;
+
+  // Check authentication
+  (async () => {
+    const { requireAuth } = await import("@/requiredAuth");
+    await requireAuth();
+  })();
 
   // Button elements
   const startBtn = container.querySelector("#start-btn") as HTMLButtonElement;
@@ -271,19 +324,22 @@ export function PongGame() {
       isPaused = false;
       statusText.textContent = "Game Running";
       pauseBtn.disabled = false;
-      
+
       // Start timer
       timerInterval = window.setInterval(() => {
         if (!isPaused) {
           gameTime++;
           const minutes = Math.floor(gameTime / 60);
           const seconds = gameTime % 60;
-          timerElement.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+          timerElement.textContent = `${String(minutes).padStart(
+            2,
+            "0"
+          )}:${String(seconds).padStart(2, "0")}`;
         }
       }, 1000);
 
       // TODO: Start actual game when integrated
-      console.log("Game started - waiting for game developer to integrate");
+      logger.log("Game started - waiting for game developer to integrate");
     }
   });
 
@@ -292,7 +348,7 @@ export function PongGame() {
     if (isGameRunning) {
       isPaused = !isPaused;
       statusText.textContent = isPaused ? "Paused" : "Game Running";
-      
+
       const pauseIconEl = pauseBtn.querySelector("#pause-icon");
       if (pauseIconEl) {
         pauseIconEl.innerHTML = "";
@@ -300,14 +356,14 @@ export function PongGame() {
           createElement(isPaused ? Play : Pause, { size: 20, strokeWidth: 2 })
         );
       }
-      
+
       const pauseText = pauseBtn.querySelector("span:last-child");
       if (pauseText) {
         pauseText.textContent = isPaused ? "Resume" : "Pause";
       }
 
       // TODO: Pause actual game when integrated
-      console.log(isPaused ? "Game paused" : "Game resumed");
+      logger.log(isPaused ? "Game paused" : "Game resumed");
     }
   });
 
@@ -316,11 +372,11 @@ export function PongGame() {
     isGameRunning = false;
     isPaused = false;
     gameTime = 0;
-    
+
     statusText.textContent = "Waiting to Start";
     timerElement.textContent = "00:00";
     pauseBtn.disabled = true;
-    
+
     if (timerInterval) {
       clearInterval(timerInterval);
       timerInterval = null;
@@ -336,16 +392,18 @@ export function PongGame() {
     const pauseIconEl = pauseBtn.querySelector("#pause-icon");
     if (pauseIconEl) {
       pauseIconEl.innerHTML = "";
-      pauseIconEl.appendChild(createElement(Pause, { size: 20, strokeWidth: 2 }));
+      pauseIconEl.appendChild(
+        createElement(Pause, { size: 20, strokeWidth: 2 })
+      );
     }
-    
+
     const pauseText = pauseBtn.querySelector("span:last-child");
     if (pauseText) {
       pauseText.textContent = "Pause";
     }
 
     // TODO: Reset actual game when integrated
-    console.log("Game reset");
+    logger.log("Game reset");
   });
 
   // Keyboard controls (placeholder)

@@ -2,27 +2,40 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/Header";
 import { HeroBackground } from "@/components/BgContainer";
 import { LoginForm } from "@/components/forms/LoginForm";
-import { getCachedUser } from "@/utils/api";
+import { logger } from "@/utils/logger";
 
 export function LoginPage() {
-  // Redirect if already logged in
-  const currentUser = getCachedUser();
-  if (currentUser) {
-    window.location.href = "/dashboard";
-    return document.createElement("div");
-  }
+  const container = document.createElement("div");
+
+  // Check if already logged in (async)
+  (async () => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        const { checkAuth } = await import("@/checkAuth");
+        const isAuthenticated = await checkAuth();
+        if (isAuthenticated) {
+          window.location.href = "/dashboard";
+          return;
+        }
+      } catch (error) {
+        logger.error("Auth check failed:", error);
+      }
+    }
+  })();
 
   const header = Header({
     title: "Ft_Trescendence",
     links: [{ name: "Signup", url: "signup" }],
   });
-  const container = (
+  const pageContainer = (
     <div>
       <HeroBackground />
     </div>
   ) as HTMLElement;
-  container.append(header);
-  container.append(LoginForm());
-  container.append(Footer());
+  pageContainer.append(header);
+  pageContainer.append(LoginForm());
+  pageContainer.append(Footer());
+  container.appendChild(pageContainer);
   return container;
 }

@@ -35,9 +35,9 @@ async function notificationWebSocketRoutes(fastify) {
     "/ws/notifications",
     {
       websocket: true,
-      preHandler: [fastify.authenticate],
     },
-    controller.notificationWebSocketHandler
+    (connection, req) =>
+      controller.notificationWebSocketHandler(connection, req, fastify)
   );
 }
 

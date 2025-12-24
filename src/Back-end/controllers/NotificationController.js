@@ -103,8 +103,28 @@ function deleteNotification(request, reply) {
 }
 
 // WebSocket handler
-function notificationWebSocketHandler(connection, req) {
-  const user_id = req.user.id;
+function notificationWebSocketHandler(connection, req, fastify) {
+  // Manually verify JWT from query parameter
+  const token = req.query.token;
+
+  if (!token) {
+    connection.close(4001, "No token provided");
+    console.error(
+      `${time()} [ERROR] WebSocket connection attempt without token`
+    );
+    return;
+  }
+
+  let user;
+  try {
+    user = fastify.jwt.verify(token);
+  } catch (error) {
+    connection.close(4002, "Invalid token");
+    console.error(`${time()} [ERROR] Invalid WebSocket token:`, error.message);
+    return;
+  }
+
+  const user_id = user.id;
 
   notificationClients.set(user_id, connection);
   console.log(

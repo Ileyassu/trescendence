@@ -1,5 +1,6 @@
 import { createElement, Zap } from "lucide";
 import { getAllUsers } from "@/utils/api";
+import { logger } from "@/utils/logger";
 
 interface User {
   id: number;
@@ -171,7 +172,7 @@ export function LeaderboardTable() {
       });
     })
     .catch((error) => {
-      console.error("Failed to load leaderboard:", error);
+      logger.error("Failed to load leaderboard:", error);
       if (tbody) {
         tbody.innerHTML = "";
         const tr = document.createElement("tr");

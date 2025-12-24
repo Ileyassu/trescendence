@@ -1,33 +1,19 @@
 export function OAuthCallback() {
-  // Get token from URL query parameters
-  const urlParams = new URLSearchParams(window.location.search);
-  const token = urlParams.get("token");
+  // Get token from URL fragment (not query params - fragments aren't sent to server)
+  const fragment = window.location.hash.substring(1);
+  const params = new URLSearchParams(fragment);
+  const token = params.get("token");
+  const userId = params.get("userId");
 
-  if (token) {
+  if (token && userId) {
     // Save token to localStorage
     localStorage.setItem("token", token);
-
-    // Decode JWT to extract userId
-    try {
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      if (payload.id) {
-        localStorage.setItem("userId", payload.id.toString());
-      }
-    } catch (error) {
-      console.error("Failed to decode token:", error);
-    }
-
-    // Also check if userId is provided in URL
-    const userId = urlParams.get("userId");
-    if (userId) {
-      localStorage.setItem("userId", userId);
-    }
+    localStorage.setItem("userId", userId);
 
     // Redirect to dashboard
     window.location.href = "/dashboard";
   } else {
     // No token found, redirect to login
-    console.error("No token found in URL");
     window.location.href = "/login";
   }
 

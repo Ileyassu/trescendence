@@ -1,6 +1,7 @@
 import { ProfileIcon } from "./ProfileIcon";
 import { NotificationDropdown } from "./NotificationDropdown";
 import { createElement, Search, Bell } from "lucide";
+import { logger } from "@/utils/logger";
 import {
   searchUsers,
   followUser,
@@ -202,7 +203,7 @@ export function Header() {
                     // Update the Recently Added Friends widget without page reload
                     window.dispatchEvent(new CustomEvent("friendAdded"));
                   } catch (error: any) {
-                    console.error("Failed to follow user:", error);
+                    logger.error("Failed to follow user:", error);
 
                     // Check if it's a duplicate friend error
                     if (
@@ -237,7 +238,7 @@ export function Header() {
 
           searchResults.classList.remove("hidden");
         } catch (error) {
-          console.error("Search failed:", error);
+          logger.error("Search failed:", error);
           searchResults.innerHTML = "";
           const errorDiv = document.createElement("div");
           errorDiv.className = "p-4 text-center text-red-400 text-sm";

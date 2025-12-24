@@ -1,4 +1,5 @@
 import { API_URL } from "@/config";
+import { logger } from "@/utils/logger";
 
 export interface User {
   id: number;
@@ -35,7 +36,7 @@ interface CacheEntry<T> {
 const apiCache = new Map<string, CacheEntry<any>>();
 const imageCache = new Map<string, CacheEntry<string>>(); // Cache for image blob URLs
 const CACHE_DURATION = 60000; // 60 seconds cache for API data
-const IMAGE_CACHE_DURATION = 300000; // 5 minutes cache for images
+const IMAGE_CACHE_DURATION = 600000; // 10 minutes cache for images (increased from 5)
 
 function getCacheKey(endpoint: string, params?: any): string {
   return `${endpoint}${params ? JSON.stringify(params) : ""}`;
@@ -69,8 +70,10 @@ function getCachedImageUrl(userId: number): string | null {
 
   const now = Date.now();
   if (now - entry.timestamp > IMAGE_CACHE_DURATION) {
-    // Revoke old blob URL to free memory
-    URL.revokeObjectURL(entry.data);
+    // Revoke old blob URL to free memory (only if it's a blob URL)
+    if (entry.data.startsWith('blob:')) {
+      URL.revokeObjectURL(entry.data);
+    }
     imageCache.delete(key);
     return null;
   }
@@ -80,12 +83,22 @@ function getCachedImageUrl(userId: number): string | null {
 
 function setCachedImageUrl(userId: number, blobUrl: string): void {
   const key = `image_${userId}`;
-  // Revoke any existing URL for this user
+  // Revoke any existing URL for this user (only if it's a blob URL)
   const existing = imageCache.get(key);
-  if (existing) {
+  if (existing && existing.data.startsWith('blob:')) {
     URL.revokeObjectURL(existing.data);
   }
   imageCache.set(key, { data: blobUrl, timestamp: Date.now() });
+}
+
+// Cleanup function to revoke all blob URLs (call on app unmount or navigation)
+export function cleanupBlobUrls(): void {
+  for (const [key, entry] of imageCache.entries()) {
+    if (entry.data.startsWith('blob:')) {
+      URL.revokeObjectURL(entry.data);
+    }
+  }
+  imageCache.clear();
 }
 
 // ==================== Rate Limiting ====================
@@ -151,7 +164,7 @@ function handleUnauthorized(): void {
   // Prevent multiple redirects
   if (window.location.pathname === "/login") return;
 
-  console.warn("Session expired. Redirecting to login...");
+  logger.warn("Session expired. Redirecting to login...");
   localStorage.removeItem("token");
   localStorage.removeItem("user");
   window.location.href = "/login";
@@ -253,7 +266,7 @@ export async function getUserImage(id: number): Promise<Blob | null> {
     }
     // 429 means rate limited - return null to use default avatar
     if (response.status === 429) {
-      console.warn("Rate limited when fetching user image, using default");
+      logger.warn("Rate limited when fetching user image, using default");
       return null;
     }
     if (response.status === 401) {
@@ -269,7 +282,7 @@ export async function getUserImage(id: number): Promise<Blob | null> {
 export async function loadUserAvatar(user: User): Promise<string> {
   const defaultAvatar = "/media/avatar/avatar.png";
 
-  if (!user) {
+  if (!user || !user.id) {
     return defaultAvatar;
   }
 
@@ -300,7 +313,7 @@ export async function loadUserAvatar(user: User): Promise<string> {
 
       // If null, user has no custom image - use default
       if (!blob) {
-        // Cache the default avatar to prevent repeated 404 requests
+        // Cache the default avatar for longer to prevent repeated 404 requests
         setCachedImageUrl(user.id, defaultAvatar);
         return defaultAvatar;
       }
@@ -310,8 +323,8 @@ export async function loadUserAvatar(user: User): Promise<string> {
       return userImg;
     } catch (err) {
       // Cache default to prevent retry storm on errors
+      logger.warn("Failed to load user avatar, using default:", err);
       setCachedImageUrl(user.id, defaultAvatar);
-      console.warn("Failed to load user avatar, using default");
       return defaultAvatar;
     } finally {
       // Remove from pending after completion
@@ -367,7 +380,7 @@ export async function getAllUsers(): Promise<User[]> {
 export function getUserId(): number | null {
   const idStr = localStorage.getItem("userId");
   if (!idStr) {
-    console.error("No userId found");
+    logger.error("No userId found");
     return null;
   }
   const idInt = parseInt(idStr);
@@ -382,7 +395,7 @@ export async function getUserName(): Promise<string | null> {
     const user = await getUserById(id);
     return user.username;
   } catch (error) {
-    console.error("Failed to get username:", error);
+    logger.error("Failed to get username:", error);
     return null;
   }
 }
@@ -390,20 +403,20 @@ export async function getUserName(): Promise<string | null> {
 export async function getCurrentUser(): Promise<User | null> {
   const idStr = localStorage.getItem("userId");
   if (!idStr) {
-    console.error("No userId found");
+    logger.error("No userId found");
     return null;
   }
 
   const idInt: number | null = getUserId();
   if (!idInt) {
-    console.error("Invalid userId");
+    logger.error("Invalid userId");
     return null;
   }
 
   try {
     return await getUserById(idInt);
   } catch (error) {
-    console.error("Failed to get current user:", error);
+    logger.error("Failed to get current user:", error);
     return null;
   }
 }
@@ -419,7 +432,7 @@ export function getCachedUser(): User | null {
   try {
     return JSON.parse(cached) as User;
   } catch (error) {
-    console.error("Failed to parse cached user:", error);
+    logger.error("Failed to parse cached user:", error);
     return null;
   }
 }
@@ -433,35 +446,42 @@ export async function loginCallback(
   password: string,
   path: string
 ) {
-  try {
-    clearCachedUser();
-    const response = await fetch(`https://localhost:3000/auth/${path}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ username, password }),
-    });
+  clearCachedUser();
 
-    const data = await response.json();
+  const response = await fetch(`${API_URL}/auth/${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ username, password }),
+  });
 
-    if (data.two_factor_required) {
-      alert("2FA verification required");
-      localStorage.setItem("tempUserId", data.id);
-      window.location.href = "/verify-2fa";
-    } else if (data.token) {
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("userId", data.id);
-      const user = await getCurrentUser();
-      if (user) cacheUser(user);
-      window.location.href = "/dashboard";
-    } else {
-      alert("Error: " + data.error);
-    }
-  } catch (error) {
-    console.error("Login failed:", error);
-    alert("Failed to connect to server");
+  const data = await response.json();
+
+  // Handle 2FA required
+  if (data.two_factor_required) {
+    localStorage.setItem("tempUserId", data.id);
+    window.location.href = "/verify-2fa";
+    return;
   }
+
+  // Handle successful login
+  if (data.token) {
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("userId", data.id);
+    const user = await getCurrentUser();
+    if (user) cacheUser(user);
+    window.location.href = "/dashboard";
+    return;
+  }
+
+  // Handle errors
+  if (data.error) {
+    throw new Error(data.error);
+  }
+
+  // Fallback error
+  throw new Error("Login failed. Please try again.");
 }
 
 // ==================== User Update APIs ====================
@@ -672,7 +692,7 @@ export async function getFollowers(): Promise<Follower[]> {
 
       // Handle 429 gracefully - return stale cache or empty array
       if (response.status === 429) {
-        console.warn("Rate limited when fetching followers");
+        logger.warn("Rate limited when fetching followers");
         const expiredCache = apiCache.get(cacheKey);
         if (expiredCache) return expiredCache.data;
         return [];
@@ -704,6 +724,15 @@ export async function searchUsers(username: string): Promise<Follower[]> {
     }
   );
   return handleResponse<Follower[]>(response);
+}
+
+export async function isFollowing(userId: number): Promise<boolean> {
+  const response = await fetch(`${API_URL}/users/${userId}/is-following`, {
+    method: "GET",
+    headers: getAuthHeaders(),
+  });
+  const result = await handleResponse<{ isFollowing: boolean }>(response);
+  return result.isFollowing;
 }
 
 // Export cache clearing function for manual cache invalidation

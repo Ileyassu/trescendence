@@ -1,9 +1,22 @@
 import { LoginBtn } from "./LoginBtn";
 import { FotitoLogin } from "../social Login Icons/fotitoLogin";
 import { loginCallback } from "@/utils/api";
+import { API_URL } from "@/config";
 
 export function LoginForm() {
-  const handleSubmit = (e: Event) => {
+  const showError = (message: string) => {
+    const errorDiv = document.getElementById("login-error");
+    if (errorDiv) {
+      errorDiv.textContent = message;
+      errorDiv.style.display = "block";
+      // Auto-hide after 5 seconds
+      setTimeout(() => {
+        errorDiv.style.display = "none";
+      }, 5000);
+    }
+  };
+
+  const handleSubmit = async (e: Event) => {
     e.preventDefault();
 
     const username = (document.getElementById("username") as HTMLInputElement)
@@ -13,21 +26,48 @@ export function LoginForm() {
 
     // Validation
     if (!username || !password) {
-      alert("Please fill in all fields");
+      showError("Please fill in all fields");
       return;
     }
-    loginCallback(username, password, 'login');
+
+    try {
+      await loginCallback(username, password, "login");
+    } catch (error: any) {
+      let errorMessage = "Login failed";
+
+      if (error.message) {
+        if (
+          error.message.includes("Invalid") ||
+          error.message.includes("incorrect")
+        ) {
+          errorMessage = "Invalid username or password";
+        } else if (error.message.includes("not found")) {
+          errorMessage = "Account not found. Please sign up first.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+
+      showError(errorMessage);
+    }
   };
 
   return (
     <div class="pt-40 flex items-center justify-center py-10">
       <form
         onSubmit={handleSubmit}
-        class="flex flex-col gap-5 items-center justify-center relative w-full max-w-sm py-8 px-10 rounded-3xl"
-        style="background: transparent; position: relative;"
+        class="flex flex-col gap-3 items-center justify-center relative w-full max-w-xs py-5 px-6 rounded-3xl"
+        style="background: transparent; position: relative; z-index: 1;"
       >
-        <div style=" position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, rgba(0, 217, 255, 0.8), rgba(0, 217, 255, 0.3), transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;"></div>
+        <div style="position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, rgba(0, 217, 255, 0.8), rgba(0, 217, 255, 0.3), transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: -1;"></div>
         <h1 class="text-white text-2xl font-semibold">Login</h1>
+
+        {/* Error Message Display */}
+        <div
+          id="login-error"
+          class="w-full bg-red-500/20 border border-red-500 text-red-200 px-4 py-2 rounded-lg text-sm text-center"
+          style="display: none;"
+        ></div>
 
         <div class="w-full flex gap-2 flex-col text-white text-sm font-light">
           <label class="mt-1" htmlFor="Username">
@@ -50,26 +90,24 @@ export function LoginForm() {
             placeholder="Password"
             required
           />
-          <a href="forgotPassword" class="text-xs text-accent">
-            Forgot Password
-          </a>
+
           <LoginBtn text="Sign in" />
           <p class="mt-2 mb-2 w-full text-center text-xs">or continue with</p>
-          <div class="flex justify-between gap-3 mb-3">
+          <div class="flex justify-between gap-2 mb-2">
             <FotitoLogin
               path="/media/assets/social-icons/google-icon.svg"
-              link="https://localhost:3000/login/auth/google"
+              link={`${API_URL}/login/auth/google`}
             />
             <FotitoLogin
               path="/media/assets/social-icons/github-icon.svg"
-              link="https://localhost:3000/login/auth/github"
+              link={`${API_URL}/login/auth/github`}
             />
             <FotitoLogin
               path="/media/assets/social-icons/42icon.svg"
-              link="https://localhost:3000/login/auth/42"
+              link={`${API_URL}/login/auth/42`}
             />
           </div>
-          <p class="text-xs text-center">
+          <p class="text-[10px] text-center">
             Don't have an account yet?{" "}
             <a class="text-primary cursor-pointer" href="/signup">
               Sign up Now!

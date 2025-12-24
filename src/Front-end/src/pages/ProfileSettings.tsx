@@ -1,6 +1,7 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
 import { createElement, Github, Linkedin, Instagram } from "lucide";
+import { logger } from "@/utils/logger";
 import {
   getCachedUser,
   updateUserImage,
@@ -355,7 +356,7 @@ export function ProfileSettings() {
 
   if (TmpConfirmPassword) {
     TmpConfirmPassword.addEventListener("click", () => {
-      console.log("wewe");
+      logger.log("wewe");
     });
   }
 
@@ -518,7 +519,7 @@ export function ProfileSettings() {
           alert("No changes to save");
         }
       } catch (error: any) {
-        console.error("Failed to update settings:", error);
+        logger.error("Failed to update settings:", error);
         alert("Failed to update settings: " + error.message);
       }
     });
@@ -537,7 +538,7 @@ export function ProfileSettings() {
         profileAvatar.src = avatarUrl;
       }
     } catch (error) {
-      console.error("Failed to load profile image:", error);
+      logger.error("Failed to load profile image:", error);
     }
   };
 
@@ -592,7 +593,7 @@ export function ProfileSettings() {
         if (linkedinInput) linkedinInput.value = links.linkedin || "";
         if (instagramInput) instagramInput.value = links.instagram || "";
       } catch (error) {
-        console.error("Error loading social links:", error);
+        logger.error("Error loading social links:", error);
       }
     }
   }
@@ -628,7 +629,7 @@ export function ProfileSettings() {
         // Upload to backend
         try {
           const response = await updateUserImage(user.id, file);
-          console.log("Image uploaded successfully:", response);
+          logger.log("Image uploaded successfully:", response);
 
           // Clear the image cache for this user so fresh image is fetched
           clearUserImageCache(user.id);
@@ -641,7 +642,7 @@ export function ProfileSettings() {
 
           alert("Profile image updated successfully!");
         } catch (error: any) {
-          console.error("Failed to upload image:", error);
+          logger.error("Failed to upload image:", error);
           alert("Failed to upload image: " + error.message);
           // Reload original image on error
           fetchProfileImage();

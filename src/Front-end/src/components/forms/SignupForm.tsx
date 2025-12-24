@@ -1,8 +1,26 @@
 import { SignUpBtn } from "./SignUpBtn";
 import { FotitoLogin } from "../social Login Icons/fotitoLogin";
+
 import { register } from "@/utils/api";
 
+import { API_URL } from "@/config";
+
+import { logger } from "@/utils/logger";
+
+
 export function SignUpForm() {
+  const showError = (message: string) => {
+    const errorDiv = document.getElementById("signup-error");
+    if (errorDiv) {
+      errorDiv.textContent = message;
+      errorDiv.style.display = "block";
+      // Auto-hide after 5 seconds
+      setTimeout(() => {
+        errorDiv.style.display = "none";
+      }, 5000);
+    }
+  };
+
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
 
@@ -17,27 +35,48 @@ export function SignUpForm() {
 
     // Validation
     if (!username || !email || !password || !confirmPassword) {
-      alert("Please fill in all fields");
+      showError("Please fill in all fields");
       return;
     }
 
     if (password !== confirmPassword) {
-      alert("Passwords do not match");
+      showError("Passwords do not match");
       return;
     }
 
     if (password.length < 8) {
-      alert("Password must be at least 8 characters");
+      showError("Password must be at least 8 characters");
       return;
     }
+
     try {
       const data = await register(username, email, password);
-      if (data.success){
-          console.log("Successful");
-          window.location.href = '/login';
+      if (data.success) {
+        logger.log("Successful");
+        // Show success message before redirect
+        showError("✓ Account created! Redirecting to login...");
+        setTimeout(() => {
+          window.location.href = "/login";
+        }, 1500);
+      }
+    } catch (error: any) {
+      // Handle different error formats from backend
+      let errorMessage = "Failed to create account";
+
+      if (error.message) {
+        // Clean up error message
+        if (error.message.includes("Username already taken")) {
+          errorMessage =
+            "This username is already taken. Please choose another.";
+        } else if (error.message.includes("Email already")) {
+          errorMessage =
+            "This email is already registered. Try logging in instead.";
+        } else {
+          errorMessage = error.message;
         }
-    } catch (error : any) {
-      alert(error.message);
+      }
+
+      showError(errorMessage);
     }
   };
 
@@ -45,75 +84,79 @@ export function SignUpForm() {
     <div class="pt-40 flex items-center justify-center py-6 mb-10">
       <form
         onSubmit={handleSubmit}
-        class="flex flex-col gap-5 items-center justify-center relative w-full max-w-sm py-8 px-10 rounded-3xl"
-        style="background: transparent; position: relative;"
+        class="flex flex-col gap-3 items-center justify-center relative w-full max-w-xs py-5 px-6 rounded-3xl"
+        style="background: transparent; position: relative; z-index: 1;"
       >
-        <div style=" position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, rgba(0, 217, 255, 0.8), rgba(0, 217, 255, 0.3), transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;"></div>
-        <h1 class="text-white text-2xl font-semibold">Sign Up</h1>
+        <div style="position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, rgba(0, 217, 255, 0.8), rgba(0, 217, 255, 0.3), transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: -1;"></div>
+        <h1 class="text-white text-xl font-semibold">Sign Up</h1>
 
-        <div class="w-full flex gap-2 flex-col text-white text-sm font-light">
-          <label class="mt-1" htmlFor="username">
+        {/* Error Message Display */}
+        <div
+          id="signup-error"
+          class="w-full bg-red-500/20 border border-red-500 text-red-200 px-3 py-1.5 rounded-lg text-xs text-center"
+          style="display: none;"
+        ></div>
+
+        <div class="w-full flex gap-1.5 flex-col text-white text-xs font-light">
+          <label class="mt-0.5" htmlFor="username">
             Username
           </label>
           <input
-            class="bg-white text-black h-9 rounded-md px-3 text-sm"
+            class="bg-white text-black h-8 rounded-md px-2.5 text-xs"
             type="text"
             id="username"
             placeholder="Username"
             required
           />
-          <label class="mt-1" htmlFor="email">
+          <label class="mt-0.5" htmlFor="email">
             Email
           </label>
           <input
-            class="bg-white text-black h-9 rounded-md px-3 text-sm"
+            class="bg-white text-black h-8 rounded-md px-2.5 text-xs"
             type="email"
             id="email"
             placeholder="Email"
             required
           />
-          <label class="mt-1" htmlFor="Password">
+          <label class="mt-0.5" htmlFor="Password">
             Password
           </label>
           <input
-            class="bg-white text-black h-9 rounded-md px-3 text-sm"
+            class="bg-white text-black h-8 rounded-md px-2.5 text-xs"
             type="password"
             id="Password"
             placeholder="Password"
             required
           />
-          <label class="mt-1" htmlFor="Confirm Password">
+          <label class="mt-0.5" htmlFor="Confirm Password">
             Confirm Password
           </label>
           <input
-            class="bg-white text-black h-9 rounded-md px-3 text-sm"
+            class="bg-white text-black h-8 rounded-md px-2.5 text-xs"
             type="password"
             id="Confirm Password"
             placeholder="Confirm Password"
             required
           />
-          <a href="forgotPassword" class="text-xs text-accent">
-            Forgot Password
-          </a>
           <button
             type="submit"
-            class="w-full text-center py-2 rounded-lg text-primary font-semibold text-[17px] my-5 border-primary border-solid border bg-transparent cursor-pointer"
+            class="w-full text-center py-1.5 rounded-lg text-primary font-semibold text-sm my-3 border-primary border-solid border bg-transparent cursor-pointer"
           >
             Signup
           </button>
-          <p class="mt-2 mb-2 w-full text-center text-xs">or continue with</p>
-          <div class="flex justify-between gap-3 mb-3">
+          <p class="mt-1.5 mb-1.5 w-full text-center text-[10px]">or continue with</p>
+          <div class="flex justify-between gap-2 mb-2">
             <FotitoLogin
               path="/media/assets/social-icons/google-icon.svg"
-              link="https://localhost:3000/login/auth/google"
+              link={`${API_URL}/login/auth/google`}
             />
             <FotitoLogin
               path="/media/assets/social-icons/github-icon.svg"
-              link="https://localhost:3000/login/auth/github"
+              link={`${API_URL}/login/auth/github`}
             />
             <FotitoLogin
               path="/media/assets/social-icons/42icon.svg"
-              link="https://localhost:3000/login/auth/42"
+              link={`${API_URL}/login/auth/42`}
             />
           </div>
           <p class="text-xs text-center">

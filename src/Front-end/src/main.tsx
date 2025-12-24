@@ -7,8 +7,9 @@ import { Dashboard } from "./pages/Dashboard";
 import { ProfileSettings } from "./pages/ProfileSettings";
 import { Leaderboard } from "./pages/Leaderboard";
 import { Profile } from "./pages/Profile";
-import { OAuthCallback } from "./components/social Login Icons/AuthCallback";
 import { PongGame } from "./pages/PongGame";
+import { OAuthCallback } from "./components/social Login Icons/AuthCallback";
+import { cleanupBlobUrls } from "./utils/api";
 
 const router = new Router("app");
 router.addRoute("/", HomePage);
@@ -20,5 +21,10 @@ router.addRoute("/profile", Profile);
 router.addRoute("/settings", ProfileSettings);
 router.addRoute("/leaderboard", Leaderboard);
 router.addRoute("/game", PongGame);
-router.addRoute("/auth/callback", OAuthCallback)
+router.addRoute("/auth/callback", OAuthCallback);
 router.start();
+
+// Cleanup blob URLs when page unloads (browser tab close, navigation away, etc.)
+window.addEventListener('beforeunload', () => {
+  cleanupBlobUrls();
+});

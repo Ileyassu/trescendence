@@ -4,12 +4,10 @@ import { WelcomeCard } from "@/components/afterLogin/WelcomeCard";
 import { TrendingAreas } from "@/components/afterLogin/TrendingAreas";
 import { RecentlyAdded } from "@/components/afterLogin/RecentlyAdded";
 import { TopPlayers } from "@/components/afterLogin/TopPlayers";
-import { requireAuth } from "@/requiredAuth";
-import { cacheUser, getCurrentUser, getUserById } from "@/utils/api";
-import { getCachedUser } from "@/utils/api";
+import { cacheUser, getCurrentUser } from "@/utils/api";
+import { logger } from "@/utils/logger";
 
 export function Dashboard() {
-  requireAuth();
   const container = (
     <div class="flex min-h-screen relative bg-black">
       {/* Animated Grid Background */}
@@ -71,26 +69,35 @@ export function Dashboard() {
     </div>
   ) as HTMLElement;
   const loadUserData = async () => {
+    // Check authentication first
+    const { requireAuth } = await import("@/requiredAuth");
+    const isAuthenticated = await requireAuth();
+    if (!isAuthenticated) {
+      return; // Will redirect to login
+    }
+
     try {
       const user = await getCurrentUser();
-      if (user){
-        console.log(user);
+      if (user) {
+        logger.log(user);
         cacheUser(user);
-        
+
         // Trigger re-render of Header after caching user data
         const headerContainer = container.querySelector("header");
         if (headerContainer && headerContainer.parentElement) {
           const newHeader = Header();
-          headerContainer.parentElement.replaceChild(newHeader, headerContainer);
+          headerContainer.parentElement.replaceChild(
+            newHeader,
+            headerContainer
+          );
         }
-      }
-      else {
-        console.error("No User was found")
+      } else {
+        logger.error("No User was found");
       }
     } catch (error) {
-      console.error('No User data received');
+      logger.error("No User data received");
     }
-  }
+  };
   loadUserData();
   // Add components to main content
   const mainContent = container.querySelector("main > div.flex-1");

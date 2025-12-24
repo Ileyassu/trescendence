@@ -1,6 +1,7 @@
 import { createElement, User, Settings, LogOut, Mail, Loader2 } from "lucide";
 import { logout } from "./Logout";
 import { getCachedUser, loadUserAvatar } from "@/utils/api";
+import { logger } from "@/utils/logger";
 
 export function ProfileIcon() {
   const user = getCachedUser();
@@ -158,7 +159,7 @@ export function ProfileIcon() {
       }
     })
     .catch((err) => {
-      console.error("Failed to load avatar:", err);
+      logger.error("Failed to load avatar:", err);
       // Default images are already set, no need to do anything
     });
 

@@ -1,5 +1,7 @@
 import { getFollowers, Follower } from "@/utils/api";
 import { getCachedUser } from "@/utils/api";
+import { logger } from "@/utils/logger";
+import { API_URL } from "@/config";
 
 export function RecentlyAdded() {
   const widget = (
@@ -17,12 +19,12 @@ export function RecentlyAdded() {
 
   // Fetch followers (friends)
   const loadFriends = async () => {
-    console.log("RecentlyAdded: Starting loadFriends");
+    logger.log("RecentlyAdded: Starting loadFriends");
 
     // Wait for user to be cached
     let user = getCachedUser();
     let attempts = 0;
-    console.log("RecentlyAdded: Initial getCachedUser result:", user);
+    logger.log("RecentlyAdded: Initial getCachedUser result:", user);
 
     while (!user && attempts < 30) {
       // Increased to 30 attempts (3 seconds)
@@ -30,14 +32,14 @@ export function RecentlyAdded() {
       user = getCachedUser();
       attempts++;
       if (attempts % 5 === 0) {
-        console.log(
+        logger.log(
           `RecentlyAdded: Still waiting for user... attempt ${attempts}/30`
         );
       }
     }
 
     if (!user || !container) {
-      console.error("RecentlyAdded: Missing user or container after waiting", {
+      logger.error("RecentlyAdded: Missing user or container after waiting", {
         user,
         container,
         attempts,
@@ -52,14 +54,14 @@ export function RecentlyAdded() {
       return;
     }
 
-    console.log("RecentlyAdded: Loading friends for user", user.id);
+    logger.log("RecentlyAdded: Loading friends for user", user.id);
 
     try {
       const followers = await getFollowers();
 
-      console.log("RecentlyAdded: Received followers", followers);
-      console.log("RecentlyAdded: Followers count:", followers.length);
-      console.log(
+      logger.log("RecentlyAdded: Received followers", followers);
+      logger.log("RecentlyAdded: Followers count:", followers.length);
+      logger.log(
         "RecentlyAdded: Followers data:",
         JSON.stringify(followers, null, 2)
       );
@@ -75,10 +77,8 @@ export function RecentlyAdded() {
         return;
       }
 
-      // Show only the 5 most recent followers
-      const recentFriends = followers.slice(0, 5);
-
-      recentFriends.forEach((follower: Follower) => {
+      // Function to create a follower item
+      const createFollowerItem = (follower: Follower) => {
         const userItem = document.createElement("div");
         userItem.className =
           "flex items-center gap-3 hover:bg-white/5 p-2 rounded-lg transition-colors cursor-pointer";
@@ -98,7 +98,7 @@ export function RecentlyAdded() {
 
         // Fetch user's profile image
         const token = localStorage.getItem("token");
-        fetch(`https://localhost:3000/users/${follower.id}/image`, {
+        fetch(`${API_URL}/users/${follower.id}/image`, {
           headers: { Authorization: `Bearer ${token}` },
         })
           .then((response) => (response.ok ? response.blob() : null))
@@ -144,10 +144,73 @@ export function RecentlyAdded() {
         userItem.appendChild(info);
         userItem.appendChild(status);
 
-        container.appendChild(userItem);
+        return userItem;
+      };
+
+      // Show only the 4 most recent followers
+      const recentFriends = followers.slice(0, 4);
+
+      recentFriends.forEach((follower: Follower) => {
+        container.appendChild(createFollowerItem(follower));
       });
+
+      // Show "Show More" button if there are more than 4 followers
+      if (followers.length > 4) {
+        const showMoreBtn = document.createElement("button");
+        showMoreBtn.className =
+          "w-full mt-2 py-2 px-4 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/50 rounded-lg text-sm font-medium transition-colors";
+        showMoreBtn.textContent = `Show More (${followers.length - 4} more)`;
+
+        showMoreBtn.addEventListener("click", () => {
+          // Create modal backdrop
+          const modal = document.createElement("div");
+          modal.className =
+            "fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4";
+          modal.addEventListener("click", (e) => {
+            if (e.target === modal) modal.remove();
+          });
+
+          // Modal content
+          const modalContent = document.createElement("div");
+          modalContent.className =
+            "bg-gray-900 border border-gray-700 rounded-xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto shadow-2xl";
+
+          // Modal header
+          const header = document.createElement("div");
+          header.className = "flex items-center justify-between mb-6";
+
+          const title = document.createElement("h3");
+          title.className = "text-white text-xl font-semibold";
+          title.textContent = `All Followers (${followers.length})`;
+
+          const closeBtn = document.createElement("button");
+          closeBtn.className =
+            "text-gray-400 hover:text-white transition-colors";
+          closeBtn.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+          closeBtn.addEventListener("click", () => modal.remove());
+
+          header.appendChild(title);
+          header.appendChild(closeBtn);
+
+          // Followers list
+          const followersList = document.createElement("div");
+          followersList.className = "space-y-2";
+
+          followers.forEach((follower: Follower) => {
+            followersList.appendChild(createFollowerItem(follower));
+          });
+
+          modalContent.appendChild(header);
+          modalContent.appendChild(followersList);
+          modal.appendChild(modalContent);
+
+          document.body.appendChild(modal);
+        });
+
+        container.appendChild(showMoreBtn);
+      }
     } catch (error) {
-      console.error("Failed to load followers:", error);
+      logger.error("Failed to load followers:", error);
       container.innerHTML = "";
       const errorMessage = document.createElement("div");
       errorMessage.className = "text-center text-red-400 text-sm py-4";

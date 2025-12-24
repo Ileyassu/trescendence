@@ -1,5 +1,6 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
+import { logger } from "@/utils/logger";
 import {
   getCachedUser,
   loadUserAvatar,
@@ -7,6 +8,7 @@ import {
   getUserById,
   followUser,
   unfollowUser,
+  isFollowing,
 } from "@/utils/api";
 import {
   createElement,
@@ -283,7 +285,7 @@ export function Profile() {
   }
 
   // Update profile UI with user data
-  function updateProfileUI(user: any) {
+  async function updateProfileUI(user: any) {
     displayUser = user;
 
     // Update username, email, bio
@@ -336,7 +338,7 @@ export function Profile() {
         }
       })
       .catch((err) => {
-        console.error("Failed to load profile avatar:", err);
+        logger.error("Failed to load profile avatar:", err);
       });
 
     // Update action button based on own profile or not
@@ -353,17 +355,14 @@ export function Profile() {
         actionIcon.appendChild(icon);
       }
     } else {
-      // Check if already following
-      const followedUsersSet = JSON.parse(
-        localStorage.getItem("followedUsers") || "{}"
-      );
-      const isFollowing = followedUsersSet[user.id] === true;
+      // Check if already following this user
+      const following = await isFollowing(user.id);
 
       if (actionText)
-        actionText.textContent = isFollowing ? "Unfollow" : "Follow";
+        actionText.textContent = following ? "Following" : "Follow";
       if (actionIcon) {
         actionIcon.innerHTML = "";
-        const icon = createElement(isFollowing ? UserMinus : UserPlus, {
+        const icon = createElement(following ? UserMinus : UserPlus, {
           size: 16,
           strokeWidth: 2,
         });
@@ -372,7 +371,7 @@ export function Profile() {
 
       // Store follow state on button
       if (actionBtn) {
-        (actionBtn as any).__isFollowing = isFollowing;
+        (actionBtn as any).__isFollowing = following;
       }
     }
   }
@@ -431,7 +430,7 @@ export function Profile() {
         }
       }
     } catch (error) {
-      console.error("Error loading followers:", error);
+      logger.error("Error loading followers:", error);
       const followersList = container.querySelector("#followers-list");
       if (followersList) {
         followersList.innerHTML = `
@@ -462,7 +461,7 @@ export function Profile() {
         followingCountElement.textContent = followingCount.toString();
       }
     } catch (error) {
-      console.error("Error loading following count:", error);
+      logger.error("Error loading following count:", error);
       const followingCountElement = container.querySelector("#following-count");
       if (followingCountElement) {
         followingCountElement.textContent = "0";
@@ -491,16 +490,6 @@ export function Profile() {
           if (isFollowing) {
             await unfollowUser(currentUser.id, displayUser.id);
 
-            // Update localStorage
-            const followedUsersSet = JSON.parse(
-              localStorage.getItem("followedUsers") || "{}"
-            );
-            delete followedUsersSet[displayUser.id];
-            localStorage.setItem(
-              "followedUsers",
-              JSON.stringify(followedUsersSet)
-            );
-
             // Update button state
             (actionBtn as any).__isFollowing = false;
             if (actionText) actionText.textContent = "Follow";
@@ -517,19 +506,9 @@ export function Profile() {
           } else {
             await followUser(currentUser.id, displayUser.id);
 
-            // Update localStorage
-            const followedUsersSet = JSON.parse(
-              localStorage.getItem("followedUsers") || "{}"
-            );
-            followedUsersSet[displayUser.id] = true;
-            localStorage.setItem(
-              "followedUsers",
-              JSON.stringify(followedUsersSet)
-            );
-
             // Update button state
             (actionBtn as any).__isFollowing = true;
-            if (actionText) actionText.textContent = "Unfollow";
+            if (actionText) actionText.textContent = "Following";
             if (actionIcon) {
               actionIcon.innerHTML = "";
               const icon = createElement(UserMinus, {
@@ -545,7 +524,7 @@ export function Profile() {
           // Reload followers list
           loadFollowersData();
         } catch (error) {
-          console.error("Error following/unfollowing user:", error);
+          logger.error("Error following/unfollowing user:", error);
           showMessage("Failed to update follow status", true);
         } finally {
           // Re-enable button
@@ -636,7 +615,7 @@ export function Profile() {
         if (instagramItem) socialLinksContainer.appendChild(instagramItem);
       }
     } catch (error) {
-      console.error("Error loading social links:", error);
+      logger.error("Error loading social links:", error);
     }
   }
 
@@ -675,7 +654,7 @@ export function Profile() {
       loadFollowingCount();
       displaySocialLinks();
     } catch (error) {
-      console.error("Error loading profile:", error);
+      logger.error("Error loading profile:", error);
       showMessage("Failed to load profile data", true);
     }
   }

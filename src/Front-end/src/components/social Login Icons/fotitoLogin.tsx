@@ -12,10 +12,10 @@ export function FotitoLogin({ path, link }: fotitoIcons) {
 
   return (
     <div
-      class="cursor-pointer border-solid border-[1.8px] border-primary py-2 px-7 rounded-lg inline-flex items-center justify-center"
+      class="cursor-pointer border-solid border-[1.8px] border-primary py-1.5 px-5 rounded-lg inline-flex items-center justify-center"
       onClick={handleClick}
     >
-      <img class="w-6 h-6" src={path} alt="loginIcon" />
+      <img class="w-5 h-5" src={path} alt="loginIcon" />
     </div>
   ) as HTMLElement;
 }

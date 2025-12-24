@@ -1,5 +1,6 @@
 import { createElement, Trophy } from "lucide";
 import { getAllUsers } from "@/utils/api";
+import { logger } from "@/utils/logger";
 
 interface User {
   id: number;
@@ -150,7 +151,7 @@ export function TopChampionsCard() {
       });
     })
     .catch((error) => {
-      console.error("Failed to load top champions:", error);
+      logger.error("Failed to load top champions:", error);
       if (container) {
         container.innerHTML =
           '<div class="text-center text-red-400 py-4">Failed to load top players</div>';

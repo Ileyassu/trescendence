@@ -5,6 +5,7 @@ import { StatsCard } from "@/components/afterLogin/StatsCard";
 import { TopChampionsCard } from "@/components/afterLogin/TopChampionsCard";
 import { LeaderboardTable } from "@/components/afterLogin/LeaderboardTable";
 import { getAllUsers } from "@/utils/api";
+import { logger } from "@/utils/logger";
 
 export function Leaderboard() {
   const container = (
@@ -153,7 +154,7 @@ export function Leaderboard() {
       }
     })
     .catch((error) => {
-      console.error("Failed to load stats:", error);
+      logger.error("Failed to load stats:", error);
     });
 
   // Add Table
