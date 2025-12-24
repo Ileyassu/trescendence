@@ -63,7 +63,7 @@ export function Sidebar() {
   menuItems.forEach((item) => {
     // Check if this item is active based on current path
     const isActive = currentPath === item.href;
-    
+
     const link = document.createElement("a");
     link.href = item.href;
     link.className = `flex items-center gap-3 px-4 py-3 rounded-lg mb-1 transition-all group ${
