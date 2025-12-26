@@ -185,7 +185,7 @@ export function Header() {
               } else {
                 followBtn.className =
                   "px-4 py-1.5 bg-primary hover:bg-primary/90 text-black text-xs font-bold rounded-lg transition-all";
-                followBtn.textContent = "Add Friend";
+                followBtn.textContent = "Follow";
 
                 followBtn.addEventListener("click", async (e) => {
                   e.stopPropagation();
@@ -195,7 +195,7 @@ export function Header() {
                     await followUser(currentUser.id, user.id);
                     // Track that we've followed this user
                     followedUsersInSession.add(user.id);
-                    followBtn.textContent = "Added ✓";
+                    followBtn.textContent = "Followed ✓";
                     followBtn.disabled = true;
                     followBtn.className =
                       "px-4 py-1.5 bg-green-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";

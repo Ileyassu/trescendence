@@ -15,14 +15,15 @@ export function NotificationDropdown() {
   let notifications: Notification[] = [];
   let unreadCount = 0;
   let myFollowers: any[] = []; // List of people following me
+  let myFollowing: number[] = []; // List of people I'm following
 
   const dropdown = (
     <div
       id="notification-dropdown"
-      class="hidden absolute top-full right-0 mt-2 w-[420px] bg-gray-900/95 backdrop-blur-2xl border border-gray-700/50 rounded-2xl shadow-2xl overflow-hidden z-50 transition-all duration-300"
+      class="hidden absolute top-full right-0 mt-2 w-[420px] bg-black/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 transition-all duration-300"
     >
       {/* Header */}
-      <div class="p-4 border-b border-gray-700/30 bg-gradient-to-r from-gray-800/50 to-gray-900/50">
+      <div class="p-4 border-b border-primary/10 bg-linear-to-br from-primary/5 to-transparent">
         <div class="flex justify-between items-center">
           <div>
             <h3 class="text-white text-xl font-bold">Notifications</h3>
@@ -56,7 +57,7 @@ export function NotificationDropdown() {
       {/* Footer - Connection Status */}
       <div
         id="connection-status"
-        class="p-2.5 border-t border-gray-700/30 text-xs text-center bg-gray-900/50"
+        class="p-2.5 border-t border-primary/20 text-xs text-center bg-black/50"
       >
         <span class="text-secondary-text">Connecting...</span>
       </div>
@@ -84,6 +85,13 @@ export function NotificationDropdown() {
       } catch (error) {
         logger.error("Failed to load followers:", error);
         myFollowers = [];
+      }
+
+      // Load who I'm following from localStorage
+      const currentUser = getCachedUser();
+      if (currentUser) {
+        const followingData = localStorage.getItem(`following_${currentUser.id}`);
+        myFollowing = followingData ? JSON.parse(followingData) : [];
       }
 
       renderNotifications();
@@ -287,10 +295,8 @@ export function NotificationDropdown() {
     switch (notif.type) {
       case "follow":
         if (notif.sender_id) {
-          // Check if we're already following back
-          const isFollowingBack = myFollowers.some(
-            (f) => f.id === notif.sender_id
-          );
+          // Check if we're already following them back
+          const isFollowingBack = myFollowing.includes(notif.sender_id);
 
           if (isFollowingBack) {
             return `
@@ -417,8 +423,16 @@ export function NotificationDropdown() {
         try {
           await followUser(currentUser.id, senderId);
 
-          // Update followers list
-          myFollowers.push({ id: senderId });
+          // Update my following list in memory and localStorage
+          if (!myFollowing.includes(senderId)) {
+            myFollowing.push(senderId);
+            const followingData = localStorage.getItem(`following_${currentUser.id}`);
+            const following: number[] = followingData ? JSON.parse(followingData) : [];
+            if (!following.includes(senderId)) {
+              following.push(senderId);
+              localStorage.setItem(`following_${currentUser.id}`, JSON.stringify(following));
+            }
+          }
 
           // Re-render to show "Following" instead of "Follow Back"
           renderNotifications();
@@ -428,6 +442,9 @@ export function NotificationDropdown() {
           (btn as HTMLButtonElement).disabled = true;
           (btn as HTMLButtonElement).className =
             "px-3 py-1 bg-green-600 text-white text-xs rounded-lg cursor-not-allowed";
+
+          // Dispatch event to refresh Recent Followers widget
+          window.dispatchEvent(new CustomEvent("friendAdded"));
         } catch (error) {
           logger.error("Failed to follow back:", error);
         }

@@ -84,7 +84,7 @@ function createUser(userName, password, email) {
   } catch (err) {
     if (err && err.code === "SQLITE_CONSTRAINT_UNIQUE") {
       // Check if it's email or username that's duplicated
-      if (err.message && err.message.includes('email')) {
+      if (err.message && err.message.includes("email")) {
         throw { code: "USER_EXISTS", message: "Email already registered" };
       }
       throw { code: "USER_EXISTS", message: "Username already taken" };

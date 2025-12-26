@@ -32,15 +32,15 @@ function sanitizeOAuthData(text) {
 function generateUniqueUsername(baseUsername) {
   // First, sanitize the base username
   let username = baseUsername.toLowerCase().replace(/[^a-z0-9_]/g, "_");
-  
+
   // Remove leading/trailing underscores and collapse multiple underscores
-  username = username.replace(/^_+|_+$/g, '').replace(/_+/g, '_');
-  
+  username = username.replace(/^_+|_+$/g, "").replace(/_+/g, "_");
+
   // If username is too short after sanitization, pad it
   if (username.length < 3) {
-    username = username + '_user';
+    username = username + "_user";
   }
-  
+
   // If username is too long, truncate it
   if (username.length > 20) {
     username = username.substring(0, 20);
@@ -56,11 +56,10 @@ function generateUniqueUsername(baseUsername) {
   while (attempts < 100) {
     const randomNum = Math.floor(1000 + Math.random() * 9000);
     const newUsername = `${username}_${randomNum}`;
-    
+
     // Make sure the new username doesn't exceed 20 characters
-    const finalUsername = newUsername.length > 20 
-      ? newUsername.substring(0, 20) 
-      : newUsername;
+    const finalUsername =
+      newUsername.length > 20 ? newUsername.substring(0, 20) : newUsername;
 
     if (!UserService.getUserByUsername(finalUsername)) {
       return finalUsername;
@@ -233,9 +232,11 @@ async function googleLogin(request, reply) {
       user.id
     }, Username: ${user.username}${reset}`
   );
-  
-    // Redirect to frontend with token in URL fragment (not query param, so not sent to server)
-  return reply.redirect(`http://localhost:5173/auth/callback#token=${jwtToken}&userId=${user.id}`);
+
+  // Redirect to frontend with token in URL fragment (not query param, so not sent to server)
+  return reply.redirect(
+    `http://localhost:5173/auth/callback#token=${jwtToken}&userId=${user.id}`
+  );
 }
 
 async function intraLogin(request, reply) {
@@ -306,9 +307,11 @@ async function intraLogin(request, reply) {
       user.id
     }, Username: ${user.username}${reset}`
   );
-  
-    // Redirect to frontend with token in URL fragment (not query param, so not sent to server)
-  return reply.redirect(`http://localhost:5173/auth/callback#token=${jwtToken}&userId=${user.id}`);
+
+  // Redirect to frontend with token in URL fragment (not query param, so not sent to server)
+  return reply.redirect(
+    `http://localhost:5173/auth/callback#token=${jwtToken}&userId=${user.id}`
+  );
 }
 
 async function githubLogin(request, reply) {
@@ -317,29 +320,33 @@ async function githubLogin(request, reply) {
       await request.server.githubOAuth2.getAccessTokenFromAuthorizationCodeFlow(
         request
       );
-    
+
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}GitHub OAuth: Token received${reset}`
     );
-    
+
     const res = await fetch("https://api.github.com/user", {
       headers: {
         Authorization: `Bearer ${token.token.access_token}`,
       },
     });
-    
+
     if (!res.ok) {
       console.log(
-        `${time()} ${red}${bold}[ERROR]${reset} ${bold}GitHub API error: ${res.status} ${res.statusText}${reset}`
+        `${time()} ${red}${bold}[ERROR]${reset} ${bold}GitHub API error: ${
+          res.status
+        } ${res.statusText}${reset}`
       );
       throw ValidationError("Failed to fetch GitHub profile");
     }
-    
+
     const profile = await res.json();
     console.log(
-      `${time()} ${green}${bold}[INFO]${reset} ${bold}GitHub profile received: ${profile.login || 'no login'}${reset}`
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}GitHub profile received: ${
+        profile.login || "no login"
+      }${reset}`
     );
-    
+
     if (!profile.login) {
       console.log(
         `${time()} ${red}${bold}[ERROR]${reset} ${bold}GitHub profile data:${reset}`,
@@ -355,63 +362,84 @@ async function githubLogin(request, reply) {
       ? sanitizeOAuthData(profile.email).toLowerCase()
       : sanitizeOAuthData(`${profile.login}@github.oauth`).toLowerCase();
 
-  console.log(`[DEBUG] GitHub OAuth - login: "${sanitizedLogin}", email: "${sanitizedEmail}"`);
-  
-  // Check if user exists by email first
-  let user = UserService.getUserByEmail(sanitizedEmail);
-  
-  console.log(`[DEBUG] User found by email: ${user ? 'YES (ID: ' + user.id + ')' : 'NO'}`);
+    console.log(
+      `[DEBUG] GitHub OAuth - login: "${sanitizedLogin}", email: "${sanitizedEmail}"`
+    );
 
-  if (!user) {
-    // User doesn't exist, create new one
-    // Use a simple timestamp-based username to avoid conflicts
-    const timestamp = Date.now().toString().slice(-8); // Last 8 digits
-    const baseUsername = sanitizedLogin.toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 10);
-    const uniqueUsername = `${baseUsername}_${timestamp}`;
-    const randomPassword = Math.random().toString(36).slice(-8);
-    
-    console.log(`[DEBUG] Creating new user with username: "${uniqueUsername}"`);
+    // Check if user exists by email first
+    let user = UserService.getUserByEmail(sanitizedEmail);
 
-    try {
-      user = UserService.createUser(
-        uniqueUsername,
-        randomPassword,
-        sanitizedEmail
-      );
+    console.log(
+      `[DEBUG] User found by email: ${
+        user ? "YES (ID: " + user.id + ")" : "NO"
+      }`
+    );
+
+    if (!user) {
+      // User doesn't exist, create new one
+      // Use a simple timestamp-based username to avoid conflicts
+      const timestamp = Date.now().toString().slice(-8); // Last 8 digits
+      const baseUsername = sanitizedLogin
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")
+        .substring(0, 10);
+      const uniqueUsername = `${baseUsername}_${timestamp}`;
+      const randomPassword = Math.random().toString(36).slice(-8);
+
       console.log(
-        `${time()} ${green}${bold}[INFO]${reset} ${bold}New OAuth user created - Username: ${uniqueUsername}${reset}`
+        `[DEBUG] Creating new user with username: "${uniqueUsername}"`
       );
-    } catch (err) {
-      console.log(`[ERROR] Failed to create user: ${err.message || JSON.stringify(err)}`);
-      
-      // If email already exists, this shouldn't happen as we checked above
-      // But if it does, try to fetch the user again
-      if (err.message && err.message.includes('Email')) {
-        console.log(`[INFO] Email conflict detected, fetching existing user`);
-        user = UserService.getUserByEmail(sanitizedEmail);
-        if (!user) {
-          throw new Error('User exists but could not retrieve');
-        }
-      } else {
-        // Username conflict - try with more random chars
-        const fallbackUsername = `gh_${timestamp}_${Math.random().toString(36).slice(-4)}`;
-        console.log(`[DEBUG] Trying fallback username: "${fallbackUsername}"`);
+
+      try {
         user = UserService.createUser(
-          fallbackUsername,
+          uniqueUsername,
           randomPassword,
           sanitizedEmail
         );
+        console.log(
+          `${time()} ${green}${bold}[INFO]${reset} ${bold}New OAuth user created - Username: ${uniqueUsername}${reset}`
+        );
+      } catch (err) {
+        console.log(
+          `[ERROR] Failed to create user: ${err.message || JSON.stringify(err)}`
+        );
+
+        // If email already exists, this shouldn't happen as we checked above
+        // But if it does, try to fetch the user again
+        if (err.message && err.message.includes("Email")) {
+          console.log(`[INFO] Email conflict detected, fetching existing user`);
+          user = UserService.getUserByEmail(sanitizedEmail);
+          if (!user) {
+            throw new Error("User exists but could not retrieve");
+          }
+        } else {
+          // Username conflict - try with more random chars
+          const fallbackUsername = `gh_${timestamp}_${Math.random()
+            .toString(36)
+            .slice(-4)}`;
+          console.log(
+            `[DEBUG] Trying fallback username: "${fallbackUsername}"`
+          );
+          user = UserService.createUser(
+            fallbackUsername,
+            randomPassword,
+            sanitizedEmail
+          );
+        }
       }
     }
-  }
-  
-  // Only fetch avatar if user was just created
-  if (!user) {
-    throw new Error('Failed to create or retrieve user');
-  }
 
-  // Fetch and save avatar if this is a new user without an image
-  if (profile.avatar_url && user.image_url && user.image_url.includes('default_profile.png')) {
+    // Only fetch avatar if user was just created
+    if (!user) {
+      throw new Error("Failed to create or retrieve user");
+    }
+
+    // Fetch and save avatar if this is a new user without an image
+    if (
+      profile.avatar_url &&
+      user.image_url &&
+      user.image_url.includes("default_profile.png")
+    ) {
       const image = await fetch(profile.avatar_url);
       if (image.ok) {
         const arrayBuffer = await image.arrayBuffer();
@@ -426,25 +454,31 @@ async function githubLogin(request, reply) {
         UserService.updateUserImage(user.id, filePath);
       }
     }
-  
-  const jwtToken = request.server.jwt.sign(
-    { id: user.id, username: user.username, role: "user" },
-    { expiresIn: "1h" }
-  );
-  console.log(
-    `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
-      user.id
-    }, Username: ${user.username}${reset}`
-  );
-  
+
+    const jwtToken = request.server.jwt.sign(
+      { id: user.id, username: user.username, role: "user" },
+      { expiresIn: "1h" }
+    );
+    console.log(
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
+        user.id
+      }, Username: ${user.username}${reset}`
+    );
+
     // Redirect to frontend with token in URL fragment (not query param, so not sent to server)
-  return reply.redirect(`http://localhost:5173/auth/callback#token=${jwtToken}&userId=${user.id}`);
+    return reply.redirect(
+      `http://localhost:5173/auth/callback#token=${jwtToken}&userId=${user.id}`
+    );
   } catch (error) {
     console.log(
-      `${time()} ${red}${bold}[ERROR]${reset} ${bold}GitHub OAuth error: ${error.message}${reset}`
+      `${time()} ${red}${bold}[ERROR]${reset} ${bold}GitHub OAuth error: ${
+        error.message
+      }${reset}`
     );
     // Redirect to login with error
-    return reply.redirect(`http://localhost:5173/login?error=github_auth_failed`);
+    return reply.redirect(
+      `http://localhost:5173/login?error=github_auth_failed`
+    );
   }
 }
 
@@ -643,12 +677,10 @@ async function deleteUserImage(request, reply) {
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}User image deleted - ID: ${id}${reset}`
   );
-  return reply
-    .code(204)
-    .send({
-      message: "Image deleted successfully",
-      image_url: defaultImagePath,
-    });
+  return reply.code(204).send({
+    message: "Image deleted successfully",
+    image_url: defaultImagePath,
+  });
 }
 
 async function updateUserSocialLinks(request, reply) {

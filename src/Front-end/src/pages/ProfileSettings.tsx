@@ -1,7 +1,8 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
-import { createElement, Github, Linkedin, Instagram } from "lucide";
+import { createElement, Github, Linkedin, Instagram, Shield } from "lucide";
 import { logger } from "@/utils/logger";
+import { TwoFactorSetup } from "@/components/afterLogin/TwoFactorSetup";
 import {
   getCachedUser,
   updateUserImage,
@@ -14,6 +15,34 @@ import {
   clearUserImageCache,
   loadUserAvatar,
 } from "@/utils/api";
+
+// Toast notification helper
+function showToast(
+  message: string,
+  type: "success" | "error" | "info" = "info"
+) {
+  const toast = document.createElement("div");
+  const bgColor =
+    type === "success"
+      ? "bg-green-500/90"
+      : type === "error"
+      ? "bg-red-500/90"
+      : "bg-blue-500/90";
+  const icon = type === "success" ? "✓" : type === "error" ? "✕" : "ℹ";
+
+  toast.className = `fixed top-6 right-6 ${bgColor} backdrop-blur-lg text-white px-6 py-4 rounded-xl shadow-2xl z-[9999] flex items-center gap-3 animate-slide-in-right border border-white/20`;
+  toast.innerHTML = `
+    <span class="text-xl font-bold">${icon}</span>
+    <span class="font-medium">${message}</span>
+  `;
+
+  document.body.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.animation = "slide-out-right 0.3s ease-in";
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
 
 export function ProfileSettings() {
   const user = getCachedUser();
@@ -217,6 +246,51 @@ export function ProfileSettings() {
                         class="w-full bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                       />
                     </div>
+
+                    {/* 2FA Toggle Section */}
+                    <div class="pt-4 mt-4 border-t border-primary/10">
+                      <div class="bg-black/30 border border-primary/10 rounded-lg p-4">
+                        <div class="flex items-start justify-between gap-3">
+                          <div class="flex items-start gap-3 flex-1">
+                            <span
+                              id="shield-icon"
+                              class="text-primary mt-0.5"
+                            ></span>
+                            <div class="flex-1">
+                              <h3 class="text-white font-semibold text-sm mb-1">
+                                Two-Factor Authentication
+                              </h3>
+                              <p class="text-secondary-text text-xs mb-3">
+                                Add an extra layer of security to your account
+                              </p>
+                              <div class="flex items-center gap-2">
+                                <div class="relative inline-block">
+                                  <input
+                                    type="checkbox"
+                                    id="twofa-toggle"
+                                    class="sr-only peer"
+                                  />
+                                  <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                </div>
+                                <span
+                                  id="twofa-status"
+                                  class="text-xs text-secondary-text"
+                                >
+                                  Disabled
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          <button
+                            id="setup-twofa-btn"
+                            class="px-4 py-2 bg-primary/20 hover:bg-primary/30 text-primary text-xs font-semibold rounded-lg transition-all duration-200 border border-primary/30"
+                            style="display: none;"
+                          >
+                            Setup 2FA
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -389,38 +463,14 @@ export function ProfileSettings() {
 
         // Update username if provided
         if (usernameInput && usernameInput !== user.username) {
-          if (!currentPassword) {
-            const confirmUpdate = confirm(
-              "You need to enter your current password to update your username.\n\n" +
-                "Note: If you signed up with Google/GitHub/42, you don't have a password yet. " +
-                "You can set one by using the 'Change Password' section below first."
-            );
-            if (!confirmUpdate) return;
-            alert(
-              "Please enter your current password in the 'Account Security' section."
-            );
-            return;
-          }
-          await updateUsername(user.id, usernameInput, currentPassword);
+          await updateUsername(user.id, usernameInput, currentPassword || "");
           updatesMade = true;
           messages.push("Username updated");
         }
 
         // Update email if provided
         if (emailInput && emailInput !== user.email) {
-          if (!currentPassword) {
-            const confirmUpdate = confirm(
-              "You need to enter your current password to update your email.\n\n" +
-                "Note: If you signed up with Google/GitHub/42, you don't have a password yet. " +
-                "You can set one by using the 'Change Password' section below first."
-            );
-            if (!confirmUpdate) return;
-            alert(
-              "Please enter your current password in the 'Account Security' section."
-            );
-            return;
-          }
-          await updateEmail(user.id, emailInput, currentPassword);
+          await updateEmail(user.id, emailInput, currentPassword || "");
           updatesMade = true;
           messages.push("Email updated");
         }
@@ -435,29 +485,15 @@ export function ProfileSettings() {
         // Update password if provided
         if (newPassword && newPassword.trim() !== "") {
           if (newPassword !== confirmPassword) {
-            alert("New passwords do not match!");
+            showToast("New passwords do not match!", "error");
             return;
           }
           if (newPassword.length < 8) {
-            alert("New password must be at least 8 characters");
+            showToast("New password must be at least 8 characters", "error");
             return;
           }
 
-          // For OAuth users setting password for first time
-          if (!currentPassword) {
-            const isFirstTimePassword = confirm(
-              "Did you sign up with Google/GitHub/42 and want to set a password for the first time?\n\n" +
-                "If yes, please enter any placeholder text in 'Current Password' field (e.g., 'oauth') and try again."
-            );
-            if (isFirstTimePassword) {
-              alert(
-                "Please enter 'oauth' or any text in the 'Current Password' field and try again."
-              );
-            }
-            return;
-          }
-
-          await updateUserPassword(user.id, currentPassword, newPassword);
+          await updateUserPassword(user.id, currentPassword || "", newPassword);
           updatesMade = true;
           messages.push("Password updated");
 
@@ -511,16 +547,19 @@ export function ProfileSettings() {
             cacheUser(updatedUser);
           }
 
-          alert("Settings updated successfully!\n" + messages.join(", "));
+          showToast(
+            "Settings updated successfully! " + messages.join(", "),
+            "success"
+          );
 
           // Reload page to reflect changes
-          window.location.reload();
+          setTimeout(() => window.location.reload(), 1500);
         } else {
-          alert("No changes to save");
+          showToast("No changes to save", "info");
         }
       } catch (error: any) {
         logger.error("Failed to update settings:", error);
-        alert("Failed to update settings: " + error.message);
+        showToast("Failed to update settings: " + error.message, "error");
       }
     });
   }
@@ -600,6 +639,159 @@ export function ProfileSettings() {
 
   loadSocialLinks();
 
+  // Add Shield icon for 2FA
+  const shieldIcon = container.querySelector("#shield-icon");
+  if (shieldIcon) {
+    const icon = createElement(Shield, { size: 20, strokeWidth: 2 });
+    shieldIcon.appendChild(icon);
+  }
+
+  // 2FA Toggle and Setup Logic
+  const twoFactorToggle = container.querySelector(
+    "#twofa-toggle"
+  ) as HTMLInputElement;
+  const twoFactorStatus = container.querySelector(
+    "#twofa-status"
+  ) as HTMLSpanElement;
+  const setup2FABtn = container.querySelector(
+    "#setup-twofa-btn"
+  ) as HTMLButtonElement;
+  let twoFactorSetupModal: HTMLElement | null = null;
+
+  // Check if 2FA is enabled for user (TODO: Replace with actual API call)
+  const check2FAStatus = async () => {
+    try {
+      // TODO: Replace with actual API call when backend is ready
+      // const response = await fetch(`${API_URL}/auth/2fa/status`, {
+      //   headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      // });
+      // const data = await response.json();
+      // return data.enabled;
+
+      // For now, check localStorage
+      const is2FAEnabled =
+        localStorage.getItem(`2fa_enabled_${user?.id}`) === "true";
+      return is2FAEnabled;
+    } catch (error) {
+      logger.error("Failed to check 2FA status:", error);
+      return false;
+    }
+  };
+
+  // Initialize 2FA status
+  (async () => {
+    const isEnabled = await check2FAStatus();
+    if (twoFactorToggle) twoFactorToggle.checked = isEnabled;
+    if (twoFactorStatus) {
+      twoFactorStatus.textContent = isEnabled ? "Enabled" : "Disabled";
+      twoFactorStatus.classList.toggle("text-green-500", isEnabled);
+      twoFactorStatus.classList.toggle("text-secondary-text", !isEnabled);
+    }
+  })();
+
+  // Handle 2FA toggle
+  if (twoFactorToggle) {
+    twoFactorToggle.addEventListener("change", async (e) => {
+      const target = e.target as HTMLInputElement;
+      const isEnabled = target.checked;
+
+      if (isEnabled) {
+        // Show setup modal
+        if (!twoFactorSetupModal) {
+          twoFactorSetupModal = TwoFactorSetup({
+            onClose: () => {
+              twoFactorSetupModal?.remove();
+              twoFactorSetupModal = null;
+              // Revert toggle if cancelled
+              target.checked = false;
+              if (twoFactorStatus) {
+                twoFactorStatus.textContent = "Disabled";
+                twoFactorStatus.classList.remove("text-green-500");
+                twoFactorStatus.classList.add("text-secondary-text");
+              }
+            },
+            onSuccess: () => {
+              twoFactorSetupModal?.remove();
+              twoFactorSetupModal = null;
+              // Update status
+              if (twoFactorStatus) {
+                twoFactorStatus.textContent = "Enabled";
+                twoFactorStatus.classList.add("text-green-500");
+                twoFactorStatus.classList.remove("text-secondary-text");
+              }
+              // Save to localStorage (TODO: Replace with backend)
+              localStorage.setItem(`2fa_enabled_${user?.id}`, "true");
+              showToast(
+                "Two-Factor Authentication enabled successfully!",
+                "success"
+              );
+            },
+          });
+          document.body.appendChild(twoFactorSetupModal);
+        }
+      } else {
+        // Disable 2FA
+        // TODO: Add confirmation dialog
+        const confirmDisable = confirm(
+          "Are you sure you want to disable Two-Factor Authentication? This will make your account less secure."
+        );
+        if (confirmDisable) {
+          try {
+            // TODO: Replace with actual API call when backend is ready
+            // await fetch(`${API_URL}/auth/2fa/disable`, {
+            //   method: 'POST',
+            //   headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+            // });
+
+            localStorage.removeItem(`2fa_enabled_${user?.id}`);
+            if (twoFactorStatus) {
+              twoFactorStatus.textContent = "Disabled";
+              twoFactorStatus.classList.remove("text-green-500");
+              twoFactorStatus.classList.add("text-secondary-text");
+            }
+            showToast("Two-Factor Authentication disabled", "info");
+          } catch (error: any) {
+            logger.error("Failed to disable 2FA:", error);
+            showToast("Failed to disable 2FA: " + error.message, "error");
+            target.checked = true; // Revert toggle
+          }
+        } else {
+          target.checked = true; // Revert toggle
+        }
+      }
+    });
+  }
+
+  // Setup 2FA button (alternative way to open modal)
+  if (setup2FABtn) {
+    setup2FABtn.addEventListener("click", () => {
+      if (!twoFactorSetupModal) {
+        twoFactorSetupModal = TwoFactorSetup({
+          onClose: () => {
+            twoFactorSetupModal?.remove();
+            twoFactorSetupModal = null;
+          },
+          onSuccess: () => {
+            twoFactorSetupModal?.remove();
+            twoFactorSetupModal = null;
+            if (twoFactorToggle) twoFactorToggle.checked = true;
+            if (twoFactorStatus) {
+              twoFactorStatus.textContent = "Enabled";
+              twoFactorStatus.classList.add("text-green-500");
+              twoFactorStatus.classList.remove("text-secondary-text");
+            }
+            localStorage.setItem(`2fa_enabled_${user?.id}`, "true");
+            showToast(
+              "Two-Factor Authentication enabled successfully!",
+              "success"
+            );
+          },
+        });
+        document.body.appendChild(twoFactorSetupModal);
+      }
+    });
+  }
+
   // Handle avatar upload
   const avatarUpload = container.querySelector(
     "#avatar-upload"
@@ -640,10 +832,10 @@ export function ProfileSettings() {
             cacheUser(updatedUser);
           }
 
-          alert("Profile image updated successfully!");
+          showToast("Profile image updated successfully!", "success");
         } catch (error: any) {
           logger.error("Failed to upload image:", error);
-          alert("Failed to upload image: " + error.message);
+          showToast("Failed to upload image: " + error.message, "error");
           // Reload original image on error
           fetchProfileImage();
         }

@@ -2,6 +2,7 @@ import { Router } from "./router";
 import { SignupPage } from "./pages/SignupPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { TwoFactorPage } from "./pages/TwoFactorPage";
 import "./styles/index.css";
 import { Dashboard } from "./pages/Dashboard";
 import { ProfileSettings } from "./pages/ProfileSettings";
@@ -16,6 +17,7 @@ router.addRoute("/", HomePage);
 router.addRoute("/home", HomePage);
 router.addRoute("login", LoginPage);
 router.addRoute("/signup", SignupPage);
+router.addRoute("/verify-2fa", TwoFactorPage);
 router.addRoute("/dashboard", Dashboard);
 router.addRoute("/profile", Profile);
 router.addRoute("/settings", ProfileSettings);
@@ -25,6 +27,6 @@ router.addRoute("/auth/callback", OAuthCallback);
 router.start();
 
 // Cleanup blob URLs when page unloads (browser tab close, navigation away, etc.)
-window.addEventListener('beforeunload', () => {
+window.addEventListener("beforeunload", () => {
   cleanupBlobUrls();
 });

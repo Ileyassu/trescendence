@@ -71,7 +71,7 @@ function getCachedImageUrl(userId: number): string | null {
   const now = Date.now();
   if (now - entry.timestamp > IMAGE_CACHE_DURATION) {
     // Revoke old blob URL to free memory (only if it's a blob URL)
-    if (entry.data.startsWith('blob:')) {
+    if (entry.data.startsWith("blob:")) {
       URL.revokeObjectURL(entry.data);
     }
     imageCache.delete(key);
@@ -85,7 +85,7 @@ function setCachedImageUrl(userId: number, blobUrl: string): void {
   const key = `image_${userId}`;
   // Revoke any existing URL for this user (only if it's a blob URL)
   const existing = imageCache.get(key);
-  if (existing && existing.data.startsWith('blob:')) {
+  if (existing && existing.data.startsWith("blob:")) {
     URL.revokeObjectURL(existing.data);
   }
   imageCache.set(key, { data: blobUrl, timestamp: Date.now() });
@@ -94,7 +94,7 @@ function setCachedImageUrl(userId: number, blobUrl: string): void {
 // Cleanup function to revoke all blob URLs (call on app unmount or navigation)
 export function cleanupBlobUrls(): void {
   for (const [key, entry] of imageCache.entries()) {
-    if (entry.data.startsWith('blob:')) {
+    if (entry.data.startsWith("blob:")) {
       URL.revokeObjectURL(entry.data);
     }
   }

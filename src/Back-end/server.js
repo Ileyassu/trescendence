@@ -57,7 +57,7 @@ fastify.register(rateLimit, {
   skipOnError: true,
   allowList: (req) => {
     // Exempt image endpoints from strict rate limiting
-    return req.url.includes('/image');
+    return req.url.includes("/image");
   },
 });
 

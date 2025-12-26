@@ -403,8 +403,28 @@ export function Profile() {
       const followersCount = container.querySelector("#followers-count");
       const followersList = container.querySelector("#followers-list");
 
+      // Calculate actual follower count including localStorage data
+      let totalFollowerCount = followers.length;
+      
+      // If viewing someone else's profile, check if current user is following them
+      if (!isOwnProfile && currentUser) {
+        const myFollowingData = localStorage.getItem(`following_${currentUser.id}`);
+        const myFollowing: number[] = myFollowingData ? JSON.parse(myFollowingData) : [];
+        
+        // Check if I'm following this person
+        const isCurrentUserFollowing = myFollowing.includes(displayUser.id);
+        
+        // Check if this follower is already in the backend list
+        const alreadyInList = followers.some(f => f.id === currentUser.id);
+        
+        // If I'm following them but not in backend list, add 1 to count
+        if (isCurrentUserFollowing && !alreadyInList) {
+          totalFollowerCount++;
+        }
+      }
+
       if (followersCount) {
-        followersCount.textContent = followers.length.toString();
+        followersCount.textContent = totalFollowerCount.toString();
       }
 
       if (followersList) {
@@ -469,6 +489,35 @@ export function Profile() {
     }
   }
 
+  // Helper function to update following count in localStorage
+  function updateFollowingCount(userId: number, delta: number) {
+    try {
+      const storageKey = `following_${userId}`;
+      const followingData = localStorage.getItem(storageKey);
+      let following: number[] = followingData ? JSON.parse(followingData) : [];
+
+      if (delta > 0 && !following.includes(displayUser.id)) {
+        // Add to following list
+        following.push(displayUser.id);
+      } else if (delta < 0) {
+        // Remove from following list
+        following = following.filter((id) => id !== displayUser.id);
+      }
+
+      localStorage.setItem(storageKey, JSON.stringify(following));
+
+      // If viewing own profile, update the displayed count
+      if (isOwnProfile) {
+        const followingCountEl = container.querySelector("#following-count");
+        if (followingCountEl) {
+          followingCountEl.textContent = following.length.toString();
+        }
+      }
+    } catch (error) {
+      logger.error("Error updating following count:", error);
+    }
+  }
+
   // Action button handler (Edit Profile OR Follow/Unfollow)
   const actionBtn = container.querySelector("#profile-action-btn");
   if (actionBtn) {
@@ -503,6 +552,22 @@ export function Profile() {
             }
 
             showMessage("Unfollowed successfully", false);
+
+            // Update follower count (decrement on profile being viewed)
+            const followersCountEl =
+              container.querySelector("#followers-count");
+            if (followersCountEl) {
+              const currentCount = parseInt(
+                followersCountEl.textContent || "0"
+              );
+              followersCountEl.textContent = Math.max(
+                0,
+                currentCount - 1
+              ).toString();
+            }
+
+            // Update following count for current user (decrement)
+            updateFollowingCount(currentUser.id, -1);
           } else {
             await followUser(currentUser.id, displayUser.id);
 
@@ -519,9 +584,25 @@ export function Profile() {
             }
 
             showMessage("Followed successfully", false);
+
+            // Update follower count (increment on profile being viewed)
+            const followersCountEl =
+              container.querySelector("#followers-count");
+            if (followersCountEl) {
+              const currentCount = parseInt(
+                followersCountEl.textContent || "0"
+              );
+              followersCountEl.textContent = (currentCount + 1).toString();
+            }
+
+            // Update following count for current user (increment)
+            updateFollowingCount(currentUser.id, 1);
+
+            // Dispatch event to refresh Recent Followers widget on dashboard
+            window.dispatchEvent(new CustomEvent("friendAdded"));
           }
 
-          // Reload followers list
+          // Reload followers list to show updated data
           loadFollowersData();
         } catch (error) {
           logger.error("Error following/unfollowing user:", error);

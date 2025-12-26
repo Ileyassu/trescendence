@@ -7,7 +7,6 @@ import { API_URL } from "@/config";
 
 import { logger } from "@/utils/logger";
 
-
 export function SignUpForm() {
   const showError = (message: string) => {
     const errorDiv = document.getElementById("signup-error");
@@ -144,7 +143,9 @@ export function SignUpForm() {
           >
             Signup
           </button>
-          <p class="mt-1.5 mb-1.5 w-full text-center text-[10px]">or continue with</p>
+          <p class="mt-1.5 mb-1.5 w-full text-center text-[10px]">
+            or continue with
+          </p>
           <div class="flex justify-between gap-2 mb-2">
             <FotitoLogin
               path="/media/assets/social-icons/google-icon.svg"

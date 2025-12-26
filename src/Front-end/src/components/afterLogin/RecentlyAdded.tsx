@@ -1,4 +1,4 @@
-import { getFollowers, Follower } from "@/utils/api";
+import { getFollowers, Follower, getUserById } from "@/utils/api";
 import { getCachedUser } from "@/utils/api";
 import { logger } from "@/utils/logger";
 import { API_URL } from "@/config";
@@ -6,16 +6,19 @@ import { API_URL } from "@/config";
 export function RecentlyAdded() {
   const widget = (
     <div class="bg-gray-900/40 backdrop-blur-xl border border-gray-700/50 rounded-xl p-6 shadow-lg">
-      <h3 class="text-white text-lg font-semibold mb-4">Recent Followers</h3>
+      <h3 class="text-white text-lg font-semibold mb-4">People You Follow</h3>
       <div class="space-y-4" id="friends-container">
         <div class="text-center text-secondary-text text-sm py-4">
-          Loading followers...
+          Loading...
         </div>
       </div>
     </div>
   ) as HTMLElement;
 
   const container = widget.querySelector("#friends-container");
+
+  // Store widget reference globally for refreshing
+  (window as any).__recentFollowersWidget = widget;
 
   // Fetch followers (friends)
   const loadFriends = async () => {
@@ -57,22 +60,52 @@ export function RecentlyAdded() {
     logger.log("RecentlyAdded: Loading friends for user", user.id);
 
     try {
-      const followers = await getFollowers();
+      // Load the list of people I'm following from localStorage
+      const followingData = localStorage.getItem(`following_${user.id}`);
+      const followingIds: number[] = followingData ? JSON.parse(followingData) : [];
 
-      logger.log("RecentlyAdded: Received followers", followers);
-      logger.log("RecentlyAdded: Followers count:", followers.length);
-      logger.log(
-        "RecentlyAdded: Followers data:",
-        JSON.stringify(followers, null, 2)
-      );
+      logger.log("RecentlyAdded: Following IDs", followingIds);
+
+      // If no one is being followed, show empty state
+      if (followingIds.length === 0) {
+        container.innerHTML = "";
+        const emptyMessage = document.createElement("div");
+        emptyMessage.className = "text-center text-secondary-text text-sm py-4";
+        emptyMessage.textContent = "You're not following anyone yet";
+        container.appendChild(emptyMessage);
+        return;
+      }
+
+      // Fetch user details for each person I'm following
+      const followingUsers: Follower[] = [];
+      const token = localStorage.getItem("token");
+      
+      for (const userId of followingIds.slice(0, 4)) { // Show max 4
+        try {
+          const response = await fetch(`${API_URL}/users/${userId}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (response.ok) {
+            const userData = await response.json();
+            followingUsers.push({
+              id: userData.id,
+              username: userData.username
+            });
+          }
+        } catch (error) {
+          logger.error(`Failed to fetch user ${userId}:`, error);
+        }
+      }
+
+      logger.log("RecentlyAdded: Following users", followingUsers);
 
       // Clear loading message
       container.innerHTML = "";
 
-      if (followers.length === 0) {
+      if (followingUsers.length === 0) {
         const emptyMessage = document.createElement("div");
         emptyMessage.className = "text-center text-secondary-text text-sm py-4";
-        emptyMessage.textContent = "No followers yet";
+        emptyMessage.textContent = "You're not following anyone yet";
         container.appendChild(emptyMessage);
         return;
       }
@@ -147,19 +180,17 @@ export function RecentlyAdded() {
         return userItem;
       };
 
-      // Show only the 4 most recent followers
-      const recentFriends = followers.slice(0, 4);
-
-      recentFriends.forEach((follower: Follower) => {
+      // Display the people I'm following
+      followingUsers.forEach((follower: Follower) => {
         container.appendChild(createFollowerItem(follower));
       });
 
-      // Show "Show More" button if there are more than 4 followers
-      if (followers.length > 4) {
+      // Show "Show More" button if there are more than 4 people I'm following
+      if (followingIds.length > 4) {
         const showMoreBtn = document.createElement("button");
         showMoreBtn.className =
           "w-full mt-2 py-2 px-4 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/50 rounded-lg text-sm font-medium transition-colors";
-        showMoreBtn.textContent = `Show More (${followers.length - 4} more)`;
+        showMoreBtn.textContent = `Show More (${followingIds.length - 4} more)`;
 
         showMoreBtn.addEventListener("click", () => {
           // Create modal backdrop
@@ -181,7 +212,7 @@ export function RecentlyAdded() {
 
           const title = document.createElement("h3");
           title.className = "text-white text-xl font-semibold";
-          title.textContent = `All Followers (${followers.length})`;
+          title.textContent = `People You Follow (${followingIds.length})`;
 
           const closeBtn = document.createElement("button");
           closeBtn.className =
@@ -192,13 +223,29 @@ export function RecentlyAdded() {
           header.appendChild(title);
           header.appendChild(closeBtn);
 
-          // Followers list
+          // Following list - Load all users
           const followersList = document.createElement("div");
           followersList.className = "space-y-2";
 
-          followers.forEach((follower: Follower) => {
-            followersList.appendChild(createFollowerItem(follower));
-          });
+          // Load all following users for modal
+          (async () => {
+            for (const userId of followingIds) {
+              try {
+                const response = await fetch(`${API_URL}/users/${userId}`, {
+                  headers: { Authorization: `Bearer ${token}` }
+                });
+                if (response.ok) {
+                  const userData = await response.json();
+                  followersList.appendChild(createFollowerItem({
+                    id: userData.id,
+                    username: userData.username
+                  }));
+                }
+              } catch (error) {
+                logger.error(`Failed to fetch user ${userId}:`, error);
+              }
+            }
+          })();
 
           modalContent.appendChild(header);
           modalContent.appendChild(followersList);
@@ -210,11 +257,11 @@ export function RecentlyAdded() {
         container.appendChild(showMoreBtn);
       }
     } catch (error) {
-      logger.error("Failed to load followers:", error);
+      logger.error("Failed to load following list:", error);
       container.innerHTML = "";
       const errorMessage = document.createElement("div");
       errorMessage.className = "text-center text-red-400 text-sm py-4";
-      errorMessage.textContent = "Failed to load followers";
+      errorMessage.textContent = "Failed to load following list";
       container.appendChild(errorMessage);
     }
   };
