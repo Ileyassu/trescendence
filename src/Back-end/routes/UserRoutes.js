@@ -167,14 +167,20 @@ async function userRoutes(fastify) {
   // get followers
   fastify.get(
     "/users/:id/followers",
-    { preHandler: [fastify.authenticate] },
+    {
+      preHandler: [fastify.authenticate],
+      config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
+    },
     controller.getFollowers
   );
 
   // check if following user
   fastify.get(
     "/users/:id/is-following",
-    { preHandler: [fastify.authenticate] },
+    {
+      preHandler: [fastify.authenticate],
+      config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
+    },
     controller.isFollowing
   );
 

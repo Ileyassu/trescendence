@@ -225,7 +225,7 @@ async function googleLogin(request, reply) {
   }
   const jwtToken = request.server.jwt.sign(
     { id: user.id, username: user.username, role: "user" },
-    { expiresIn: "1h" }
+    { expiresIn: "7d" }
   );
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
@@ -300,7 +300,7 @@ async function intraLogin(request, reply) {
   }
   const jwtToken = request.server.jwt.sign(
     { id: user.id, username: user.username, role: "user" },
-    { expiresIn: "1h" }
+    { expiresIn: "7d" }
   );
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
@@ -457,7 +457,7 @@ async function githubLogin(request, reply) {
 
     const jwtToken = request.server.jwt.sign(
       { id: user.id, username: user.username, role: "user" },
-      { expiresIn: "1h" }
+      { expiresIn: "7d" }
     );
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
@@ -901,7 +901,7 @@ async function verifyTwoFactorAuth(request, reply) {
   if (isVerified) {
     const jwtToken = request.server.jwt.sign(
       { id: user.id, username: user.username, role: "user" },
-      { expiresIn: "24h" }
+      { expiresIn: "7d" }
     );
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in with 2FA - ID: ${
