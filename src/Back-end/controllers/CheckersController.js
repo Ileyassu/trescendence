@@ -1,5 +1,5 @@
-const GameService = require("../services/GameService");
-const { validateMatchId, validateScore, validateUserId } = require("../utils/validation");
+const CheckersService = require("../services/CheckersService");
+const { validateMatchId, validateUserId } = require("../utils/validation");
 const { ValidationError, NotFoundError } = require("../utils/errorHandler");
 const time = require("../utils/time");
 
@@ -28,8 +28,8 @@ async function createMatch(request, reply) {
 		throw ValidationError("Cannot create match with yourself");
 	}
 
-	const match = await GameService.createMatch(player1Validation.value, player2Validation.value);
-	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Match created - Match ID: ${match.id}, Player1: ${player1Validation.value}, Player2: ${player2Validation.value}${reset}`);
+	const match = await CheckersService.createMatch(player1Validation.value, player2Validation.value);
+	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Checkers match created - Match ID: ${match.id}, Player1: ${player1Validation.value}, Player2: ${player2Validation.value}${reset}`);
 	return reply.code(201).send({ match: match });
 }
 
@@ -44,45 +44,41 @@ async function getMatchById(request, reply) {
 	if (!validation.valid)
 		throw ValidationError(validation.error);
 
-	const res = await GameService.getMatchById(validation.value);
+	const res = await CheckersService.getMatchById(validation.value);
 	if (!res)
 		throw NotFoundError("Match not found");
 	return reply.code(200).send({ match: res });
 }
 
-async function updateMatchScore(request, reply) {
+async function updateMatchWinner(request, reply) {
 	const { id } = request.params;
-	const player1Score = request.body.player1Score;
-	const player2Score = request.body.player2Score;
+	const winnerId = request.body.winnerId;
 
-	if (!id || player1Score === undefined || player2Score === undefined)
-		throw ValidationError("Match ID, player1Score and player2Score are required");
+	if (!id || winnerId === undefined)
+		throw ValidationError("Match ID and winnerId are required");
 
 	// Validate match ID
 	const matchIdValidation = validateMatchId(id);
 	if (!matchIdValidation.valid)
 		throw ValidationError(matchIdValidation.error);
 
-	// Validate scores (must be integers >= 0)
-	const score1Validation = validateScore(player1Score, 'player1Score');
-	if (!score1Validation.valid)
-		throw ValidationError(score1Validation.error);
-
-	const score2Validation = validateScore(player2Score, 'player2Score');
-	if (!score2Validation.valid)
-		throw ValidationError(score2Validation.error);
+	// Validate winner ID
+	const winnerValidation = validateUserId(winnerId, 'winnerId');
+	if (!winnerValidation.valid)
+		throw ValidationError(winnerValidation.error);
 
 	try {
-		const updatedMatch = await GameService.updateMatchScore(
+		const updatedMatch = await CheckersService.updateMatchWinner(
 			matchIdValidation.value,
-			score1Validation.value,
-			score2Validation.value
+			winnerValidation.value
 		);
-		console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Match score updated - Match ID: ${matchIdValidation.value}, Score: ${score1Validation.value}-${score2Validation.value}, Winner: ${updatedMatch.winner_id}${reset}`);
+		console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Checkers match winner updated - Match ID: ${matchIdValidation.value}, Winner: ${updatedMatch.winner_id}${reset}`);
 		return reply.code(200).send({ match: updatedMatch });
 	} catch (err) {
 		if (err.code === 'MATCH_NOT_FOUND')
 			throw NotFoundError('Match not found');
+		if (err.code === 'INVALID_WINNER')
+			throw ValidationError(err.message);
 		throw err;
 	}
 }
@@ -92,8 +88,8 @@ async function deleteMatch(request, reply) {
 	if (!id)
 		throw ValidationError("Match ID is required");
 
-	await GameService.deleteMatch(id);
-	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Match deleted - Match ID: ${id}${reset}`);
+	await CheckersService.deleteMatch(id);
+	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Checkers match deleted - Match ID: ${id}${reset}`);
 	return reply.code(204).send();
 }
 
@@ -108,8 +104,8 @@ async function getAllMatchesByUserId(request, reply) {
 	if (!validation.valid)
 		throw ValidationError(validation.error);
 
-	const matches = await GameService.getAllMatchesByUserId(validation.value);
+	const matches = await CheckersService.getAllMatchesByUserId(validation.value);
 	return reply.code(200).send({ matches: matches });
 }
 
-module.exports = { createMatch, getMatchById, updateMatchScore, deleteMatch, getAllMatchesByUserId };
+module.exports = { createMatch, getMatchById, updateMatchWinner, deleteMatch, getAllMatchesByUserId };

@@ -105,8 +105,8 @@ Authorization: Bearer <your_jwt_token>
     "id": 1,
     "username": "user1",
     "email": "user1@example.com",
-    "matches_played": 10,
-    "matches_won": 5,
+    "pong_matches_played": 10,
+    "pong_matches_won": 5,
     "scores_count": 50,
     "image_url": "/uploads/user_1_123456.jpg"
   }
@@ -141,8 +141,8 @@ Authorization: Bearer <your_jwt_token>
   "id": 1,
   "username": "user1",
   "email": "user1@example.com",
-  "matches_played": 10,
-  "matches_won": 5,
+  "pong_matches_played": 10,
+  "pong_matches_won": 5,
   "scores_count": 50,
   "two_factor_enabled": false,
   "two_factor_secret": null
@@ -521,10 +521,10 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-## 🎮 Game/Match APIs
+## 🎮 Pong Match APIs
 
 ### 1. Create Match
-**POST** `/matches/create`
+**POST** `/pong_matches/create`
 - **Auth Required:** Yes
 - **Rate Limit:** 20 requests/minute
 - **Request Body:**
@@ -555,7 +555,7 @@ Authorization: Bearer <your_jwt_token>
 ---
 
 ### 2. Get Match by ID
-**GET** `/matches/:id`
+**GET** `/pong_matches/:id`
 - **Auth Required:** Yes
 - **Response (200):**
 ```json
@@ -578,7 +578,7 @@ Authorization: Bearer <your_jwt_token>
 ---
 
 ### 3. Update Match Score
-**POST** `/matches/:id/update-score`
+**POST** `/pong_matches/:id/update-score`
 - **Auth Required:** Yes
 - **Rate Limit:** 30 requests/minute
 - **Request Body:**
@@ -603,8 +603,8 @@ Authorization: Bearer <your_jwt_token>
 }
 ```
 - **Note:** Automatically updates user stats:
-  - `matches_played` incremented for both players
-  - `matches_won` incremented for winner
+  - `pong_matches_played` incremented for both players
+  - `pong_matches_won` incremented for winner
   - `scores_count` updated with total scores for each player
 - **Errors:**
   - 404: Match not found
@@ -613,7 +613,7 @@ Authorization: Bearer <your_jwt_token>
 ---
 
 ### 4. Delete Match
-**DELETE** `/matches/:id`
+**DELETE** `/pong_matches/:id`
 - **Auth Required:** Yes
 - **Rate Limit:** 10 requests/minute
 - **Response (204):** No content
@@ -622,13 +622,13 @@ Authorization: Bearer <your_jwt_token>
 
 ---
 
-### 5. Get All Matches for User
-**GET** `/users/:userId/matches`
+### 5. Get All Pong Matches for User
+**GET** `/users/:userId/pong_matches`
 - **Auth Required:** Yes
 - **Response (200):**
 ```json
 {
-  "matches": [
+  "pong_matches": [
     {
       "id": 1,
       "player1_id": 1,
@@ -650,7 +650,7 @@ Authorization: Bearer <your_jwt_token>
   ]
 }
 ```
-- **Note:** Returns all matches where user is either player1 or player2
+- **Note:** Returns all pong_matches where user is either player1 or player2
 
 ---
 

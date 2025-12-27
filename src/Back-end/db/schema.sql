@@ -10,9 +10,11 @@ CREATE TABLE IF NOT EXISTS users (
 	two_factor_enabled BOOLEAN DEFAULT 0,
 	two_factor_secret TEXT DEFAULT NULL,
 	image_url TEXT NOT NULL,
-	matches_played INTEGER DEFAULT 0,
-	matches_won INTEGER DEFAULT 0,
-	scores_count INTEGER DEFAULT 0
+	pong_matches_played INTEGER DEFAULT 0,
+	pong_matches_won INTEGER DEFAULT 0,
+	scores_count INTEGER DEFAULT 0,
+	checkers_matches_played INTEGER DEFAULT 0,
+	checkers_matches_won INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS followers (
@@ -33,12 +35,23 @@ CREATE TABLE IF NOT EXISTS block (
 	FOREIGN KEY (blocked_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS matches (
+CREATE TABLE IF NOT EXISTS pong_matches (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	player1_id INTEGER NOT NULL,
 	player2_id INTEGER NOT NULL,
 	player1_score INTEGER DEFAULT 0,
 	player2_score INTEGER DEFAULT 0,
+	winner_id INTEGER,
+	time DATETIME DEFAULT CURRENT_TIMESTAMP,
+	FOREIGN KEY (player1_id) REFERENCES users(id),
+	FOREIGN KEY (player2_id) REFERENCES users(id),
+	FOREIGN KEY (winner_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS checkers_matches (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	player1_id INTEGER NOT NULL,
+	player2_id INTEGER NOT NULL,
 	winner_id INTEGER,
 	time DATETIME DEFAULT CURRENT_TIMESTAMP,
 	FOREIGN KEY (player1_id) REFERENCES users(id),
@@ -70,7 +83,7 @@ CREATE TABLE IF NOT EXISTS notifications (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	user_id INTEGER NOT NULL,
 	type TEXT NOT NULL,
-	sender_id INTEGER, 
+	sender_id INTEGER,
 	content TEXT NOT NULL,
 	metadata TEXT,
 	is_read BOOLEAN DEFAULT 0,
