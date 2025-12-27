@@ -264,14 +264,14 @@ export function ProfileSettings() {
                                 Add an extra layer of security to your account
                               </p>
                               <div class="flex items-center gap-2">
-                                <div class="relative inline-block">
+                                <label for="twofa-toggle" class="relative inline-block cursor-pointer">
                                   <input
                                     type="checkbox"
                                     id="twofa-toggle"
                                     class="sr-only peer"
                                   />
                                   <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                                </div>
+                                </label>
                                 <span
                                   id="twofa-status"
                                   class="text-xs text-secondary-text"
@@ -736,12 +736,34 @@ export function ProfileSettings() {
           "Are you sure you want to disable Two-Factor Authentication? This will make your account less secure."
         );
         if (confirmDisable) {
+          // Prompt for password
+          const password = prompt("Please enter your password to disable 2FA:");
+          if (!password) {
+            target.checked = true; // Revert toggle
+            return;
+          }
+          
           try {
-            // TODO: Replace with actual API call when backend is ready
-            // await fetch(`${API_URL}/auth/2fa/disable`, {
-            //   method: 'POST',
-            //   headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-            // });
+            const token = localStorage.getItem("token");
+            const userId = localStorage.getItem("userId");
+            
+            if (!userId) {
+              throw new Error("User ID not found. Please log in again.");
+            }
+            
+            const response = await fetch(`${API_URL}/users/${userId}/2fa/disable`, {
+              method: 'POST',
+              headers: { 
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({ password })
+            });
+            
+            if (!response.ok) {
+              const errorData = await response.json();
+              throw new Error(errorData.message || 'Failed to disable 2FA');
+            }
 
             localStorage.removeItem(`2fa_enabled_${user?.id}`);
             if (twoFactorStatus) {

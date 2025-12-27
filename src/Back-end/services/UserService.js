@@ -308,22 +308,48 @@ function getBlockedUsers(userId) {
   return db.prepare(`SELECT * FROM block WHERE blocker_id = ?`).all(userId);
 }
 
-async function enableTwoFactorAuth(userId) {
+async function setupTwoFactorAuth(userId) {
   const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+  if (!user) {
+    throw { code: "NO_USER", message: "User not found" };
+  }
+
+  // Generate secret and QR code
+  const secret = Fa2.generate2FASecret(user.username);
+  
+  // Save the secret but don't enable 2FA yet
+  const stmt = db.prepare(
+    "UPDATE users SET two_factor_secret = ? WHERE id = ?"
+  );
+  stmt.run(secret.base32, userId);
+  
+  const qrCodeUrl = await Fa2.generate2FAQRCode(secret);
+  
+  return {
+    qrCodeUrl: qrCodeUrl,
+    secret: secret.base32,
+    message: "Scan the QR code with your authenticator app"
+  };
+}
+
+async function enableTwoFactorAuth(userId) {
+  // Simply enable 2FA (secret should already be set from setup)
   const stmt = db.prepare(
     "UPDATE users SET two_factor_enabled = 1 WHERE id = ?"
   );
   stmt.run(userId);
-  const secret = Fa2.generate2FASecret(user.username);
-  const stmt2 = db.prepare(
-    "UPDATE users SET two_factor_secret = ? WHERE id = ?"
-  );
-  stmt2.run(secret.base32, userId);
-  const qrcode = await Fa2.generate2FAQRCode(secret);
+  
+  // Generate backup codes
+  const backupCodes = [];
+  for (let i = 0; i < 10; i++) {
+    const code = Math.random().toString(36).substring(2, 10).toUpperCase();
+    backupCodes.push(code);
+  }
+  
   return {
-    code: "ACTIVATED",
-    message: "Two-factor authentication enabled",
-    qrcode: qrcode,
+    success: true,
+    message: "Two-factor authentication enabled successfully",
+    backupCodes: backupCodes,
   };
 }
 
@@ -372,6 +398,7 @@ module.exports = {
   getBlockedUsers,
   getUserByPartOfUsername,
   getUserByUsername,
+  setupTwoFactorAuth,
   enableTwoFactorAuth,
   disableTwoFactorAuth,
   verifyUserPassword,

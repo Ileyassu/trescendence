@@ -61,9 +61,15 @@ function getUnreadCount(request, reply) {
 function markAsRead(request, reply) {
   const user_id = request.user.id;
   const { id } = request.params;
+  const notificationId = parseInt(id, 10);
+
+  // Validate notification ID
+  if (isNaN(notificationId) || notificationId <= 0) {
+    throw ValidationError("Invalid notification ID");
+  }
 
   try {
-    const success = NotificationService.markAsRead(id, user_id);
+    const success = NotificationService.markAsRead(notificationId, user_id);
     if (!success) {
       throw ValidationError("Notification not found or unauthorized");
     }
@@ -89,9 +95,15 @@ function markAllAsRead(request, reply) {
 function deleteNotification(request, reply) {
   const user_id = request.user.id;
   const { id } = request.params;
+  const notificationId = parseInt(id, 10);
+
+  // Validate notification ID
+  if (isNaN(notificationId) || notificationId <= 0) {
+    throw ValidationError("Invalid notification ID");
+  }
 
   try {
-    const success = NotificationService.deleteNotification(id, user_id);
+    const success = NotificationService.deleteNotification(notificationId, user_id);
     if (!success) {
       throw ValidationError("Notification not found or unauthorized");
     }

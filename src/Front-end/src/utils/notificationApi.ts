@@ -66,9 +66,16 @@ export async function markAllNotificationsAsRead(): Promise<void> {
 }
 
 export async function deleteNotification(id: number): Promise<void> {
+  const token = localStorage.getItem("token");
+  const headers: HeadersInit = {};
+  
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const response = await fetch(`${API_URL}/notifications/${id}`, {
     method: "DELETE",
-    headers: getAuthHeaders(),
+    headers: headers,
   });
 
   if (!response.ok) {

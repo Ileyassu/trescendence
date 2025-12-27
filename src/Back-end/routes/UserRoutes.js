@@ -198,6 +198,16 @@ async function userRoutes(fastify) {
     controller.unblockUser
   );
 
+  // setup 2FA (generate QR code without enabling)
+  fastify.get(
+    "/users/:id/2fa/setup",
+    {
+      preHandler: [fastify.authenticate],
+      config: { rateLimit: { max: 3, timeWindow: "5 minutes" } },
+    },
+    controller.setupTwoFactorAuth
+  );
+
   // enable 2FA
   fastify.post(
     "/users/:id/2fa/enable",

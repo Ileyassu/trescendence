@@ -844,20 +844,51 @@ async function unblockUser(request, reply) {
   }
 }
 
+async function setupTwoFactorAuth(request, reply) {
+  const { id } = request.params;
+
+  // Security: Verify user can only setup their own 2FA
+  if (request.user.id !== parseInt(id))
+    throw ForbiddenError("You can only setup 2FA for your own account");
+
+  const user = UserService.getUserById(id);
+  if (!user) throw NotFoundError("User not found");
+  if (user.two_factor_enabled) throw ValidationError("2FA is already enabled");
+
+  // Generate secret and QR code without enabling yet
+  const setupData = await UserService.setupTwoFactorAuth(id);
+  console.log(
+    `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA setup initiated - User ID: ${id}${reset}`
+  );
+  return reply.code(200).send(setupData);
+}
+
 async function enableTwoFactorAuth(request, reply) {
   const { id } = request.params;
+  const { code } = request.body;
 
   // Security: Verify user can only enable their own 2FA
   if (request.user.id !== parseInt(id))
     throw ForbiddenError("You can only enable 2FA for your own account");
 
+  if (!code) throw ValidationError("Verification code required");
+
   const user = UserService.getUserById(id);
   if (!user) throw NotFoundError("User not found");
   if (user.two_factor_enabled) throw ValidationError("2FA is already enabled");
+  if (!user.two_factor_secret)
+    throw ValidationError("Please setup 2FA first by calling /users/:id/2fa/setup");
+
+  // Verify the code before enabling
+  const isValid = Fa2.verify2FAToken(user.two_factor_secret, code);
+  if (!isValid) throw AuthenticationError("Invalid verification code");
+
+  // Enable 2FA and generate backup codes
+  const result = await UserService.enableTwoFactorAuth(id);
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA enabled - User ID: ${id}${reset}`
   );
-  return reply.code(201).send(await UserService.enableTwoFactorAuth(id));
+  return reply.code(201).send(result);
 }
 
 async function disableTwoFactorAuth(request, reply) {
@@ -943,6 +974,7 @@ module.exports = {
   googleLogin,
   intraLogin,
   githubLogin,
+  setupTwoFactorAuth,
   enableTwoFactorAuth,
   disableTwoFactorAuth,
   verifyTwoFactorAuth,
