@@ -146,7 +146,13 @@ function loginUser(request, reply) {
     throw ValidationError("username and password required");
   try {
     const user = UserService.loginUser(username, password, request.server);
+    console.log(
+      `${time()} ${green}${bold}[DEBUG]${reset} ${bold}Login - User ID: ${user.id}, 2FA Enabled: ${user.TwoFAEnabled}${reset}`
+    );
     if (user.TwoFAEnabled) {
+      console.log(
+        `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for user ID: ${user.id}${reset}`
+      );
       return reply.send({
         id: user.id,
         success: true,
@@ -225,8 +231,19 @@ async function googleLogin(request, reply) {
   }
   const jwtToken = request.server.jwt.sign(
     { id: user.id, username: user.username, role: "user" },
-    { expiresIn: "1h" }
+    { expiresIn: "7d" }
   );
+  
+  // Check if 2FA is enabled
+  if (user.two_factor_enabled) {
+    console.log(
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for Google OAuth user ID: ${user.id}${reset}`
+    );
+    return reply.redirect(
+      `http://localhost:5173/verify-2fa?tempUserId=${user.id}`
+    );
+  }
+  
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
       user.id
@@ -300,8 +317,19 @@ async function intraLogin(request, reply) {
   }
   const jwtToken = request.server.jwt.sign(
     { id: user.id, username: user.username, role: "user" },
-    { expiresIn: "1h" }
+    { expiresIn: "7d" }
   );
+  
+  // Check if 2FA is enabled
+  if (user.two_factor_enabled) {
+    console.log(
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for 42 Intra OAuth user ID: ${user.id}${reset}`
+    );
+    return reply.redirect(
+      `http://localhost:5173/verify-2fa?tempUserId=${user.id}`
+    );
+  }
+  
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
       user.id
@@ -457,8 +485,19 @@ async function githubLogin(request, reply) {
 
     const jwtToken = request.server.jwt.sign(
       { id: user.id, username: user.username, role: "user" },
-      { expiresIn: "1h" }
+      { expiresIn: "7d" }
     );
+    
+    // Check if 2FA is enabled
+    if (user.two_factor_enabled) {
+      console.log(
+        `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for GitHub OAuth user ID: ${user.id}${reset}`
+      );
+      return reply.redirect(
+        `http://localhost:5173/verify-2fa?tempUserId=${user.id}`
+      );
+    }
+    
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
         user.id
@@ -775,8 +814,13 @@ function unfollowUser(request, reply) {
 }
 
 function getFollowers(request, reply) {
-  const followed_id = request.user.id;
-  const followers = UserService.getFollowers(followed_id);
+  // Get the user ID from the route parameter
+  const followed_id = parseInt(request.params.id);
+  
+  const validation = validateUserId(followed_id, "User ID");
+  if (!validation.valid) throw ValidationError(validation.error);
+  
+  const followers = UserService.getFollowers(validation.value);
   return reply.send(followers);
 }
 
@@ -879,8 +923,30 @@ async function enableTwoFactorAuth(request, reply) {
   if (!user.two_factor_secret)
     throw ValidationError("Please setup 2FA first by calling /users/:id/2fa/setup");
 
+  // Debug logging
+  const now = new Date();
+  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Verifying 2FA code for user ${id}`);
+  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Server time: ${now.toISOString()} (Unix: ${Math.floor(now.getTime() / 1000)})`);
+  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Secret exists: ${!!user.two_factor_secret}`);
+  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Secret (first 10 chars): ${user.two_factor_secret?.substring(0, 10)}...`);
+  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Code received: ${code}`);
+  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Secret length: ${user.two_factor_secret?.length}`);
+  
+  // Generate what the current token should be
+  const expectedToken = Fa2.generateCurrentToken(user.two_factor_secret);
+  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Expected current token: ${expectedToken}`);
+  
+  // Try verifying with different time windows
+  for (let i = -3; i <= 3; i++) {
+    const testTime = Math.floor(now.getTime() / 1000) + (i * 30);
+    const testToken = Fa2.generateTokenAtTime(user.two_factor_secret, testTime);
+    console.log(`${time()} ${green}${bold}[DEBUG]${reset} Token at ${i * 30}s offset: ${testToken}`);
+  }
+
   // Verify the code before enabling
   const isValid = Fa2.verify2FAToken(user.two_factor_secret, code);
+  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Verification result: ${isValid}`);
+  
   if (!isValid) throw AuthenticationError("Invalid verification code");
 
   // Enable 2FA and generate backup codes
@@ -919,20 +985,32 @@ async function verifyTwoFactorAuth(request, reply) {
   const { id } = request.params;
   const { token: twoFactorToken } = request.body;
 
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} 2FA Verify - User ID: ${id}, Token: ${twoFactorToken}`
+  );
+
   if (!twoFactorToken) throw ValidationError("2FA token required");
 
   const user = UserService.getUserById(id);
   if (!user) throw NotFoundError("User not found");
+
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} User found - 2FA Enabled: ${user.two_factor_enabled}, Has Secret: ${!!user.two_factor_secret}`
+  );
 
   if (!user.two_factor_enabled || !user.two_factor_secret)
     throw ValidationError("2FA is not enabled for this account");
 
   const isVerified = Fa2.verify2FAToken(user.two_factor_secret, twoFactorToken);
 
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Verification result: ${isVerified}`
+  );
+
   if (isVerified) {
     const jwtToken = request.server.jwt.sign(
       { id: user.id, username: user.username, role: "user" },
-      { expiresIn: "24h" }
+      { expiresIn: "7d" }
     );
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in with 2FA - ID: ${

@@ -5,6 +5,7 @@ import {
   getCachedUser,
   loadUserAvatar,
   getFollowers,
+  getUserFollowers,
   getUserById,
   followUser,
   unfollowUser,
@@ -399,29 +400,16 @@ export function Profile() {
   // Load followers using cached API
   async function loadFollowersData() {
     try {
-      const followers = await getFollowers();
+      // Fetch followers for the user whose profile we're viewing
+      const followers = isOwnProfile 
+        ? await getFollowers() 
+        : await getUserFollowers(displayUser.id);
+        
       const followersCount = container.querySelector("#followers-count");
       const followersList = container.querySelector("#followers-list");
 
-      // Calculate actual follower count including localStorage data
-      let totalFollowerCount = followers.length;
-      
-      // If viewing someone else's profile, check if current user is following them
-      if (!isOwnProfile && currentUser) {
-        const myFollowingData = localStorage.getItem(`following_${currentUser.id}`);
-        const myFollowing: number[] = myFollowingData ? JSON.parse(myFollowingData) : [];
-        
-        // Check if I'm following this person
-        const isCurrentUserFollowing = myFollowing.includes(displayUser.id);
-        
-        // Check if this follower is already in the backend list
-        const alreadyInList = followers.some(f => f.id === currentUser.id);
-        
-        // If I'm following them but not in backend list, add 1 to count
-        if (isCurrentUserFollowing && !alreadyInList) {
-          totalFollowerCount++;
-        }
-      }
+      // Use the actual follower count from backend
+      const totalFollowerCount = followers.length;
 
       if (followersCount) {
         followersCount.textContent = totalFollowerCount.toString();
@@ -701,10 +689,40 @@ export function Profile() {
   }
 
   // Listen for friend added/removed events to update the followers list
-  const handleFriendUpdate = () => {
+  const handleFriendUpdate = async () => {
     // Clear the cache and reload followers
-    loadFollowersData();
-    loadFollowingCount(); // Also reload following count
+    await loadFollowersData();
+    await loadFollowingCount(); // Also reload following count
+    
+    // If viewing another user's profile, also update the follow button state
+    if (!isOwnProfile && displayUser) {
+      const actionBtn = container.querySelector("#profile-action-btn");
+      const actionIcon = container.querySelector("#action-icon");
+      const actionText = container.querySelector("#action-text");
+      
+      try {
+        const following = await isFollowing(displayUser.id);
+        
+        if (actionText) {
+          actionText.textContent = following ? "Following" : "Follow";
+        }
+        if (actionIcon) {
+          actionIcon.innerHTML = "";
+          const icon = createElement(following ? UserMinus : UserPlus, {
+            size: 16,
+            strokeWidth: 2,
+          });
+          actionIcon.appendChild(icon);
+        }
+        
+        // Store follow state on button
+        if (actionBtn) {
+          (actionBtn as any).__isFollowing = following;
+        }
+      } catch (error) {
+        logger.error("Failed to update follow button state:", error);
+      }
+    }
   };
 
   window.addEventListener("friendAdded", handleFriendUpdate);

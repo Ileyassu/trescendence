@@ -638,6 +638,10 @@ export async function followUser(
 
   // Clear followers cache - use the new cache key that getFollowers uses
   apiCache.delete(getCacheKey(`/users/me/followers`));
+  
+  // Clear is-following cache for this specific user
+  apiCache.delete(getCacheKey(`/users/${followedId}/is-following`));
+  
   return handleResponse<{ code: string; message: string }>(response);
 }
 
@@ -653,6 +657,10 @@ export async function unfollowUser(
 
   // Clear followers cache - use the new cache key that getFollowers uses
   apiCache.delete(getCacheKey(`/users/me/followers`));
+  
+  // Clear is-following cache for this specific user
+  apiCache.delete(getCacheKey(`/users/${followedId}/is-following`));
+  
   return handleResponse<{ code: string; message: string }>(response);
 }
 
@@ -678,13 +686,47 @@ export async function getFollowers(): Promise<Follower[]> {
     return []; // Return empty array instead of throwing
   }
 
+  const requestPromise = (async () => {
+    try {
+      const userId = localStorage.getItem("userId");
+      const response = await fetch(`${API_URL}/users/${userId}/followers`, {
+        method: "GET",
+        headers: getAuthHeaders(),
+      });
+      const data = await handleResponse<Follower[]>(response);
+      setCachedData(cacheKey, data);
+      return data;
+    } finally {
+      pendingRequests.delete(pendingKey);
+    }
+  })();
+
+  pendingRequests.set(pendingKey, requestPromise);
+  return requestPromise;
+}
+
+export async function getUserFollowers(userId: number): Promise<Follower[]> {
+  const cacheKey = getCacheKey(`/users/${userId}/followers`);
+  const cached = getCachedData<Follower[]>(cacheKey);
+  if (cached) return cached;
+
+  // Prevent duplicate requests
+  const pendingKey = `followers_user_${userId}`;
+  const pendingRequest = pendingRequests.get(pendingKey);
+  if (pendingRequest) {
+    return pendingRequest;
+  }
+
+  const endpoint = `/users/${userId}/followers`;
+  if (!canMakeRequest(endpoint)) {
+    // Return cached data even if expired, or empty array
+    const expiredCache = apiCache.get(cacheKey);
+    if (expiredCache) return expiredCache.data;
+    return []; // Return empty array instead of throwing
+  }
+
   const followersPromise = (async () => {
     try {
-      // Note: Backend ignores the :id param and uses authenticated user's ID
-      // We still need to provide some ID in the URL path
-      const currentUser = getCachedUser();
-      const userId = currentUser?.id || 0;
-
       const response = await fetch(`${API_URL}/users/${userId}/followers`, {
         method: "GET",
         headers: getAuthHeaders(),

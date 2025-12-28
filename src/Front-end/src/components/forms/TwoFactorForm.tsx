@@ -104,20 +104,29 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
     }
 
     try {
-      // TODO: Replace with actual API call when backend is ready
-      const response = await fetch(`${API_URL}/auth/verify-2fa`, {
+      const userId = localStorage.getItem("tempUserId");
+      
+      if (!userId) {
+        throw new Error("Session expired. Please log in again.");
+      }
+      
+      console.log("2FA Verify - userId:", userId, "code:", code);
+      
+      const response = await fetch(`${API_URL}/users/${userId}/2fa/verify`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          code: code,
-          username: props.username || localStorage.getItem("temp_username"),
+          token: code,
         }),
       });
+      
+      console.log("2FA Verify response status:", response.status);
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({}));
+        console.log("2FA Verify error data:", errorData);
         throw new Error(errorData.message || "Verification failed");
       }
 
@@ -126,7 +135,8 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
       // Store the token
       if (data.token) {
         localStorage.setItem("token", data.token);
-        localStorage.removeItem("temp_username");
+        localStorage.setItem("userId", userId);
+        localStorage.removeItem("tempUserId");
       }
 
       showSuccess("Verification successful!");

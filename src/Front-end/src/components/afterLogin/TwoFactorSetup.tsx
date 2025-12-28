@@ -51,7 +51,21 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to load 2FA setup data");
+        const errorData = await response.json().catch(() => ({}));
+        
+        // Handle authentication errors
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("userId");
+          showError("Your session has expired. Please log in again.");
+          setTimeout(() => {
+            window.location.href = "/login";
+          }, 2000);
+          return;
+        }
+        
+        const errorMessage = errorData.message || `Failed to load 2FA setup data (${response.status})`;
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();
@@ -109,8 +123,22 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Verification failed");
+        const errorData = await response.json().catch(() => ({}));
+        const errorMessage = errorData.message || `Verification failed (${response.status})`;
+        
+        // Log the full error for debugging
+        console.log("Full error response:", errorData);
+        logger.error("2FA enable error details:", {
+          status: response.status,
+          statusText: response.statusText,
+          error: errorData,
+          errorMessage: errorMessage,
+          userId: userId,
+          hasToken: !!token,
+          tokenPreview: token ? token.substring(0, 20) + "..." : "none"
+        });
+        
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();
