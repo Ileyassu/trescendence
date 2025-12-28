@@ -101,7 +101,7 @@ export function SignUpForm() {
             Username
           </label>
           <input
-            class="bg-white text-black h-8 rounded-md px-2.5 text-xs"
+            class="bg-transparent text-white h-8 rounded-md px-2.5 text-xs border border-white/30 placeholder:text-gray-400 focus:border-cyan-400 focus:outline-none"
             type="text"
             id="username"
             placeholder="Username"
@@ -111,7 +111,7 @@ export function SignUpForm() {
             Email
           </label>
           <input
-            class="bg-white text-black h-8 rounded-md px-2.5 text-xs"
+            class="bg-transparent text-white h-8 rounded-md px-2.5 text-xs border border-white/30 placeholder:text-gray-400 focus:border-cyan-400 focus:outline-none"
             type="email"
             id="email"
             placeholder="Email"
@@ -121,7 +121,7 @@ export function SignUpForm() {
             Password
           </label>
           <input
-            class="bg-white text-black h-8 rounded-md px-2.5 text-xs"
+            class="bg-transparent text-white h-8 rounded-md px-2.5 text-xs border border-white/30 placeholder:text-gray-400 focus:border-cyan-400 focus:outline-none"
             type="password"
             id="Password"
             placeholder="Password"
@@ -131,7 +131,7 @@ export function SignUpForm() {
             Confirm Password
           </label>
           <input
-            class="bg-white text-black h-8 rounded-md px-2.5 text-xs"
+            class="bg-transparent text-white h-8 rounded-md px-2.5 text-xs border border-white/30 placeholder:text-gray-400 focus:border-cyan-400 focus:outline-none"
             type="password"
             id="Confirm Password"
             placeholder="Confirm Password"

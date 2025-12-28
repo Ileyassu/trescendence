@@ -74,7 +74,7 @@ export function LoginForm() {
             Username
           </label>
           <input
-            class="bg-white text-black h-9 rounded-md px-3 text-sm"
+            class="bg-transparent text-white h-9 rounded-md px-3 text-sm border border-white/30 placeholder:text-gray-400 focus:border-cyan-400 focus:outline-none"
             type="text"
             id="username"
             placeholder="Username"
@@ -84,7 +84,7 @@ export function LoginForm() {
             Password
           </label>
           <input
-            class="bg-white text-black h-9 rounded-md px-3 text-sm"
+            class="bg-transparent text-white h-9 rounded-md px-3 text-sm border border-white/30 placeholder:text-gray-400 focus:border-cyan-400 focus:outline-none"
             type="password"
             id="Password"
             placeholder="Password"
