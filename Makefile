@@ -15,7 +15,7 @@ logs:
 
 clean: down
 	docker volume prune -f
-	docker system prune -a -f
+	docker system prune --volumes -a -f
 
 help:
 	@echo "Available targets:"
