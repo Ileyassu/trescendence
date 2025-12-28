@@ -6,7 +6,7 @@ up:
 	$(CMD) -f $(COMPOSE) up -d --build
 
 down:
-	$(CMD) -f $(COMPOSE) down
+	$(CMD) -f $(COMPOSE) down --rmi all
 
 re: down up
 
