@@ -32,14 +32,20 @@ services:
         - "3001:3001"
         volumes:
         - ./Pong-end/server_pong:/app
+        - /app/node_modules
+        networks:
+            - ft_transcendence
     game_sbai:
         build: ./Pong-end/game_sbai
         ports:
         - "3002:3002"
         volumes:
         - ./Pong-end/game_sbai:/usr/share/nginx/html
+        - /app/node_modules
         depends_on:
         - server_pong
+        networks:
+            - ft_transcendence
 
 volumes:
     db_volume:

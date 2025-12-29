@@ -4,7 +4,7 @@ import Ball from './ball';
 
 
 const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
-const host = window.location.hostname; // e.g., "localhost" or "192.168.1.15"
+const host = '0.0.0.0'; // e.g., "localhost" or "192.168.1.15"
 const port = '3002'; // Your backend port
 
 // 2. Build the dynamic URL
