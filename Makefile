@@ -1,8 +1,11 @@
 COMPOSE = ./src/docker-compose.yml
 CMD = docker compose
-
+DB_DIR = ~/data/db
+UPLOADS_DIR = ~/data/uploads
 
 up:
+	mkdir -p $(DB_DIR)
+	mkdir -p $(UPLOADS_DIR)
 	$(CMD) -f $(COMPOSE) up -d --build
 
 down:
@@ -14,8 +17,9 @@ logs:
 	$(CMD) -f $(COMPOSE) logs -f
 
 clean: down
-	docker volume prune -f
-	docker system prune --volumes -a -f
+	rm -rf $(DB_DIR)/*
+	rm -rf $(UPLOADS_DIR)/*
+	docker system prune -a -f
 
 help:
 	@echo "Available targets:"
@@ -26,4 +30,4 @@ help:
 	@echo "	clean   - Clean up Docker resources"
 
 .PHONY: up down logs clean re help
-.SILENT:
+# .SILENT:
