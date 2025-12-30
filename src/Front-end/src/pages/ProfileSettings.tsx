@@ -1,6 +1,6 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
-import { createElement, Github, Linkedin, Instagram, Shield } from "lucide";
+import { createElement, Github, Linkedin, Instagram, Shield, AlertTriangle, X } from "lucide";
 import { logger } from "@/utils/logger";
 import { TwoFactorSetup } from "@/components/afterLogin/TwoFactorSetup";
 import {
@@ -15,6 +15,7 @@ import {
   clearUserImageCache,
   loadUserAvatar,
 } from "@/utils/api";
+import { API_URL } from "@/config";
 
 // Toast notification helper
 function showToast(
@@ -42,6 +43,147 @@ function showToast(
     toast.style.animation = "slide-out-right 0.3s ease-in";
     setTimeout(() => toast.remove(), 300);
   }, 3000);
+}
+
+// Create Disable 2FA Modal
+function createDisable2FAModal(
+  onConfirm: (password: string) => void,
+  onCancel: () => void
+): HTMLElement {
+  const modal = (
+    <div class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[10000] animate-fade-in">
+      <div class="bg-primary-dark/95 backdrop-blur-xl border border-red-500/30 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl animate-scale-in">
+        {/* Header */}
+        <div class="flex items-start justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <div
+              id="alert-icon"
+              class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center"
+            ></div>
+            <div>
+              <h2 class="text-2xl font-bold text-white">Disable 2FA</h2>
+              <p class="text-sm text-secondary-text">
+                Are you sure you want to proceed?
+              </p>
+            </div>
+          </div>
+          <button
+            id="close-disable-modal"
+            class="text-secondary-text hover:text-white transition-colors"
+          >
+            <div id="close-icon"></div>
+          </button>
+        </div>
+
+        {/* Warning Message */}
+        <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-6">
+          <p class="text-red-300 text-sm">
+            ⚠️ Disabling Two-Factor Authentication will make your account less
+            secure. Anyone with your password will be able to access your
+            account.
+          </p>
+        </div>
+
+        {/* Password Input */}
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-secondary-text mb-2">
+            Enter your password to confirm
+          </label>
+          <input
+            type="password"
+            id="disable-2fa-password"
+            placeholder="Enter password"
+            class="w-full px-4 py-3 bg-black/40 border border-white/10 rounded-lg text-white placeholder-secondary-text focus:outline-none focus:border-red-500/50 transition-colors"
+          />
+          <p id="password-error" class="text-red-400 text-sm mt-2 hidden"></p>
+        </div>
+
+        {/* Action Buttons */}
+        <div class="flex gap-3">
+          <button
+            id="cancel-disable-btn"
+            class="flex-1 px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-lg font-semibold transition-all"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirm-disable-btn"
+            class="flex-1 px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-lg font-semibold transition-all"
+          >
+            Disable 2FA
+          </button>
+        </div>
+      </div>
+    </div>
+  ) as HTMLElement;
+
+  // Add icons
+  const alertIcon = modal.querySelector("#alert-icon");
+  if (alertIcon) {
+    const icon = createElement(AlertTriangle, {
+      size: 24,
+      strokeWidth: 2,
+      color: "#ef4444",
+    });
+    alertIcon.appendChild(icon);
+  }
+
+  const closeIcon = modal.querySelector("#close-icon");
+  if (closeIcon) {
+    const icon = createElement(X, { size: 20, strokeWidth: 2 });
+    closeIcon.appendChild(icon);
+  }
+
+  // Event handlers
+  const passwordInput = modal.querySelector(
+    "#disable-2fa-password"
+  ) as HTMLInputElement;
+  const passwordError = modal.querySelector("#password-error") as HTMLElement;
+  const confirmBtn = modal.querySelector("#confirm-disable-btn");
+  const cancelBtn = modal.querySelector("#cancel-disable-btn");
+  const closeBtn = modal.querySelector("#close-disable-modal");
+
+  const handleConfirm = () => {
+    const password = passwordInput.value.trim();
+    if (!password) {
+      passwordError.textContent = "Password is required";
+      passwordError.classList.remove("hidden");
+      passwordInput.classList.add("border-red-500");
+      return;
+    }
+    onConfirm(password);
+  };
+
+  const handleCancel = () => {
+    modal.remove();
+    onCancel();
+  };
+
+  confirmBtn?.addEventListener("click", handleConfirm);
+  cancelBtn?.addEventListener("click", handleCancel);
+  closeBtn?.addEventListener("click", handleCancel);
+
+  // Handle Enter key
+  passwordInput?.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      handleConfirm();
+    }
+  });
+
+  // Clear error on input
+  passwordInput?.addEventListener("input", () => {
+    passwordError.classList.add("hidden");
+    passwordInput.classList.remove("border-red-500");
+  });
+
+  // Close on backdrop click
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      handleCancel();
+    }
+  });
+
+  return modal;
 }
 
 export function ProfileSettings() {
@@ -264,14 +406,14 @@ export function ProfileSettings() {
                                 Add an extra layer of security to your account
                               </p>
                               <div class="flex items-center gap-2">
-                                <div class="relative inline-block">
+                                <label for="twofa-toggle" class="relative inline-block cursor-pointer">
                                   <input
                                     type="checkbox"
                                     id="twofa-toggle"
                                     class="sr-only peer"
                                   />
                                   <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                                </div>
+                                </label>
                                 <span
                                   id="twofa-status"
                                   class="text-xs text-secondary-text"
@@ -658,23 +800,29 @@ export function ProfileSettings() {
   ) as HTMLButtonElement;
   let twoFactorSetupModal: HTMLElement | null = null;
 
-  // Check if 2FA is enabled for user (TODO: Replace with actual API call)
+  // Check if 2FA is enabled for user
   const check2FAStatus = async () => {
     try {
-      // TODO: Replace with actual API call when backend is ready
-      // const response = await fetch(`${API_URL}/auth/2fa/status`, {
-      //   headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      // });
-      // const data = await response.json();
-      // return data.enabled;
-
-      // For now, check localStorage
+      // Fetch fresh user data from the backend to get actual 2FA status
+      const currentUser = await getCurrentUser();
+      if (currentUser && currentUser.two_factor_enabled !== undefined) {
+        // Update localStorage to match backend state
+        if (currentUser.two_factor_enabled) {
+          localStorage.setItem(`2fa_enabled_${user?.id}`, "true");
+        } else {
+          localStorage.removeItem(`2fa_enabled_${user?.id}`);
+        }
+        return currentUser.two_factor_enabled;
+      }
+      
+      // Fallback to localStorage if API fails
       const is2FAEnabled =
         localStorage.getItem(`2fa_enabled_${user?.id}`) === "true";
       return is2FAEnabled;
     } catch (error) {
       logger.error("Failed to check 2FA status:", error);
-      return false;
+      // Fallback to localStorage on error
+      return localStorage.getItem(`2fa_enabled_${user?.id}`) === "true";
     }
   };
 
@@ -730,34 +878,64 @@ export function ProfileSettings() {
           document.body.appendChild(twoFactorSetupModal);
         }
       } else {
-        // Disable 2FA
-        // TODO: Add confirmation dialog
-        const confirmDisable = confirm(
-          "Are you sure you want to disable Two-Factor Authentication? This will make your account less secure."
-        );
-        if (confirmDisable) {
-          try {
-            // TODO: Replace with actual API call when backend is ready
-            // await fetch(`${API_URL}/auth/2fa/disable`, {
-            //   method: 'POST',
-            //   headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-            // });
+        // Disable 2FA - Show custom modal
+        const disableModal = createDisable2FAModal(
+          async (password) => {
+            try {
+              const token = localStorage.getItem("token");
+              const userId = localStorage.getItem("userId");
 
-            localStorage.removeItem(`2fa_enabled_${user?.id}`);
-            if (twoFactorStatus) {
-              twoFactorStatus.textContent = "Disabled";
-              twoFactorStatus.classList.remove("text-green-500");
-              twoFactorStatus.classList.add("text-secondary-text");
+              if (!userId) {
+                throw new Error("User ID not found. Please log in again.");
+              }
+
+              const response = await fetch(
+                `${API_URL}/users/${userId}/2fa/disable`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                  },
+                  body: JSON.stringify({ password }),
+                }
+              );
+
+              if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || "Failed to disable 2FA");
+              }
+
+              // Success - remove modal
+              disableModal.remove();
+              
+              localStorage.removeItem(`2fa_enabled_${user?.id}`);
+              if (twoFactorStatus) {
+                twoFactorStatus.textContent = "Disabled";
+                twoFactorStatus.classList.remove("text-green-500");
+                twoFactorStatus.classList.add("text-secondary-text");
+              }
+              showToast("Two-Factor Authentication disabled", "info");
+            } catch (error: any) {
+              logger.error("Failed to disable 2FA:", error);
+              
+              // Show error in modal
+              const passwordError = disableModal.querySelector("#password-error") as HTMLElement;
+              if (passwordError) {
+                passwordError.textContent = error.message || "Failed to disable 2FA";
+                passwordError.classList.remove("hidden");
+              }
+              
+              // Also revert toggle
+              target.checked = true;
             }
-            showToast("Two-Factor Authentication disabled", "info");
-          } catch (error: any) {
-            logger.error("Failed to disable 2FA:", error);
-            showToast("Failed to disable 2FA: " + error.message, "error");
-            target.checked = true; // Revert toggle
+          },
+          () => {
+            // Cancel - revert toggle
+            target.checked = true;
           }
-        } else {
-          target.checked = true; // Revert toggle
-        }
+        );
+        document.body.appendChild(disableModal);
       }
     });
   }

@@ -472,6 +472,7 @@ export function NotificationDropdown() {
     notificationList.querySelectorAll(".delete-btn").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
+        e.preventDefault();
         const id = parseInt((btn as HTMLElement).dataset.id!);
 
         try {
@@ -491,9 +492,13 @@ export function NotificationDropdown() {
     // Click on notification item
     notificationList.querySelectorAll(".notification-item").forEach((item) => {
       item.addEventListener("click", async (e) => {
+        const target = e.target as HTMLElement;
+        
+        // Check if click is on delete or mark-read button or their children
         if (
-          (e.target as HTMLElement).classList.contains("mark-read-btn") ||
-          (e.target as HTMLElement).classList.contains("delete-btn")
+          target.closest(".mark-read-btn") ||
+          target.closest(".delete-btn") ||
+          target.closest(".follow-back-btn")
         ) {
           return;
         }

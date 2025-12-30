@@ -50,7 +50,7 @@ export function Sidebar() {
     { icon: User, label: "Profile", href: "/profile" },
     { icon: Gamepad2, label: "Game", href: "/game" },
     { icon: MessageSquare, label: "Chat", href: "/chat" },
-    { icon: Trophy, label: "Tournament", href: "/tournament" },
+    { icon: Trophy, label: "Tournaments", href: "/tournaments" },
     { icon: BarChart3, label: "Leaderboard", href: "/leaderboard" },
     { icon: Settings, label: "Settings", href: "/settings" },
     { icon: LogOut, label: "Logout", href: "#", isLogout: true },

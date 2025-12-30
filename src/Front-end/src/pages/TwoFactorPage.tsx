@@ -7,10 +7,18 @@ import { logger } from "@/utils/logger";
 export function TwoFactorPage() {
   const container = document.createElement("div");
 
-  // Check if user should be on this page
+  // Check if user should be on this page and get tempUserId from URL or localStorage
   (async () => {
     const token = localStorage.getItem("token");
-    const tempUsername = localStorage.getItem("temp_username");
+    const urlParams = new URLSearchParams(window.location.search);
+    const tempUserIdFromUrl = urlParams.get("tempUserId");
+    
+    // Store tempUserId if it comes from OAuth redirect
+    if (tempUserIdFromUrl) {
+      localStorage.setItem("tempUserId", tempUserIdFromUrl);
+    }
+    
+    const tempUserId = localStorage.getItem("tempUserId");
 
     if (token) {
       // Already authenticated, redirect to dashboard
@@ -26,9 +34,9 @@ export function TwoFactorPage() {
       }
     }
 
-    // If no temp username, user shouldn't be here
-    if (!tempUsername) {
-      logger.warn("No temp username found, redirecting to login");
+    // If no temp user ID, user shouldn't be here
+    if (!tempUserId) {
+      logger.warn("No temp user ID found, redirecting to login");
       window.location.href = "/login";
       return;
     }

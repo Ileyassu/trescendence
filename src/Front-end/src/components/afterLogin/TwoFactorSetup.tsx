@@ -1,5 +1,6 @@
 import { API_URL } from "@/config";
 import { logger } from "@/utils/logger";
+import { createElement, X } from "lucide";
 
 interface TwoFactorSetupProps {
   onClose?: () => void;
@@ -10,7 +11,6 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
   let qrCodeUrl = "";
   let secret = "";
   let backupCodes: string[] = [];
-  let isEnabled = false;
 
   const showError = (message: string) => {
     const errorDiv = document.getElementById("2fa-setup-error");
@@ -36,9 +36,14 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
 
   const loadSetupData = async () => {
     try {
-      // TODO: Replace with actual API call when backend is ready
       const token = localStorage.getItem("token");
-      const response = await fetch(`${API_URL}/auth/2fa/setup`, {
+      const userId = localStorage.getItem("userId");
+      
+      if (!userId) {
+        throw new Error("User ID not found. Please log in again.");
+      }
+      
+      const response = await fetch(`${API_URL}/users/${userId}/2fa/setup`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -46,12 +51,53 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to load 2FA setup data");
+        const errorData = await response.json().catch(() => ({}));
+        
+        // Handle authentication errors
+        if (response.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("userId");
+          showError("Your session has expired. Please log in again.");
+          setTimeout(() => {
+            window.location.href = "/login";
+          }, 2000);
+          return;
+        }
+        
+        // Handle rate limiting
+        if (response.status === 429) {
+          showError("Too many requests. Please wait a moment and try again.");
+          return;
+        }
+        
+        const errorMessage = errorData.message || `Failed to load 2FA setup data (${response.status})`;
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();
+      
+      // Check if 2FA is already enabled
+      if (data.already_enabled) {
+        showError("2FA is already enabled for your account. Disable it first to set up again.");
+        // Update localStorage to reflect the correct state
+        const userId = localStorage.getItem("userId");
+        if (userId) {
+          localStorage.setItem(`2fa_enabled_${userId}`, "true");
+        }
+        setTimeout(() => {
+          if (props.onClose) props.onClose();
+          // Optionally refresh the page to sync the UI
+          window.location.reload();
+        }, 2000);
+        return;
+      }
+      
       qrCodeUrl = data.qrCodeUrl;
       secret = data.secret;
+
+      // Debug logging
+      console.log("[2FA Setup] Received secret from API:", secret);
+      console.log("[2FA Setup] QR code URL length:", qrCodeUrl?.length);
 
       // Update the UI
       const qrCodeImg = document.getElementById(
@@ -64,10 +110,11 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
       const secretText = document.getElementById("secret-key");
       if (secretText) {
         secretText.textContent = secret;
+        console.log("[2FA Setup] Secret displayed in UI:", secretText.textContent);
       }
     } catch (error: any) {
       logger.error("Failed to load 2FA setup:", error);
-      showError("Failed to load 2FA setup. Please try again.");
+      showError(error.message || "Failed to load 2FA setup. Please try again.");
     }
   };
 
@@ -85,9 +132,14 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
     }
 
     try {
-      // TODO: Replace with actual API call when backend is ready
       const token = localStorage.getItem("token");
-      const response = await fetch(`${API_URL}/auth/2fa/enable`, {
+      const userId = localStorage.getItem("userId");
+      
+      if (!userId) {
+        throw new Error("User ID not found. Please log in again.");
+      }
+      
+      const response = await fetch(`${API_URL}/users/${userId}/2fa/enable`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -99,13 +151,26 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Verification failed");
+        const errorData = await response.json().catch(() => ({}));
+        const errorMessage = errorData.message || `Verification failed (${response.status})`;
+        
+        // Log the full error for debugging
+        console.log("Full error response:", errorData);
+        logger.error("2FA enable error details:", {
+          status: response.status,
+          statusText: response.statusText,
+          error: errorData,
+          errorMessage: errorMessage,
+          userId: userId,
+          hasToken: !!token,
+          tokenPreview: token ? token.substring(0, 20) + "..." : "none"
+        });
+        
+        throw new Error(errorMessage);
       }
 
       const data = await response.json();
       backupCodes = data.backupCodes || [];
-      isEnabled = true;
 
       showSuccess("Two-Factor Authentication enabled successfully!");
 
@@ -167,42 +232,51 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
 
   // Load setup data on mount
   setTimeout(() => loadSetupData(), 100);
+  
+  // Add close icon
+  setTimeout(() => {
+    const closeBtn = document.getElementById("close-2fa-modal");
+    if (closeBtn && closeBtn.children.length === 0) {
+      const icon = createElement(X, { size: 14, strokeWidth: 3 });
+      closeBtn.appendChild(icon);
+    }
+  }, 0);
+
+  const handleBackdropClick = (e: Event) => {
+    // Close if clicking on the backdrop (not the modal content)
+    if (e.target === e.currentTarget) {
+      handleClose();
+    }
+  };
 
   return (
-    <div class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div class="bg-black/95 border border-white/10 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div 
+      class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      onClick={handleBackdropClick}
+    >
+      <div class="bg-black/95 border border-white/10 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
-        <div class="sticky top-0 bg-black/95 border-b border-white/10 p-6 flex justify-between items-center">
+        <div class="sticky top-0 bg-black/95 border-b border-white/10 p-4 flex justify-between items-start">
           <div>
-            <h2 class="text-white text-2xl font-bold">
+            <h2 class="text-white text-xl font-bold">
               Enable Two-Factor Authentication
             </h2>
-            <p class="text-secondary-text text-sm mt-1">
+            <p class="text-secondary-text text-xs mt-1">
               Add an extra layer of security to your account
             </p>
           </div>
           <button
+            type="button"
+            id="close-2fa-modal"
             onClick={handleClose}
-            class="text-secondary-text hover:text-white transition-colors"
+            class="bg-white/5 border border-white/20 text-white hover:bg-red-500/20 hover:border-red-500/50 hover:text-red-400 transition-all p-1 rounded-full shrink-0 ml-2"
+            title="Close"
           >
-            <svg
-              class="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
           </button>
         </div>
 
         {/* Error and Success Messages */}
-        <div class="p-6 pt-4">
+        <div class="p-4">
           <div
             id="2fa-setup-error"
             class="mb-4 bg-red-500/20 border border-red-500 text-red-200 px-4 py-3 rounded-lg text-sm"
@@ -218,16 +292,16 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
           {/* Setup Section */}
           <div id="setup-section">
             {/* Step 1 */}
-            <div class="mb-8">
-              <div class="flex items-center gap-3 mb-4">
-                <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">
+            <div class="mb-6">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
                   1
                 </div>
-                <h3 class="text-white text-lg font-semibold">
+                <h3 class="text-white text-base font-semibold">
                   Install an Authenticator App
                 </h3>
               </div>
-              <p class="text-secondary-text text-sm ml-11">
+              <p class="text-secondary-text text-xs ml-9">
                 Download and install an authenticator app like Google
                 Authenticator, Authy, or Microsoft Authenticator on your mobile
                 device.
@@ -235,50 +309,50 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
             </div>
 
             {/* Step 2 */}
-            <div class="mb-8">
-              <div class="flex items-center gap-3 mb-4">
-                <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">
+            <div class="mb-6">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
                   2
                 </div>
-                <h3 class="text-white text-lg font-semibold">
-                  Scan QR Code or Enter Secret Key
+                <h3 class="text-white text-base font-semibold">
+                  Scan QR Code
                 </h3>
               </div>
 
-              <div class="ml-11">
-                <div class="grid md:grid-cols-2 gap-6">
+              <div class="ml-9">
+                <div class="flex flex-col items-center gap-4">
                   {/* QR Code */}
-                  <div>
-                    <p class="text-secondary-text text-sm mb-3">
+                  <div class="text-center">
+                    <p class="text-secondary-text text-xs mb-3">
                       Scan this QR code with your authenticator app:
                     </p>
-                    <div class="bg-white p-4 rounded-lg inline-block">
+                    <div class="bg-white p-3 rounded-lg inline-block">
                       <img
                         id="qr-code-image"
                         src=""
                         alt="QR Code"
-                        class="w-48 h-48"
+                        class="w-40 h-40"
                       />
                     </div>
                   </div>
 
                   {/* Manual Entry */}
-                  <div>
-                    <p class="text-secondary-text text-sm mb-3">
+                  <div class="w-full">
+                    <p class="text-secondary-text text-xs mb-2">
                       Or manually enter this secret key:
                     </p>
-                    <div class="bg-white/5 border border-white/10 rounded-lg p-4">
+                    <div class="bg-white/5 border border-white/10 rounded-lg p-3">
                       <p
                         id="secret-key"
-                        class="text-white font-mono text-sm break-all"
+                        class="text-white font-mono text-xs break-all mb-2"
                       ></p>
                       <button
                         type="button"
                         onClick={handleCopySecret}
-                        class="mt-3 text-primary hover:text-primary/80 text-sm font-semibold flex items-center gap-2"
+                        class="text-primary hover:text-primary/80 text-xs font-semibold flex items-center gap-1"
                       >
                         <svg
-                          class="w-4 h-4"
+                          class="w-3 h-3"
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -299,33 +373,33 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
             </div>
 
             {/* Step 3 */}
-            <div class="mb-6">
-              <div class="flex items-center gap-3 mb-4">
-                <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">
+            <div class="mb-4">
+              <div class="flex items-center gap-2 mb-3">
+                <div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
                   3
                 </div>
-                <h3 class="text-white text-lg font-semibold">
+                <h3 class="text-white text-base font-semibold">
                   Verify Your Setup
                 </h3>
               </div>
 
-              <form onSubmit={handleVerifyAndEnable} class="ml-11">
-                <p class="text-secondary-text text-sm mb-3">
+              <form onSubmit={handleVerifyAndEnable} class="ml-9">
+                <p class="text-secondary-text text-xs mb-2">
                   Enter the 6-digit code from your authenticator app:
                 </p>
-                <div class="flex gap-3 items-center">
+                <div class="flex gap-2 items-center">
                   <input
                     id="verification-code"
                     type="text"
                     inputmode="numeric"
                     maxlength="6"
                     placeholder="000000"
-                    class="bg-white/10 backdrop-blur-sm border border-white/20 text-white text-lg font-semibold rounded-lg px-4 py-3 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all w-40"
+                    class="bg-white/10 backdrop-blur-sm border border-white/20 text-white text-base font-semibold rounded-lg px-3 py-2 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all w-32"
                     required
                   />
                   <button
                     type="submit"
-                    class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
+                    class="bg-primary hover:bg-primary/90 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 text-sm"
                   >
                     Verify & Enable
                   </button>
@@ -336,10 +410,10 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
 
           {/* Backup Codes Section (Hidden by default) */}
           <div id="backup-codes-section" style="display: none;">
-            <div class="text-center mb-6">
-              <div class="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
+            <div class="text-center mb-4">
+              <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-3">
                 <svg
-                  class="w-8 h-8 text-green-500"
+                  class="w-6 h-6 text-green-500"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -352,18 +426,18 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
                   />
                 </svg>
               </div>
-              <h3 class="text-white text-xl font-bold mb-2">
+              <h3 class="text-white text-lg font-bold mb-1">
                 2FA Successfully Enabled!
               </h3>
-              <p class="text-secondary-text text-sm">
+              <p class="text-secondary-text text-xs">
                 Save these backup codes in a safe place
               </p>
             </div>
 
-            <div class="bg-yellow-500/10 border border-yellow-500/50 rounded-lg p-4 mb-6">
-              <div class="flex gap-3">
+            <div class="bg-yellow-500/10 border border-yellow-500/50 rounded-lg p-3 mb-4">
+              <div class="flex gap-2">
                 <svg
-                  class="w-6 h-6 text-yellow-500 flex-shrink-0"
+                  class="w-5 h-5 text-yellow-500 shrink-0"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -376,7 +450,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
                   />
                 </svg>
                 <div>
-                  <p class="text-yellow-200 text-sm font-semibold mb-1">
+                  <p class="text-yellow-200 text-xs font-semibold mb-1">
                     Important: Save Your Backup Codes
                   </p>
                   <p class="text-yellow-200/80 text-xs">
@@ -390,16 +464,16 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
 
             <div
               id="backup-codes-list"
-              class="grid grid-cols-2 gap-3 mb-6"
+              class="grid grid-cols-2 gap-2 mb-4"
             ></div>
 
-            <div class="flex gap-3">
+            <div class="flex gap-2">
               <button
                 onClick={handleDownloadBackupCodes}
-                class="flex-1 bg-white/10 hover:bg-white/20 text-white font-semibold py-3 px-4 rounded-lg border border-white/10 transition-all duration-200 flex items-center justify-center gap-2"
+                class="flex-1 bg-white/10 hover:bg-white/20 text-white font-semibold py-2 px-3 rounded-lg border border-white/10 transition-all duration-200 flex items-center justify-center gap-2 text-sm"
               >
                 <svg
-                  class="w-5 h-5"
+                  class="w-4 h-4"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -415,7 +489,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
               </button>
               <button
                 onClick={handleComplete}
-                class="flex-1 bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200"
+                class="flex-1 bg-primary hover:bg-primary/90 text-white font-semibold py-2 px-3 rounded-lg transition-all duration-200 text-sm"
               >
                 Done
               </button>
