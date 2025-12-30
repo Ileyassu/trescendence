@@ -824,6 +824,17 @@ function getFollowers(request, reply) {
   return reply.send(followers);
 }
 
+function getFollowing(request, reply) {
+  // Get the user ID from the route parameter
+  const follower_id = parseInt(request.params.id);
+  
+  const validation = validateUserId(follower_id, "User ID");
+  if (!validation.valid) throw ValidationError(validation.error);
+  
+  const following = UserService.getFollowing(validation.value);
+  return reply.send(following);
+}
+
 function isFollowing(request, reply) {
   const follower_id = request.user.id;
   const followed_id = parseInt(request.params.id);
@@ -1067,6 +1078,7 @@ module.exports = {
   followUser,
   unfollowUser,
   getFollowers,
+  getFollowing,
   isFollowing,
   blockUser,
   unblockUser,

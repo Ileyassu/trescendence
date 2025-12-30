@@ -85,6 +85,10 @@ export function Chat() {
 
       currentChatId = chatId;
       
+      // Update URL to persist chat selection
+      const newUrl = `${window.location.pathname}?chatId=${chatId}`;
+      window.history.replaceState({}, "", newUrl);
+      
       // Fetch chat details to get other user's ID
       const chat = await getChatById(chatId);
       const otherUserId = chat.user1_id === user.id ? chat.user2_id : chat.user1_id;
@@ -102,8 +106,9 @@ export function Chat() {
       }
       
       if (chatSubtitle) {
-        chatSubtitle.textContent = otherUser?.is_online ? "Online" : "Offline";
-        chatSubtitle.className = `text-sm ${otherUser?.is_online ? 'text-green-400' : 'text-secondary-text'}`;
+        // Remove online status for now - not implemented on backend
+        chatSubtitle.textContent = '';
+        chatSubtitle.className = 'text-sm text-secondary-text';
       }
       
       // Load and display other user's avatar
@@ -119,6 +124,9 @@ export function Chat() {
           `;
         }
       }
+      
+      // Log user online status for debugging
+      logger.log(`Other user (${otherUser?.username}) online status:`, otherUser?.is_online);
       
       // Fetch messages
       messages = await getChatMessages(chatId);
@@ -244,23 +252,7 @@ export function Chat() {
 
                 {/* Chat List */}
                 <div class="flex-1 overflow-y-auto space-y-2" id="chat-list">
-                  {/* Demo chat items */}
-                  <div
-                    class="p-4 bg-white/5 hover:bg-white/10 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-primary/30"
-                    data-chat-id="1"
-                  >
-                    <div class="flex items-center gap-3">
-                      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
-                        U
-                      </div>
-                      <div class="flex-1">
-                        <p class="text-white font-semibold text-sm">User #1</p>
-                        <p class="text-secondary-text text-xs truncate">
-                          Click to start chatting...
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  {/* Chat items will be dynamically loaded here */}
                 </div>
               </div>
 
@@ -370,16 +362,28 @@ export function Chat() {
   chatService = new ChatService({
     onMessage: (message) => {
       logger.log("Received message:", message);
+      logger.log("Current chat ID:", currentChatId);
+      logger.log("Message sender ID:", message.senderId);
+      logger.log("Current user ID:", user.id);
 
-      // Only add if it's for the current chat
-      if (message.chatId === currentChatId) {
+      // Only add if it's for the current chat AND from another user
+      // (sender already has optimistic update)
+      if (message.chatId === currentChatId && message.senderId !== user.id) {
+        logger.log("Adding message to UI");
         const container = document.getElementById("messages-container");
         if (container) {
-          const isOwn = message.senderId === user.id;
-          const messageEl = renderMessage(message, isOwn);
+          const messageEl = renderMessage(message, false);
           container.appendChild(messageEl);
           container.scrollTop = container.scrollHeight;
+        } else {
+          logger.error("Messages container not found!");
         }
+      } else if (message.senderId !== user.id && currentChatId === null) {
+        // If no chat is loaded, auto-load the chat with the new message
+        logger.log("No chat loaded - auto-loading chat", message.chatId);
+        loadMessages(message.chatId);
+      } else {
+        logger.log("Message not added - chat mismatch or own message");
       }
     },
     onConnect: () => {
@@ -427,12 +431,20 @@ export function Chat() {
     chatService?.disconnect();
   });
 
-  // Auto-load chat if coming from profile page
-  const selectedChatId = localStorage.getItem("selectedChatId");
+  // Auto-load chat from URL or localStorage
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlChatId = urlParams.get("chatId");
+  const selectedChatId = urlChatId || localStorage.getItem("selectedChatId");
+  
   if (selectedChatId) {
     const chatId = parseInt(selectedChatId);
     if (chatId) {
-      // Remove from storage to avoid auto-loading next time
+      // Update URL if not already there
+      if (!urlChatId) {
+        const newUrl = `${window.location.pathname}?chatId=${chatId}`;
+        window.history.replaceState({}, "", newUrl);
+      }
+      // Remove from localStorage (URL is now the source of truth)
       localStorage.removeItem("selectedChatId");
       // Load the chat
       setTimeout(() => {

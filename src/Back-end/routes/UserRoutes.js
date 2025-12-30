@@ -171,6 +171,13 @@ async function userRoutes(fastify) {
     controller.getFollowers
   );
 
+  // get following
+  fastify.get(
+    "/users/:id/following",
+    { preHandler: [fastify.authenticate] },
+    controller.getFollowing
+  );
+
   // check if following user
   fastify.get(
     "/users/:id/is-following",

@@ -5,7 +5,9 @@ import {
   getCachedUser,
   loadUserAvatar,
   getFollowers,
+  getFollowing,
   getUserFollowers,
+  getUserFollowing,
   getUserById,
   followUser,
   unfollowUser,
@@ -488,19 +490,16 @@ export function Profile() {
     }
   }
 
-  // Load following count (simplified version without nested loops)
+  // Load following count
   async function loadFollowingCount() {
     try {
+      const following = isOwnProfile 
+        ? await getFollowing() 
+        : await getUserFollowing(displayUser.id);
+        
       const followingCountElement = container.querySelector("#following-count");
       if (followingCountElement) {
-        // Backend doesn't have a getFollowing endpoint, so we track locally
-        const followingData = localStorage.getItem(
-          `following_${displayUser.id}`
-        );
-        const followingCount = followingData
-          ? JSON.parse(followingData).length
-          : 0;
-        followingCountElement.textContent = followingCount.toString();
+        followingCountElement.textContent = following.length.toString();
       }
     } catch (error) {
       logger.error("Error loading following count:", error);
@@ -508,35 +507,6 @@ export function Profile() {
       if (followingCountElement) {
         followingCountElement.textContent = "0";
       }
-    }
-  }
-
-  // Helper function to update following count in localStorage
-  function updateFollowingCount(userId: number, delta: number) {
-    try {
-      const storageKey = `following_${userId}`;
-      const followingData = localStorage.getItem(storageKey);
-      let following: number[] = followingData ? JSON.parse(followingData) : [];
-
-      if (delta > 0 && !following.includes(displayUser.id)) {
-        // Add to following list
-        following.push(displayUser.id);
-      } else if (delta < 0) {
-        // Remove from following list
-        following = following.filter((id) => id !== displayUser.id);
-      }
-
-      localStorage.setItem(storageKey, JSON.stringify(following));
-
-      // If viewing own profile, update the displayed count
-      if (isOwnProfile) {
-        const followingCountEl = container.querySelector("#following-count");
-        if (followingCountEl) {
-          followingCountEl.textContent = following.length.toString();
-        }
-      }
-    } catch (error) {
-      logger.error("Error updating following count:", error);
     }
   }
 
@@ -588,8 +558,8 @@ export function Profile() {
               ).toString();
             }
 
-            // Update following count for current user (decrement)
-            updateFollowingCount(currentUser.id, -1);
+            // Reload following count for current user
+            loadFollowingCount();
           } else {
             await followUser(currentUser.id, displayUser.id);
 
@@ -617,8 +587,8 @@ export function Profile() {
               followersCountEl.textContent = (currentCount + 1).toString();
             }
 
-            // Update following count for current user (increment)
-            updateFollowingCount(currentUser.id, 1);
+            // Reload following count for current user
+            loadFollowingCount();
 
             // Dispatch event to refresh Recent Followers widget on dashboard
             window.dispatchEvent(new CustomEvent("friendAdded"));

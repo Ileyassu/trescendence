@@ -288,6 +288,19 @@ function getFollowers(userId) {
     .all(userId);
 }
 
+function getFollowing(userId) {
+  return db
+    .prepare(
+      `
+		SELECT u.id, u.username
+		FROM users u
+		JOIN followers f ON u.id = f.followed_id
+		WHERE f.follower_id = ?
+	`
+    )
+    .all(userId);
+}
+
 function blockUser(blockerId, blockedId) {
   db.prepare("INSERT INTO block (blocker_id, blocked_id) VALUES (?, ?)").run(
     blockerId,
@@ -392,6 +405,7 @@ module.exports = {
   followUser,
   unfollowUser,
   getFollowers,
+  getFollowing,
   isFollowing,
   blockUser,
   unblockUser,

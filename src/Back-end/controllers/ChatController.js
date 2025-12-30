@@ -81,8 +81,11 @@ async function chatWebSocketHandler(connection, req, fastify) {
 
 	connection.on('message', async (message) => {
 		try {
+			console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Received WebSocket message from user ${userId}${reset}`);
 			const parsed = JSON.parse(message.toString('utf8'));
 			const { chatId, messageText } = parsed;
+			
+			console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Message data - Chat: ${chatId}, Length: ${messageText?.length}${reset}`);
 
 			// Validate chatId (number only)
 			const chatIdValidation = validateChatId(chatId);
@@ -118,10 +121,25 @@ async function chatWebSocketHandler(connection, req, fastify) {
 
 			await ChatService.postMessage(chatIdValidation.value, userId, receiverId, sanitizedMessage);
 			console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Message sent - Chat ID: ${chatIdValidation.value}, From: ${userId}, To: ${receiverId}${reset}`);
+			
+			// Prepare message response
+			const response = { 
+				chatId: chatIdValidation.value, 
+				senderId: userId, 
+				content: sanitizedMessage,
+				timestamp: new Date().toISOString()
+			};
+			
+			// Send to receiver if online
 			if (clients.has(receiverId)) {
-				const response = { chatId: chatIdValidation.value, senderId: userId, content: sanitizedMessage };
 				clients.get(receiverId).send(JSON.stringify(response));
+				console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Message delivered to user ${receiverId}${reset}`);
+			} else {
+				console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User ${receiverId} is offline - message saved to database${reset}`);
 			}
+			
+			// Send confirmation back to sender
+			connection.send(JSON.stringify({ ...response, delivered: true }));
 		} catch (err) {
 			console.error(`${time()} [ERROR] Error handling WebSocket message:`, err);
 			connection.send(JSON.stringify({ error: "Failed to send message" }));

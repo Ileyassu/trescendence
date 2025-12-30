@@ -757,6 +757,91 @@ export async function getUserFollowers(userId: number): Promise<Follower[]> {
   return followersPromise;
 }
 
+export async function getFollowing(): Promise<Follower[]> {
+  const cacheKey = getCacheKey(`/users/me/following`);
+  const cached = getCachedData<Follower[]>(cacheKey);
+  if (cached) return cached;
+
+  const pendingKey = `following_current_user`;
+  const pendingRequest = pendingRequests.get(pendingKey);
+  if (pendingRequest) {
+    return pendingRequest;
+  }
+
+  const endpoint = `/users/me/following`;
+  if (!canMakeRequest(endpoint)) {
+    const expiredCache = apiCache.get(cacheKey);
+    if (expiredCache) return expiredCache.data;
+    return [];
+  }
+
+  const requestPromise = (async () => {
+    try {
+      const userId = localStorage.getItem("userId");
+      const response = await fetch(`${API_URL}/users/${userId}/following`, {
+        method: "GET",
+        headers: getAuthHeaders(),
+      });
+      const data = await handleResponse<Follower[]>(response);
+      setCachedData(cacheKey, data);
+      return data;
+    } finally {
+      pendingRequests.delete(pendingKey);
+    }
+  })();
+
+  pendingRequests.set(pendingKey, requestPromise);
+  return requestPromise;
+}
+
+export async function getUserFollowing(userId: number): Promise<Follower[]> {
+  const cacheKey = getCacheKey(`/users/${userId}/following`);
+  const cached = getCachedData<Follower[]>(cacheKey);
+  if (cached) return cached;
+
+  const pendingKey = `following_user_${userId}`;
+  const pendingRequest = pendingRequests.get(pendingKey);
+  if (pendingRequest) {
+    return pendingRequest;
+  }
+
+  const endpoint = `/users/${userId}/following`;
+  if (!canMakeRequest(endpoint)) {
+    const expiredCache = apiCache.get(cacheKey);
+    if (expiredCache) return expiredCache.data;
+    return [];
+  }
+
+  const followingPromise = (async () => {
+    try {
+      const response = await fetch(`${API_URL}/users/${userId}/following`, {
+        method: "GET",
+        headers: getAuthHeaders(),
+      });
+
+      if (response.status === 429) {
+        logger.warn("Rate limited when fetching following");
+        const expiredCache = apiCache.get(cacheKey);
+        if (expiredCache) return expiredCache.data;
+        return [];
+      }
+
+      const following = await handleResponse<Follower[]>(response);
+      setCachedData(cacheKey, following);
+      return following;
+    } catch (error) {
+      const expiredCache = apiCache.get(cacheKey);
+      if (expiredCache) return expiredCache.data;
+      return [];
+    } finally {
+      pendingRequests.delete(pendingKey);
+    }
+  })();
+
+  pendingRequests.set(pendingKey, followingPromise);
+  return followingPromise;
+}
+
 export async function searchUsers(username: string): Promise<Follower[]> {
   const response = await fetch(
     `${API_URL}/users/search?username=${encodeURIComponent(username)}`,
