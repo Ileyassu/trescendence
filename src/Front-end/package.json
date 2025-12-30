@@ -17,6 +17,9 @@
     "vite": "^7.1.7"
   },
   "dependencies": {
+    "@babylonjs/core": "^7.41.1",
+    "@babylonjs/gui": "^7.41.1",
+    "@babylonjs/inspector": "^7.41.1",
     "lucide": "^0.552.0",
     "lucide-react": "^0.552.0"
   }

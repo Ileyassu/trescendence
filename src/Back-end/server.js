@@ -18,6 +18,7 @@ dotenv.config({ quiet: true });
 
 const UserRoutes = require("./routes/UserRoutes");
 const PongRoutes = require("./routes/PongRoutes");
+const PongWebSocketRoutes = require("./routes/PongWebSocketRoutes");
 const CheckersRoutes = require("./routes/CheckersRoutes");
 const NotificationRoutes = require("./routes/NotificationRoutes");
 const { globalErrorHandler } = require("./utils/errorHandler");
@@ -139,6 +140,7 @@ fastify.register(UserRoutes);
 fastify.register(NotificationRoutes.notificationRoutes);
 fastify.register(NotificationRoutes.notificationWebSocketRoutes);
 fastify.register(PongRoutes);
+fastify.register(PongWebSocketRoutes);
 fastify.register(CheckersRoutes);
 
 // Start server

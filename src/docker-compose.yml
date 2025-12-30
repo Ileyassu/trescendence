@@ -29,26 +29,28 @@ services:
         depends_on:
             - back-end
         restart: always
-    pong-back:
-        build: ./Pong-end/Pong-back
-        ports:
-        - "3001:3001"
-        volumes:
-        - ./Pong-end/Pong-back:/app
-        - /app/node_modules
-        networks:
-            - ft_transcendence
-    pong-front:
-        build: ./Pong-end/Pong-front
-        ports:
-        - "3002:3002"
-        volumes:
-        - ./Pong-end/Pong-front:/usr/share/nginx/html
-        - /app/node_modules
-        depends_on:
-        - pong-back
-        networks:
-            - ft_transcendence
+
+    # Pong services removed - integrated into main backend/frontend
+    # pong-back:
+    #     build: ./Pong-end/Pong-back
+    #     ports:
+    #     - "3001:3001"
+    #     volumes:
+    #     - ./Pong-end/Pong-back:/app
+    #     - /app/node_modules
+    #     networks:
+    #         - ft_transcendence
+    # pong-front:
+    #     build: ./Pong-end/Pong-front
+    #     ports:
+    #     - "3002:3002"
+    #     volumes:
+    #     - ./Pong-end/Pong-front:/usr/share/nginx/html
+    #     - /app/node_modules
+    #     depends_on:
+    #     - pong-back
+    #     networks:
+    #         - ft_transcendence
 
 volumes:
     db_volume:
