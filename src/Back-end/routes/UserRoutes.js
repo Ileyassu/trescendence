@@ -203,7 +203,7 @@ async function userRoutes(fastify) {
     "/users/:id/2fa/setup",
     {
       preHandler: [fastify.authenticate],
-      config: { rateLimit: { max: 3, timeWindow: "5 minutes" } },
+      config: { rateLimit: { max: 20, timeWindow: "5 minutes" } },
     },
     controller.setupTwoFactorAuth
   );
@@ -213,7 +213,7 @@ async function userRoutes(fastify) {
     "/users/:id/2fa/enable",
     {
       preHandler: [fastify.authenticate],
-      config: { rateLimit: { max: 3, timeWindow: "5 minutes" } },
+      config: { rateLimit: { max: 20, timeWindow: "5 minutes" } },
     },
     controller.enableTwoFactorAuth
   );
@@ -223,7 +223,7 @@ async function userRoutes(fastify) {
     "/users/:id/2fa/disable",
     {
       preHandler: [fastify.authenticate],
-      config: { rateLimit: { max: 3, timeWindow: "5 minutes" } },
+      config: { rateLimit: { max: 10, timeWindow: "5 minutes" } },
     },
     controller.disableTwoFactorAuth
   );
@@ -231,7 +231,7 @@ async function userRoutes(fastify) {
   // verify 2FA (no auth needed - this is part of login)
   fastify.post(
     "/users/:id/2fa/verify",
-    { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } },
+    { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     controller.verifyTwoFactorAuth
   );
 }

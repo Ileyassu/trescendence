@@ -9,6 +9,8 @@ import { ProfileSettings } from "./pages/ProfileSettings";
 import { Leaderboard } from "./pages/Leaderboard";
 import { Profile } from "./pages/Profile";
 import { PongGame } from "./pages/PongGame";
+import { Tournaments } from "./pages/Tournaments";
+import { Chat } from "./pages/Chat";
 import { OAuthCallback } from "./components/social Login Icons/AuthCallback";
 import { cleanupBlobUrls } from "./utils/api";
 
@@ -22,7 +24,9 @@ router.addRoute("/dashboard", Dashboard);
 router.addRoute("/profile", Profile);
 router.addRoute("/settings", ProfileSettings);
 router.addRoute("/leaderboard", Leaderboard);
+router.addRoute("/tournaments", Tournaments);
 router.addRoute("/game", PongGame);
+router.addRoute("/chat", Chat);
 router.addRoute("/auth/callback", OAuthCallback);
 router.start();
 

@@ -56,9 +56,28 @@ async function getAllMessagesByChatId(request, reply) {
 	return reply.code(200).send({ messages: messages });
 }
 
-async function chatWebSocketHandler(connection, req) {
-	const userId = req.user.id;
+async function chatWebSocketHandler(connection, req, fastify) {
+	// Verify token from query parameter
+	const token = req.query.token;
+	if (!token) {
+		connection.close(4001, 'Authentication required');
+		console.error(`${time()} [ERROR] WebSocket connection without token`);
+		return;
+	}
+
+	let user;
+	try {
+		user = fastify.jwt.verify(token);
+	} catch (error) {
+		connection.close(4002, 'Invalid token');
+		console.error(`${time()} [ERROR] Invalid WebSocket token:`, error.message);
+		return;
+	}
+
+	const userId = user.id;
 	clients.set(userId, connection);
+
+	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User ${userId} connected to chat WebSocket${reset}`);
 
 	connection.on('message', async (message) => {
 		try {
@@ -111,6 +130,7 @@ async function chatWebSocketHandler(connection, req) {
 
 	connection.on('close', () => {
 		clients.delete(userId);
+		console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User ${userId} disconnected from chat WebSocket${reset}`);
 	});
 }
 

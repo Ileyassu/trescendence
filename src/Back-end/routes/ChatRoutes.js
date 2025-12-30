@@ -11,7 +11,11 @@ async function chatRoutes(fastify) {
 }
 
 async function chatWebSocketRoutes(fastify) {
-	fastify.get("/ws/chat", { websocket: true, preHandler: [fastify.authenticate] }, controller.chatWebSocketHandler);
+	fastify.get(
+		"/ws/chat",
+		{ websocket: true },
+		(connection, req) => controller.chatWebSocketHandler(connection, req, fastify)
+	);
 }
 
 module.exports = { chatRoutes, chatWebSocketRoutes };

@@ -897,12 +897,25 @@ async function setupTwoFactorAuth(request, reply) {
 
   const user = UserService.getUserById(id);
   if (!user) throw NotFoundError("User not found");
-  if (user.two_factor_enabled) throw ValidationError("2FA is already enabled");
+  
+  if (user.two_factor_enabled) {
+    console.log(
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA already enabled for user ID: ${id}, returning existing info${reset}`
+    );
+    // If 2FA is already enabled, return a message instead of throwing error
+    return reply.code(200).send({ 
+      message: "2FA is already enabled for this account",
+      already_enabled: true 
+    });
+  }
 
   // Generate secret and QR code without enabling yet
   const setupData = await UserService.setupTwoFactorAuth(id);
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA setup initiated - User ID: ${id}${reset}`
+  );
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Secret generated: ${setupData.secret}`
   );
   return reply.code(200).send(setupData);
 }
@@ -1000,6 +1013,15 @@ async function verifyTwoFactorAuth(request, reply) {
 
   if (!user.two_factor_enabled || !user.two_factor_secret)
     throw ValidationError("2FA is not enabled for this account");
+
+  // Generate and log the current expected token for debugging
+  const expectedToken = Fa2.generateCurrentToken(user.two_factor_secret);
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} ⚠️  EXPECTED 2FA TOKEN FOR FRONTEND: ${expectedToken}`
+  );
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Token received from frontend: ${twoFactorToken}`
+  );
 
   const isVerified = Fa2.verify2FAToken(user.two_factor_secret, twoFactorToken);
 

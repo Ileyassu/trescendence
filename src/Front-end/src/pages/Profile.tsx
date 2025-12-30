@@ -11,6 +11,7 @@ import {
   unfollowUser,
   isFollowing,
 } from "@/utils/api";
+import { createChat } from "@/utils/chatApi";
 import {
   createElement,
   Github,
@@ -22,6 +23,7 @@ import {
   Target,
   UserPlus,
   UserMinus,
+  MessageCircle,
 } from "lucide";
 
 export function Profile() {
@@ -107,15 +109,27 @@ export function Profile() {
                     >
                       Loading...
                     </h1>
-                    <button
-                      id="profile-action-btn"
-                      class="flex items-center gap-2 px-4 py-2 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-white rounded-lg transition-all duration-300"
-                    >
-                      <span id="action-icon"></span>
-                      <span class="text-sm font-medium" id="action-text">
-                        Loading...
-                      </span>
-                    </button>
+                    <div class="flex items-center gap-3">
+                      {/* Message Button (Only for other users) */}
+                      <button
+                        id="message-user-btn"
+                        class="hidden items-center gap-2 px-4 py-2 bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-400 rounded-lg transition-all duration-300"
+                      >
+                        <span id="message-icon"></span>
+                        <span class="text-sm font-medium">Message</span>
+                      </button>
+                      
+                      {/* Follow/Edit Button */}
+                      <button
+                        id="profile-action-btn"
+                        class="flex items-center gap-2 px-4 py-2 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-white rounded-lg transition-all duration-300"
+                      >
+                        <span id="action-icon"></span>
+                        <span class="text-sm font-medium" id="action-text">
+                          Loading...
+                        </span>
+                      </button>
+                    </div>
                   </div>
 
                   <p id="profile-email" class="text-secondary-text mb-4">
@@ -265,6 +279,15 @@ export function Profile() {
     followingIcon.appendChild(icon);
   }
 
+  const messageIcon = container.querySelector("#message-icon");
+  if (messageIcon) {
+    const icon = createElement(MessageCircle, {
+      size: 16,
+      strokeWidth: 2,
+    });
+    messageIcon.appendChild(icon);
+  }
+
   const trophyIconHeader = container.querySelector("#trophy-icon");
   if (trophyIconHeader) {
     const icon = createElement(Trophy, {
@@ -346,6 +369,7 @@ export function Profile() {
     const actionBtn = container.querySelector("#profile-action-btn");
     const actionIcon = container.querySelector("#action-icon");
     const actionText = container.querySelector("#action-text");
+    const messageBtn = container.querySelector("#message-user-btn");
 
     if (isOwnProfile) {
       // Edit Profile button
@@ -355,7 +379,17 @@ export function Profile() {
         const icon = createElement(Edit2, { size: 16, strokeWidth: 2 });
         actionIcon.appendChild(icon);
       }
+      // Hide message button on own profile
+      if (messageBtn) {
+        messageBtn.classList.add("hidden");
+      }
     } else {
+      // Show message button for other users
+      if (messageBtn) {
+        messageBtn.classList.remove("hidden");
+        messageBtn.classList.add("flex");
+      }
+      
       // Check if already following this user
       const following = await isFollowing(user.id);
 
@@ -726,6 +760,38 @@ export function Profile() {
   };
 
   window.addEventListener("friendAdded", handleFriendUpdate);
+
+  // Message button handler
+  const messageUserBtn = container.querySelector("#message-user-btn");
+  if (messageUserBtn) {
+    messageUserBtn.addEventListener("click", async () => {
+      if (!displayUser || isOwnProfile) return;
+
+      try {
+        // Disable button during request
+        (messageUserBtn as HTMLButtonElement).disabled = true;
+        messageUserBtn.classList.add("opacity-50", "cursor-not-allowed");
+
+        // Create or get chat with this user
+        const chatId = await createChat(currentUser.id, displayUser.id);
+        
+        // Navigate to chat page with the chat ID
+        // Store the chat ID so the chat page can load it
+        localStorage.setItem("selectedChatId", chatId.toString());
+        window.location.href = "/chat";
+      } catch (error) {
+        logger.error("Failed to create chat:", error);
+        showMessage(
+          error instanceof Error ? error.message : "Failed to start chat",
+          true
+        );
+        
+        // Re-enable button
+        (messageUserBtn as HTMLButtonElement).disabled = false;
+        messageUserBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      }
+    });
+  }
 
   // Cleanup event listener when navigating away
   const cleanup = () => {

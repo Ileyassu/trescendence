@@ -64,13 +64,40 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
           return;
         }
         
+        // Handle rate limiting
+        if (response.status === 429) {
+          showError("Too many requests. Please wait a moment and try again.");
+          return;
+        }
+        
         const errorMessage = errorData.message || `Failed to load 2FA setup data (${response.status})`;
         throw new Error(errorMessage);
       }
 
       const data = await response.json();
+      
+      // Check if 2FA is already enabled
+      if (data.already_enabled) {
+        showError("2FA is already enabled for your account. Disable it first to set up again.");
+        // Update localStorage to reflect the correct state
+        const userId = localStorage.getItem("userId");
+        if (userId) {
+          localStorage.setItem(`2fa_enabled_${userId}`, "true");
+        }
+        setTimeout(() => {
+          if (props.onClose) props.onClose();
+          // Optionally refresh the page to sync the UI
+          window.location.reload();
+        }, 2000);
+        return;
+      }
+      
       qrCodeUrl = data.qrCodeUrl;
       secret = data.secret;
+
+      // Debug logging
+      console.log("[2FA Setup] Received secret from API:", secret);
+      console.log("[2FA Setup] QR code URL length:", qrCodeUrl?.length);
 
       // Update the UI
       const qrCodeImg = document.getElementById(
@@ -83,10 +110,11 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
       const secretText = document.getElementById("secret-key");
       if (secretText) {
         secretText.textContent = secret;
+        console.log("[2FA Setup] Secret displayed in UI:", secretText.textContent);
       }
     } catch (error: any) {
       logger.error("Failed to load 2FA setup:", error);
-      showError("Failed to load 2FA setup. Please try again.");
+      showError(error.message || "Failed to load 2FA setup. Please try again.");
     }
   };
 
