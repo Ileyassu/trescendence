@@ -1,6 +1,6 @@
 import { Mesh, MeshBuilder, Scene, StandardMaterial, Color3, Vector3  } from '@babylonjs/core';
 import { AdvancedDynamicTexture, TextBlock } from '@babylonjs/gui/2D';
-class Paddle {     
+class Paddle {
     public paddleMesh: Mesh;
     public score: Mesh | null = null;
     public scoreValue: number = 0;
@@ -15,12 +15,12 @@ class Paddle {
         this.paddleMesh = MeshBuilder.CreateBox('paddle', {width: 1, height: 0.2, depth: 0.01}, this.scene);
         this.paddleMesh.position = position;
         this.paddleMesh.rotate(Vector3.Up(), Math.PI / 2);
-        
+
         const paddleMaterial = new StandardMaterial("paddleMaterial", this.scene);
         paddleMaterial.diffuseColor = Color3.FromHexString("#ff5733");
         this.paddleMesh.material = paddleMaterial;
 
-        this.createUserName(position.x); 
+        this.createUserName(position.x);
         this.createScore(position.x);
     }
 
@@ -39,7 +39,7 @@ class Paddle {
         this.textBlock.text = "0";
         this.textBlock.color = "white";
         this.textBlock.fontSize = 1000; // Use a large font size for sharpness
-        this.textBlock.textWrapping = true; // Allows text to wrap within the plane's boundaries 
+        this.textBlock.textWrapping = true; // Allows text to wrap within the plane's boundaries
         TEXT.addControl(this.textBlock); // Add the control to the texture
     }
     public createUserName(x:number) {
@@ -57,7 +57,7 @@ class Paddle {
         this.textBlock.text = this.user;
         this.textBlock.color = "white";
         this.textBlock.fontSize = 300; // Use a large font size for sharpness
-        this.textBlock.textWrapping = true; // Allows text to wrap within the plane's boundaries 
+        this.textBlock.textWrapping = true; // Allows text to wrap within the plane's boundaries
         TEXT.addControl(this.textBlock); // Add the control to the texture
     }
     public moveUp(distance: number) {
@@ -76,16 +76,16 @@ class Paddle {
     public contlol(keyUp: string, keyDown: string, moveDistance: number) {
         const scene = this.scene;
         const inputMap: { [key: string]: boolean } = {};
-        
+
         window.addEventListener('keydown', (event) => {
             inputMap[event.key] = true;
         });
-        
+
         window.addEventListener('keyup', (event) => {
             inputMap[event.key] = false;
         });
         scene.onBeforeRenderObservable.add(() => {
-            
+
             if (inputMap[keyUp]) {
                 this.moveUp(moveDistance);
             }
@@ -96,12 +96,13 @@ class Paddle {
     }
     public AIconterol(ballPositionZ: Mesh, moveDistance: number) {
         this.scene.onBeforeRenderObservable.add(() => {
-            if (ballPositionZ.position.x> -3  )
+            const Rrror : any = Math.random() * 2;
+            if (ballPositionZ.position.x> -2  )
                     return
-            else if (ballPositionZ.position.z > this.paddleMesh.position.z + 0.5) {
-                this.moveUp(moveDistance);
-            } else if (ballPositionZ.position.z < this.paddleMesh.position.z - 0.5) {
-                this.moveDown(moveDistance);
+            else if (ballPositionZ.position.z > this.paddleMesh.position.z + Rrror) {
+                this.moveUp(moveDistance );
+            } else if (ballPositionZ.position.z < this.paddleMesh.position.z - Rrror) {
+                this.moveDown(moveDistance );
             }
         });
     }
@@ -111,10 +112,10 @@ class Paddle {
             this.textBlock.text = this.scoreValue.toString();
         }
 
-        if (this.scoreValue >= 3) {    
+        if (this.scoreValue >= 3) {
             return true;
-        } 
-        return false;  
+        }
+        return false;
     }
     public getMesh(): Mesh {
         return this.paddleMesh;

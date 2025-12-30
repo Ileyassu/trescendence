@@ -21,9 +21,9 @@ class Game {
         }
         this.canvas = canvas;
         this.engine = new Engine(this.canvas, true);
-        this.scene = new Scene(this.engine);    
+        this.scene = new Scene(this.engine);
         this.camera = new   ArcRotateCamera("ArcRotateCamera", Math.PI / 2, Math.PI / 5, 12, Vector3.Zero(), this.scene);
-        this.camera.attachControl(this.canvas, true);
+        // this.camera.attachControl(this.canvas, true);
         this.camera.setTarget(Vector3.Zero());
         const light = new HemisphericLight('light1', new Vector3(0, 1, 0), this.scene);
         light.intensity = 0.8;
@@ -44,8 +44,8 @@ class Game {
         wallSouth.position.z = 3;
         wallSouth.position.y = 0.1;
 
-        
-        
+
+
         this.leftPaddle = new Paddle(this.scene, new Vector3(5.5, 0.1, 0),this.user1);
         this.rightPaddle = new Paddle(this.scene, new Vector3(-5.5, 0.1, 0), this.user2);
         this.ball = new Ball(this.scene, new Vector3(-0.088, 0.15, 0.0), this.rightPaddle.paddleMesh, this.leftPaddle.paddleMesh);
@@ -67,7 +67,7 @@ class Game {
     }
     public start() {
         this.leftPaddle.contlol('s', 'w', 0.1);
-        this.rightPaddle.AIconterol(this.ball.ballMesh, 0.12); 
+        this.rightPaddle.AIconterol(this.ball.ballMesh, 0.1);
 
         this.ball.aout_move(this.leftPaddle,this.rightPaddle);
     }

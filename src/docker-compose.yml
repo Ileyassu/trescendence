@@ -28,24 +28,24 @@ services:
         depends_on:
             - back-end
         restart: always
-    server_pong:
-        build: ./Pong-end/server_pong
+    pong-back:
+        build: ./Pong-end/Pong-back
         ports:
         - "3001:3001"
         volumes:
-        - ./Pong-end/server_pong:/app
+        - ./Pong-end/Pong-back:/app
         - /app/node_modules
         networks:
             - ft_transcendence
-    game_sbai:
-        build: ./Pong-end/game_sbai
+    pong-front:
+        build: ./Pong-end/Pong-front
         ports:
         - "3002:3002"
         volumes:
-        - ./Pong-end/game_sbai:/usr/share/nginx/html
+        - ./Pong-end/Pong-front:/usr/share/nginx/html
         - /app/node_modules
         depends_on:
-        - server_pong
+        - pong-back
         networks:
             - ft_transcendence
 
