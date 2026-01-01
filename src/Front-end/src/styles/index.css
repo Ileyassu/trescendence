@@ -119,3 +119,79 @@ html {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(to bottom, rgba(0, 217, 255, 0.4) 0%, rgba(0, 143, 179, 0.45) 50%, rgba(0, 217, 255, 0.4) 100%);
 }
+
+/* Custom Cursor Styles */
+* {
+  cursor: url('/media/assets/cursor/normal pointer.cur'), auto;
+}
+
+/* Link and button cursors */
+a, button, [role="button"], .cursor-pointer,
+/* Interactive elements that should have pointer cursor */
+[onclick], [data-slide], .hover\:bg-white\/5, .hover\:bg-white\/10,
+.hover\:bg-white\/20, .hover\:bg-gray-100, .hover\:bg-primary\/50,
+.hover\:scale-105, .hover\:scale-110, .slider-dot,
+/* Dashboard specific interactive elements */
+.hover\:border-primary\/50, .hover\:shadow-lg,
+[class*="hover:bg-"], [class*="hover:border-"],
+[class*="hover:scale-"], [class*="transition-"] {
+  cursor: url('/media/assets/cursor/link select.cur'), pointer !important;
+}
+
+/* Text input and editable areas */
+input[type="text"], input[type="email"], input[type="password"],
+input[type="search"], textarea, [contenteditable="true"] {
+  cursor: url('/media/assets/cursor/black writing.cur'), text;
+}
+
+/* Pen cursor for drawing or creative elements */
+.pen-cursor, canvas, [data-cursor="pen"] {
+  cursor: url('/media/assets/cursor/pen.cur'), crosshair;
+}
+
+/* Help cursor for elements with tooltips or help info */
+[title], [data-tooltip], .help-cursor {
+  cursor: url('/media/assets/cursor/helping cursor.cur'), help;
+}
+
+/* Busy/Loading states */
+.loading, .busy, [aria-busy="true"] {
+  cursor: url('/media/assets/cursor/busy.ani'), wait;
+}
+
+/* Working in background */
+.working-background, [data-loading="background"] {
+  cursor: url('/media/assets/cursor/working in background.ani'), progress;
+}
+
+/* Move cursor for draggable elements */
+[draggable="true"], .draggable, .move-cursor {
+  cursor: url('/media/assets/cursor/move.cur'), move;
+}
+
+/* Resize cursors */
+.resize-horizontal, [data-resize="horizontal"] {
+  cursor: url('/media/assets/cursor/horizontal resize .cur'), ew-resize;
+}
+
+.resize-vertical, [data-resize="vertical"] {
+  cursor: url('/media/assets/cursor/vertical resize.cur'), ns-resize;
+}
+
+.resize-nwse, [data-resize="nwse"] {
+  cursor: url('/media/assets/cursor/resize 1.cur'), nwse-resize;
+}
+
+.resize-nesw, [data-resize="nesw"] {
+  cursor: url('/media/assets/cursor/resize 2.cur'), nesw-resize;
+}
+
+/* Unavailable/Disabled cursor */
+:disabled, [disabled], [aria-disabled="true"], .not-allowed {
+  cursor: url('/media/assets/cursor/unavailable.cur'), not-allowed;
+}
+
+/* Alternate cursor for secondary actions */
+.alternate-cursor, [data-cursor="alternate"] {
+  cursor: url('/media/assets/cursor/alternate cursor.cur'), pointer;
+}
