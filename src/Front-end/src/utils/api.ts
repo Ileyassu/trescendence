@@ -636,13 +636,23 @@ export async function followUser(
     body: JSON.stringify({ followed_id: followedId }),
   });
 
-  // Clear followers cache - use the new cache key that getFollowers uses
+  // Clear all related caches
   apiCache.delete(getCacheKey(`/users/me/followers`));
-  
-  // Clear is-following cache for this specific user
+  apiCache.delete(getCacheKey(`/users/me/following`));
   apiCache.delete(getCacheKey(`/users/${followedId}/is-following`));
-  
-  return handleResponse<{ code: string; message: string }>(response);
+
+  const result = await handleResponse<{ code: string; message: string }>(
+    response
+  );
+
+  // Dispatch global event for all components to update
+  window.dispatchEvent(
+    new CustomEvent("followStateChanged", {
+      detail: { userId: followedId, isFollowing: true },
+    })
+  );
+
+  return result;
 }
 
 export async function unfollowUser(
@@ -655,13 +665,23 @@ export async function unfollowUser(
     body: JSON.stringify({ followed_id: followedId }),
   });
 
-  // Clear followers cache - use the new cache key that getFollowers uses
+  // Clear all related caches
   apiCache.delete(getCacheKey(`/users/me/followers`));
-  
-  // Clear is-following cache for this specific user
+  apiCache.delete(getCacheKey(`/users/me/following`));
   apiCache.delete(getCacheKey(`/users/${followedId}/is-following`));
-  
-  return handleResponse<{ code: string; message: string }>(response);
+
+  const result = await handleResponse<{ code: string; message: string }>(
+    response
+  );
+
+  // Dispatch global event for all components to update
+  window.dispatchEvent(
+    new CustomEvent("followStateChanged", {
+      detail: { userId: followedId, isFollowing: false },
+    })
+  );
+
+  return result;
 }
 
 export async function getFollowers(): Promise<Follower[]> {

@@ -6,13 +6,47 @@ import {
   searchUsers,
   followUser,
   getFollowers,
+  getFollowing,
+  isFollowing as checkIsFollowingAPI,
   getCachedUser,
   type Follower,
 } from "@/utils/api";
 
 export function Header() {
-  // Track users we've followed in this session to prevent duplicates
-  const followedUsersInSession = new Set<number>();
+  // Cache for following status to prevent duplicate API calls
+  const followingCache = new Map<number, boolean>();
+  let followingListLoaded = false;
+
+  // Check if currently following a user
+  async function checkIsFollowing(userId: number): Promise<boolean> {
+    if (followingCache.has(userId)) {
+      return followingCache.get(userId)!;
+    }
+
+    try {
+      const result = await checkIsFollowingAPI(userId);
+      followingCache.set(userId, result);
+      return result;
+    } catch (error) {
+      logger.error("Failed to check following status:", error);
+      return false;
+    }
+  }
+
+  // Load following list on first search
+  async function loadFollowingList() {
+    if (followingListLoaded) return;
+
+    try {
+      const following = await getFollowing();
+      following.forEach((user) => {
+        followingCache.set(user.id, true);
+      });
+      followingListLoaded = true;
+    } catch (error) {
+      logger.error("Failed to load following list:", error);
+    }
+  }
 
   const header = (
     <header class="sticky top-0 z-40 bg-primary-dark/30 backdrop-blur-sm h-20 flex items-center pt-6 px-8">
@@ -140,18 +174,22 @@ export function Header() {
             noResults.textContent = "No users found";
             searchResults.appendChild(noResults);
           } else {
-            users.forEach((user: Follower) => {
+            // Load following list on first search
+            await loadFollowingList();
+
+            users.forEach(async (user: Follower) => {
               // Don't show current user in results
               if (currentUser && user.id === currentUser.id) {
                 return;
               }
 
-              // Check if we've followed this user in this session
-              const isAlreadyFollowing = followedUsersInSession.has(user.id);
+              // Check if we're following this user
+              const isFollowingUser = await checkIsFollowing(user.id);
 
               const userItem = document.createElement("div");
               userItem.className =
                 "flex items-center gap-3 p-3 hover:bg-primary/10 transition-colors cursor-pointer border-b border-white/5 last:border-0";
+              userItem.setAttribute("data-user-id", user.id.toString());
 
               // Avatar
               const avatar = document.createElement("div");
@@ -177,10 +215,10 @@ export function Header() {
               // Follow button - show different state if already following
               const followBtn = document.createElement("button");
 
-              if (isAlreadyFollowing) {
+              if (isFollowingUser) {
                 followBtn.className =
                   "px-4 py-1.5 bg-gray-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
-                followBtn.textContent = "Friends ✓";
+                followBtn.textContent = "Following ✓";
                 followBtn.disabled = true;
               } else {
                 followBtn.className =
@@ -192,13 +230,25 @@ export function Header() {
                   if (!currentUser) return;
 
                   try {
-                    await followUser(currentUser.id, user.id);
-                    // Track that we've followed this user
-                    followedUsersInSession.add(user.id);
+                    const result = await followUser(currentUser.id, user.id);
+
+                    // Check if already following
+                    if (result.message?.includes("Already following")) {
+                      followBtn.textContent = "Following ✓";
+                      followBtn.disabled = true;
+                      followBtn.className =
+                        "px-4 py-1.5 bg-gray-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+                      followingCache.set(user.id, true);
+                      return;
+                    }
+
                     followBtn.textContent = "Followed ✓";
                     followBtn.disabled = true;
                     followBtn.className =
                       "px-4 py-1.5 bg-green-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+
+                    // Update cache
+                    followingCache.set(user.id, true);
 
                     // Update the Recently Added Friends widget without page reload
                     window.dispatchEvent(new CustomEvent("friendAdded"));
@@ -208,12 +258,14 @@ export function Header() {
                     // Check if it's a duplicate friend error
                     if (
                       error.message &&
-                      error.message.includes("UNIQUE constraint")
+                      (error.message.includes("UNIQUE constraint") ||
+                        error.message.includes("Already following"))
                     ) {
-                      followBtn.textContent = "Already Friends";
+                      followBtn.textContent = "Following ✓";
                       followBtn.disabled = true;
                       followBtn.className =
                         "px-4 py-1.5 bg-gray-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+                      followingCache.set(user.id, true);
                     } else {
                       followBtn.textContent = "Failed";
                       followBtn.className =
@@ -255,6 +307,30 @@ export function Header() {
         searchResults.classList.add("hidden");
       }
     });
+
+    // Listen for follow state changes
+    window.addEventListener("followStateChanged", ((event: CustomEvent) => {
+      const { userId, isFollowing } = event.detail;
+      followingCache.set(userId, isFollowing);
+
+      // If search results are visible, update the follow button for this user
+      if (!searchResults.classList.contains("hidden")) {
+        const userItems = searchResults.querySelectorAll("[data-user-id]");
+        userItems.forEach((item) => {
+          if (parseInt(item.getAttribute("data-user-id") || "0") === userId) {
+            const followBtn = item.querySelector("button") as HTMLButtonElement;
+            if (followBtn && !followBtn.disabled) {
+              if (isFollowing) {
+                followBtn.textContent = "Following ✓";
+                followBtn.disabled = true;
+                followBtn.className =
+                  "px-4 py-1.5 bg-gray-500 text-white text-xs font-bold rounded-lg opacity-50 cursor-not-allowed";
+              }
+            }
+          }
+        });
+      }
+    }) as EventListener);
   }
 
   return header;

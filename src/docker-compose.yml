@@ -1,71 +1,73 @@
 services:
-    back-end:
-        build: ./Back-end
-        container_name: back-end
-        ports:
-          - "3000:3000"
-        env_file:
-            - ../.env
-        networks:
-            - ft_transcendence
-        volumes:
-            - db_volume:/db
-            - uploads_volume:/uploads
-            - ./Back-end:/app
-            - /etc/timezone:/etc/timezone:ro
-            - /etc/localtime:/etc/localtime:ro
-            - /app/node_modules
-        restart: always
-    front-end:
-        build: ./Front-end
-        container_name: front-end
-        ports:
-            - "5173:5173"
-        volumes:
-            - ./Front-end:/app
-            - /app/node_modules
-        networks:
-            - ft_transcendence
-        depends_on:
-            - back-end
-        restart: always
+  back-end:
+    build: ./Back-end
+    container_name: back-end
+    ports:
+      - "3000:3000"
+    env_file:
+      - ../.env
+    networks:
+      - ft_transcendence
+    volumes:
+      - db_volume:/db
+      - uploads_volume:/uploads
+      - ./Back-end:/app
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+      - back_node_modules:/app/node_modules
+    restart: always
+  front-end:
+    build: ./Front-end
+    container_name: front-end
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./Front-end:/app
+      - front_node_modules:/app/node_modules
+    networks:
+      - ft_transcendence
+    depends_on:
+      - back-end
+    restart: always
 
-    # Pong services removed - integrated into main backend/frontend
-    # pong-back:
-    #     build: ./Pong-end/Pong-back
-    #     ports:
-    #     - "3001:3001"
-    #     volumes:
-    #     - ./Pong-end/Pong-back:/app
-    #     - /app/node_modules
-    #     networks:
-    #         - ft_transcendence
-    # pong-front:
-    #     build: ./Pong-end/Pong-front
-    #     ports:
-    #     - "3002:3002"
-    #     volumes:
-    #     - ./Pong-end/Pong-front:/usr/share/nginx/html
-    #     - /app/node_modules
-    #     depends_on:
-    #     - pong-back
-    #     networks:
-    #         - ft_transcendence
+  # Pong services removed - integrated into main backend/frontend
+  # pong-back:
+  #     build: ./Pong-end/Pong-back
+  #     ports:
+  #     - "3001:3001"
+  #     volumes:
+  #     - ./Pong-end/Pong-back:/app
+  #     - /app/node_modules
+  #     networks:
+  #         - ft_transcendence
+  # pong-front:
+  #     build: ./Pong-end/Pong-front
+  #     ports:
+  #     - "3002:3002"
+  #     volumes:
+  #     - ./Pong-end/Pong-front:/usr/share/nginx/html
+  #     - /app/node_modules
+  #     depends_on:
+  #     - pong-back
+  #     networks:
+  #         - ft_transcendence
 
 volumes:
-    db_volume:
-        driver: local
-        driver_opts:
-            type: 'none'
-            o: 'bind'
-            device: '~/data/db'
-    uploads_volume:
-        driver: local
-        driver_opts:
-            type: 'none'
-            o: 'bind'
-            device: '~/data/uploads'
+  db_volume:
+    driver: local
+    driver_opts:
+      type: "none"
+      o: "bind"
+      device: "~/data/db"
+  uploads_volume:
+    driver: local
+    driver_opts:
+      type: "none"
+      o: "bind"
+      device: "~/data/uploads"
+  back_node_modules:
+  front_node_modules:
 
 networks:
-    ft_transcendence:
-        driver: bridge
+  ft_transcendence:
+    driver: bridge

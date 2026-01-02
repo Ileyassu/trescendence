@@ -54,12 +54,17 @@ fastify.register(multipart, {
 });
 
 fastify.register(rateLimit, {
-  max: 100,
+  max: 500,
   timeWindow: "1 minute",
   skipOnError: true,
   allowList: (req) => {
-    // Exempt image endpoints from strict rate limiting
-    return req.url.includes("/image");
+    // Exempt image and follower endpoints from strict rate limiting
+    return (
+      req.url.includes("/image") ||
+      req.url.includes("/followers") ||
+      req.url.includes("/following") ||
+      req.url.includes("/is-following")
+    );
   },
 });
 

@@ -120,7 +120,7 @@ export function Profile() {
                         <span id="message-icon"></span>
                         <span class="text-sm font-medium">Message</span>
                       </button>
-                      
+
                       {/* Follow/Edit Button */}
                       <button
                         id="profile-action-btn"
@@ -391,7 +391,7 @@ export function Profile() {
         messageBtn.classList.remove("hidden");
         messageBtn.classList.add("flex");
       }
-      
+
       // Check if already following this user
       const following = await isFollowing(user.id);
 
@@ -437,10 +437,10 @@ export function Profile() {
   async function loadFollowersData() {
     try {
       // Fetch followers for the user whose profile we're viewing
-      const followers = isOwnProfile 
-        ? await getFollowers() 
+      const followers = isOwnProfile
+        ? await getFollowers()
         : await getUserFollowers(displayUser.id);
-        
+
       const followersCount = container.querySelector("#followers-count");
       const followersList = container.querySelector("#followers-list");
 
@@ -493,10 +493,10 @@ export function Profile() {
   // Load following count
   async function loadFollowingCount() {
     try {
-      const following = isOwnProfile 
-        ? await getFollowing() 
+      const following = isOwnProfile
+        ? await getFollowing()
         : await getUserFollowing(displayUser.id);
-        
+
       const followingCountElement = container.querySelector("#following-count");
       if (followingCountElement) {
         followingCountElement.textContent = following.length.toString();
@@ -697,16 +697,16 @@ export function Profile() {
     // Clear the cache and reload followers
     await loadFollowersData();
     await loadFollowingCount(); // Also reload following count
-    
+
     // If viewing another user's profile, also update the follow button state
     if (!isOwnProfile && displayUser) {
       const actionBtn = container.querySelector("#profile-action-btn");
       const actionIcon = container.querySelector("#action-icon");
       const actionText = container.querySelector("#action-text");
-      
+
       try {
         const following = await isFollowing(displayUser.id);
-        
+
         if (actionText) {
           actionText.textContent = following ? "Following" : "Follow";
         }
@@ -718,7 +718,7 @@ export function Profile() {
           });
           actionIcon.appendChild(icon);
         }
-        
+
         // Store follow state on button
         if (actionBtn) {
           (actionBtn as any).__isFollowing = following;
@@ -730,6 +730,41 @@ export function Profile() {
   };
 
   window.addEventListener("friendAdded", handleFriendUpdate);
+
+  // Listen for follow state changes from other components
+  window.addEventListener("followStateChanged", ((event: CustomEvent) => {
+    const { userId, isFollowing: nowFollowing } = event.detail;
+
+    // If this is the profile being viewed, update the follow button
+    if (userId === displayUser.id && !isOwnProfile) {
+      const followBtn = container.querySelector(
+        "#profile-action-btn"
+      ) as HTMLButtonElement;
+      const actionText = container.querySelector("#action-text");
+      const actionIcon = container.querySelector("#action-icon");
+
+      if (followBtn) {
+        (followBtn as any).__isFollowing = nowFollowing;
+      }
+
+      if (actionText) {
+        actionText.textContent = nowFollowing ? "Following" : "Follow";
+      }
+
+      if (actionIcon) {
+        actionIcon.innerHTML = "";
+        const icon = createElement(nowFollowing ? UserMinus : UserPlus, {
+          size: 16,
+          strokeWidth: 2,
+        });
+        actionIcon.appendChild(icon);
+      }
+    }
+
+    // Reload follower/following counts
+    loadFollowersData();
+    loadFollowingCount();
+  }) as EventListener);
 
   // Message button handler
   const messageUserBtn = container.querySelector("#message-user-btn");
@@ -744,7 +779,7 @@ export function Profile() {
 
         // Create or get chat with this user
         const chatId = await createChat(currentUser.id, displayUser.id);
-        
+
         // Navigate to chat page with the chat ID
         // Store the chat ID so the chat page can load it
         localStorage.setItem("selectedChatId", chatId.toString());
@@ -755,7 +790,7 @@ export function Profile() {
           error instanceof Error ? error.message : "Failed to start chat",
           true
         );
-        
+
         // Re-enable button
         (messageUserBtn as HTMLButtonElement).disabled = false;
         messageUserBtn.classList.remove("opacity-50", "cursor-not-allowed");

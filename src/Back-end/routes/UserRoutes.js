@@ -35,14 +35,14 @@ async function userRoutes(fastify) {
   // register new user
   fastify.post(
     "/auth/register",
-    { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } },
+    { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
     controller.createUser
   );
 
   // login user
   fastify.post(
     "/auth/login",
-    { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } },
+    { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
     controller.loginUser
   );
 
@@ -149,7 +149,7 @@ async function userRoutes(fastify) {
     "/users/:id/follow",
     {
       preHandler: [fastify.authenticate],
-      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      config: { rateLimit: { max: 50, timeWindow: "1 minute" } },
     },
     controller.followUser
   );
@@ -159,7 +159,7 @@ async function userRoutes(fastify) {
     "/users/:id/unfollow",
     {
       preHandler: [fastify.authenticate],
-      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      config: { rateLimit: { max: 50, timeWindow: "1 minute" } },
     },
     controller.unfollowUser
   );
@@ -190,7 +190,7 @@ async function userRoutes(fastify) {
     "/users/:id/block",
     {
       preHandler: [fastify.authenticate],
-      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
     },
     controller.blockUser
   );
@@ -200,7 +200,7 @@ async function userRoutes(fastify) {
     "/users/:id/unblock",
     {
       preHandler: [fastify.authenticate],
-      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
     },
     controller.unblockUser
   );

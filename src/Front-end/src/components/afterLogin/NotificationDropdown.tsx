@@ -87,13 +87,6 @@ export function NotificationDropdown() {
         myFollowers = [];
       }
 
-      // Load who I'm following from localStorage
-      const currentUser = getCachedUser();
-      if (currentUser) {
-        const followingData = localStorage.getItem(`following_${currentUser.id}`);
-        myFollowing = followingData ? JSON.parse(followingData) : [];
-      }
-
       renderNotifications();
     } catch (error) {
       logger.error("Failed to load notifications:", error);
@@ -426,11 +419,18 @@ export function NotificationDropdown() {
           // Update my following list in memory and localStorage
           if (!myFollowing.includes(senderId)) {
             myFollowing.push(senderId);
-            const followingData = localStorage.getItem(`following_${currentUser.id}`);
-            const following: number[] = followingData ? JSON.parse(followingData) : [];
+            const followingData = localStorage.getItem(
+              `following_${currentUser.id}`
+            );
+            const following: number[] = followingData
+              ? JSON.parse(followingData)
+              : [];
             if (!following.includes(senderId)) {
               following.push(senderId);
-              localStorage.setItem(`following_${currentUser.id}`, JSON.stringify(following));
+              localStorage.setItem(
+                `following_${currentUser.id}`,
+                JSON.stringify(following)
+              );
             }
           }
 
@@ -493,7 +493,7 @@ export function NotificationDropdown() {
     notificationList.querySelectorAll(".notification-item").forEach((item) => {
       item.addEventListener("click", async (e) => {
         const target = e.target as HTMLElement;
-        
+
         // Check if click is on delete or mark-read button or their children
         if (
           target.closest(".mark-read-btn") ||

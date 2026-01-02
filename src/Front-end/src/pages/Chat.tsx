@@ -2,16 +2,27 @@ import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
 import { createElement, Send, Users, MessageCircle } from "lucide";
 import { logger } from "@/utils/logger";
-import { getCachedUser, getUserById, loadUserAvatar, getFollowers, Follower } from "@/utils/api";
+import {
+  getCachedUser,
+  getUserById,
+  loadUserAvatar,
+  getFollowers,
+  Follower,
+} from "@/utils/api";
 import ChatService, { ChatMessage } from "@/utils/chatService";
-import { getChatMessages, getChatById, Message, createChat } from "@/utils/chatApi";
+import {
+  getChatMessages,
+  getChatById,
+  Message,
+  createChat,
+} from "@/utils/chatApi";
 import { getGlobalChatService } from "@/utils/globalChatService";
 
 export function Chat() {
   const user = getCachedUser();
   if (!user) {
     window.location.href = "/login";
-    return <div></div> as HTMLElement;
+    return (<div></div>) as HTMLElement;
   }
 
   // Disable notifications on global chat service while on chat page
@@ -33,7 +44,10 @@ export function Chat() {
   let followers: Follower[] = [];
 
   // Show toast notification
-  function showToast(message: string, type: "success" | "error" | "info" = "info") {
+  function showToast(
+    message: string,
+    type: "success" | "error" | "info" = "info"
+  ) {
     const toast = document.createElement("div");
     const bgColor =
       type === "success"
@@ -61,20 +75,31 @@ export function Chat() {
     const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
 
     if (diffDays === 0) {
-      return date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+      return date.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
     } else if (diffDays === 1) {
       return "Yesterday";
     } else if (diffDays < 7) {
       return date.toLocaleDateString("en-US", { weekday: "short" });
     } else {
-      return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      return date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      });
     }
   }
 
   // Render a message
-  function renderMessage(msg: Message | ChatMessage, isOwn: boolean): HTMLElement {
-    const content = "message_content" in msg ? msg.message_content : msg.content;
-    const timestamp = "time" in msg ? msg.time : msg.timestamp || new Date().toISOString();
+  function renderMessage(
+    msg: Message | ChatMessage,
+    isOwn: boolean
+  ): HTMLElement {
+    const content =
+      "message_content" in msg ? msg.message_content : msg.content;
+    const timestamp =
+      "time" in msg ? msg.time : msg.timestamp || new Date().toISOString();
 
     return (
       <div class={`flex ${isOwn ? "justify-end" : "justify-start"} mb-4`}>
@@ -86,7 +111,9 @@ export function Chat() {
           }`}
         >
           <p class="text-sm break-words">{content}</p>
-          <span class="text-xs opacity-60 mt-1 block">{formatTime(timestamp)}</span>
+          <span class="text-xs opacity-60 mt-1 block">
+            {formatTime(timestamp)}
+          </span>
         </div>
       </div>
     ) as HTMLElement;
@@ -96,14 +123,20 @@ export function Chat() {
   const container = (
     <div class="flex min-h-screen bg-black">
       {/* Background effects */}
-      <div class="fixed inset-0 overflow-hidden pointer-events-none" style="z-index: 0;">
+      <div
+        class="fixed inset-0 overflow-hidden pointer-events-none"
+        style="z-index: 0;"
+      >
         <div
           class="absolute inset-0"
           style="background-image: linear-gradient(to right, rgba(139, 92, 246, 0.3) 1px, transparent 1px), linear-gradient(to bottom, rgba(139, 92, 246, 0.3) 1px, transparent 1px); background-size: 80px 80px; opacity: 0.2;"
         ></div>
       </div>
 
-      <div class="fixed inset-0 overflow-hidden pointer-events-none" style="z-index: 1;">
+      <div
+        class="fixed inset-0 overflow-hidden pointer-events-none"
+        style="z-index: 1;"
+      >
         <div class="absolute top-0 left-1/4 w-96 h-96 bg-primary/8 rounded-full blur-[140px]"></div>
         <div class="absolute bottom-1/4 right-1/3 w-80 h-80 bg-cyan-500/6 rounded-full blur-[140px]"></div>
       </div>
@@ -114,7 +147,10 @@ export function Chat() {
       </div>
 
       {/* Main content */}
-      <div class="flex-1 flex flex-col" style="position: relative; z-index: 10;">
+      <div
+        class="flex-1 flex flex-col"
+        style="position: relative; z-index: 10;"
+      >
         <Header />
 
         <main class="flex-1 p-8 overflow-hidden">
@@ -135,7 +171,10 @@ export function Chat() {
               {/* Chat List Sidebar */}
               <div class="col-span-4 bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-6 flex flex-col">
                 <div class="flex items-center justify-between mb-6">
-                  <h2 id="chat-list-title" class="text-white text-xl font-bold flex items-center gap-2">
+                  <h2
+                    id="chat-list-title"
+                    class="text-white text-xl font-bold flex items-center gap-2"
+                  >
                     <div id="users-icon"></div>
                     Followers
                   </h2>
@@ -201,10 +240,15 @@ export function Chat() {
                       </div>
                     </div>
                     <div class="flex-1">
-                      <h2 id="chat-header-text" class="text-white text-xl font-bold">
+                      <h2
+                        id="chat-header-text"
+                        class="text-white text-xl font-bold"
+                      >
                         Chat
                       </h2>
-                      <p id="chat-subtitle" class="text-secondary-text text-sm">Offline</p>
+                      <p id="chat-subtitle" class="text-secondary-text text-sm">
+                        Offline
+                      </p>
                     </div>
                   </div>
 
@@ -246,46 +290,53 @@ export function Chat() {
   ) as HTMLElement;
 
   // Now define functions that use container.querySelector (container exists now)
-  
+
   // Load messages for a chat
   async function loadMessages(chatId: number) {
     try {
       logger.log("Loading messages for chat:", chatId);
-      const messagesContainer = container.querySelector("#messages-container") as HTMLElement;
+      const messagesContainer = container.querySelector(
+        "#messages-container"
+      ) as HTMLElement;
       if (!messagesContainer) {
         logger.error("Messages container not found in DOM");
         return;
       }
 
       currentChatId = chatId;
-      
+
       // Update URL to persist chat selection
       const newUrl = `${window.location.pathname}?chatId=${chatId}`;
       window.history.replaceState({}, "", newUrl);
-      
+
       // Fetch chat details to get other user's ID
       const chat = await getChatById(chatId);
       logger.log("Chat details:", chat);
-      const otherUserId = chat.user1_id === user.id ? chat.user2_id : chat.user1_id;
-      
+      const otherUserId =
+        chat.user1_id === user.id ? chat.user2_id : chat.user1_id;
+
       // Fetch other user's info
       const otherUser = await getUserById(otherUserId);
       logger.log("Other user:", otherUser);
-      
+
       // Update header with user info
-      const chatHeader = container.querySelector("#chat-header-text") as HTMLElement;
-      const chatSubtitle = container.querySelector("#chat-subtitle") as HTMLElement;
+      const chatHeader = container.querySelector(
+        "#chat-header-text"
+      ) as HTMLElement;
+      const chatSubtitle = container.querySelector(
+        "#chat-subtitle"
+      ) as HTMLElement;
       const chatAvatar = container.querySelector("#chat-avatar") as HTMLElement;
-      
+
       if (chatHeader && otherUser) {
         chatHeader.textContent = otherUser.username;
       }
-      
+
       if (chatSubtitle) {
-        chatSubtitle.textContent = '';
-        chatSubtitle.className = 'text-sm text-secondary-text';
+        chatSubtitle.textContent = "";
+        chatSubtitle.className = "text-sm text-secondary-text";
       }
-      
+
       // Load and display other user's avatar
       if (chatAvatar && otherUser) {
         const avatarUrl = await loadUserAvatar(otherUser);
@@ -299,7 +350,7 @@ export function Chat() {
           `;
         }
       }
-      
+
       // Fetch messages
       messages = await getChatMessages(chatId);
       logger.log("Messages loaded:", messages.length);
@@ -316,11 +367,13 @@ export function Chat() {
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
       // Show chat area
-      const emptyChatState = container.querySelector("#empty-chat-state") as HTMLElement;
+      const emptyChatState = container.querySelector(
+        "#empty-chat-state"
+      ) as HTMLElement;
       const chatArea = container.querySelector("#chat-area") as HTMLElement;
       if (emptyChatState) emptyChatState.style.display = "none";
       if (chatArea) chatArea.style.display = "flex";
-      
+
       logger.log("Chat loaded successfully");
     } catch (error) {
       logger.error("Failed to load messages:", error);
@@ -385,7 +438,9 @@ export function Chat() {
     // Add click handlers for followers
     chatList.querySelectorAll("[data-follower-id]").forEach((item) => {
       item.addEventListener("click", async () => {
-        const followerId = parseInt((item as HTMLElement).dataset.followerId || "0");
+        const followerId = parseInt(
+          (item as HTMLElement).dataset.followerId || "0"
+        );
         if (followerId) {
           await startChatWithUser(followerId);
         }
@@ -410,11 +465,15 @@ export function Chat() {
 
   // Toggle between followers and chats
   function toggleView(showFollowersView: boolean) {
-    const followersBtn = container.querySelector("#followers-btn") as HTMLElement;
+    const followersBtn = container.querySelector(
+      "#followers-btn"
+    ) as HTMLElement;
     const chatsBtn = container.querySelector("#chats-btn") as HTMLElement;
-    const chatListTitle = container.querySelector("#chat-list-title") as HTMLElement;
+    const chatListTitle = container.querySelector(
+      "#chat-list-title"
+    ) as HTMLElement;
     const chatList = container.querySelector("#chat-list") as HTMLElement;
-    
+
     if (followersBtn && chatsBtn) {
       if (showFollowersView) {
         followersBtn.classList.add("bg-primary/20", "text-primary");
@@ -468,7 +527,9 @@ export function Chat() {
       input.value = "";
 
       // Add message to UI immediately (optimistic update)
-      const messagesContainer = container.querySelector("#messages-container") as HTMLElement;
+      const messagesContainer = container.querySelector(
+        "#messages-container"
+      ) as HTMLElement;
       if (messagesContainer) {
         const tempMessage: ChatMessage = {
           chatId: currentChatId,
@@ -486,7 +547,9 @@ export function Chat() {
   // Add icons
   const messageIcon = container.querySelector("#message-icon");
   if (messageIcon) {
-    messageIcon.appendChild(createElement(MessageCircle, { size: 36, strokeWidth: 2 }));
+    messageIcon.appendChild(
+      createElement(MessageCircle, { size: 36, strokeWidth: 2 })
+    );
   }
 
   const usersIcon = container.querySelector("#users-icon");
@@ -497,7 +560,11 @@ export function Chat() {
   const emptyMessageIcon = container.querySelector("#empty-message-icon");
   if (emptyMessageIcon) {
     emptyMessageIcon.appendChild(
-      createElement(MessageCircle, { size: 48, strokeWidth: 1.5, color: "#8b5cf6" })
+      createElement(MessageCircle, {
+        size: 48,
+        strokeWidth: 1.5,
+        color: "#8b5cf6",
+      })
     );
   }
 
@@ -508,24 +575,35 @@ export function Chat() {
 
   const followersIcon = container.querySelector("#followers-icon");
   if (followersIcon) {
-    followersIcon.appendChild(createElement(Users, { size: 16, strokeWidth: 2 }));
+    followersIcon.appendChild(
+      createElement(Users, { size: 16, strokeWidth: 2 })
+    );
   }
 
   const chatsIcon = container.querySelector("#chats-icon");
   if (chatsIcon) {
-    chatsIcon.appendChild(createElement(MessageCircle, { size: 16, strokeWidth: 2 }));
+    chatsIcon.appendChild(
+      createElement(MessageCircle, { size: 16, strokeWidth: 2 })
+    );
   }
 
   // Initialize chat service
   chatService = new ChatService({
     onMessage: (message) => {
       logger.log("Received message via WebSocket:", message);
-      logger.log("Current chat ID:", currentChatId, "Message chat ID:", message.chatId);
+      logger.log(
+        "Current chat ID:",
+        currentChatId,
+        "Message chat ID:",
+        message.chatId
+      );
 
       // Only add if it's for the current chat AND from another user
       if (message.chatId === currentChatId && message.senderId !== user.id) {
         logger.log("Adding received message to UI");
-        const messagesContainer = container.querySelector("#messages-container") as HTMLElement;
+        const messagesContainer = container.querySelector(
+          "#messages-container"
+        ) as HTMLElement;
         if (messagesContainer) {
           const messageEl = renderMessage(message, false);
           messagesContainer.appendChild(messageEl);
@@ -560,7 +638,9 @@ export function Chat() {
   const sendBtn = container.querySelector("#send-btn");
   sendBtn?.addEventListener("click", sendMessage);
 
-  const messageInput = container.querySelector("#message-input") as HTMLInputElement;
+  const messageInput = container.querySelector(
+    "#message-input"
+  ) as HTMLInputElement;
   messageInput?.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       sendMessage();
@@ -580,10 +660,10 @@ export function Chat() {
 
   // Initialize the page
   logger.log("Chat page initializing, chatId from URL/storage:", initialChatId);
-  
+
   // Load followers immediately (container exists in memory)
   loadFollowers();
-  
+
   // If there's a chat to load, do it after a brief delay
   if (initialChatId) {
     const chatId = parseInt(initialChatId);

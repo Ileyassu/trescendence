@@ -147,11 +147,15 @@ function loginUser(request, reply) {
   try {
     const user = UserService.loginUser(username, password, request.server);
     console.log(
-      `${time()} ${green}${bold}[DEBUG]${reset} ${bold}Login - User ID: ${user.id}, 2FA Enabled: ${user.TwoFAEnabled}${reset}`
+      `${time()} ${green}${bold}[DEBUG]${reset} ${bold}Login - User ID: ${
+        user.id
+      }, 2FA Enabled: ${user.TwoFAEnabled}${reset}`
     );
     if (user.TwoFAEnabled) {
       console.log(
-        `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for user ID: ${user.id}${reset}`
+        `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for user ID: ${
+          user.id
+        }${reset}`
       );
       return reply.send({
         id: user.id,
@@ -233,17 +237,19 @@ async function googleLogin(request, reply) {
     { id: user.id, username: user.username, role: "user" },
     { expiresIn: "7d" }
   );
-  
+
   // Check if 2FA is enabled
   if (user.two_factor_enabled) {
     console.log(
-      `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for Google OAuth user ID: ${user.id}${reset}`
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for Google OAuth user ID: ${
+        user.id
+      }${reset}`
     );
     return reply.redirect(
       `http://localhost:5173/verify-2fa?tempUserId=${user.id}`
     );
   }
-  
+
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
       user.id
@@ -257,42 +263,51 @@ async function googleLogin(request, reply) {
 }
 
 async function intraLogin(request, reply) {
+  let profile;
   try {
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}42 Intra OAuth callback received${reset}`
     );
-    
+
     const token = await request.server[
       "42IntraOAuth2"
     ].getAccessTokenFromAuthorizationCodeFlow(request);
-    
+
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}42 Intra token obtained successfully${reset}`
     );
-    
+
     const res = await fetch("https://api.intra.42.fr/v2/me", {
       headers: {
         Authorization: `Bearer ${token.token.access_token}`,
       },
     });
-    
+
     if (!res.ok) {
       console.error(
-        `${time()} ${red}${bold}[ERROR]${reset} ${bold}Failed to fetch 42 Intra profile: ${res.status} ${res.statusText}${reset}`
+        `${time()} ${red}${bold}[ERROR]${reset} ${bold}Failed to fetch 42 Intra profile: ${
+          res.status
+        } ${res.statusText}${reset}`
       );
-      throw AuthenticationError(`Failed to fetch 42 Intra profile: ${res.status}`);
+      throw AuthenticationError(
+        `Failed to fetch 42 Intra profile: ${res.status}`
+      );
     }
-    
-    const profile = await res.json();
+
+    profile = await res.json();
     console.log(
-      `${time()} ${green}${bold}[INFO]${reset} ${bold}42 Intra profile fetched for user: ${profile.login}${reset}`
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}42 Intra profile fetched for user: ${
+        profile.login
+      }${reset}`
     );
-    
+
     if (!profile.login || !profile.email)
       throw ValidationError("42 Intra account has no login or email");
   } catch (error) {
     console.error(
-      `${time()} ${red}${bold}[ERROR]${reset} ${bold}42 Intra OAuth error: ${error.message}${reset}`
+      `${time()} ${red}${bold}[ERROR]${reset} ${bold}42 Intra OAuth error: ${
+        error.message
+      }${reset}`
     );
     throw error;
   }
@@ -347,17 +362,19 @@ async function intraLogin(request, reply) {
     { id: user.id, username: user.username, role: "user" },
     { expiresIn: "7d" }
   );
-  
+
   // Check if 2FA is enabled
   if (user.two_factor_enabled) {
     console.log(
-      `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for 42 Intra OAuth user ID: ${user.id}${reset}`
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for 42 Intra OAuth user ID: ${
+        user.id
+      }${reset}`
     );
     return reply.redirect(
       `http://localhost:5173/verify-2fa?tempUserId=${user.id}`
     );
   }
-  
+
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
       user.id
@@ -515,17 +532,19 @@ async function githubLogin(request, reply) {
       { id: user.id, username: user.username, role: "user" },
       { expiresIn: "7d" }
     );
-    
+
     // Check if 2FA is enabled
     if (user.two_factor_enabled) {
       console.log(
-        `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for GitHub OAuth user ID: ${user.id}${reset}`
+        `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for GitHub OAuth user ID: ${
+          user.id
+        }${reset}`
       );
       return reply.redirect(
         `http://localhost:5173/verify-2fa?tempUserId=${user.id}`
       );
     }
-    
+
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}User logged in - ID: ${
         user.id
@@ -844,10 +863,10 @@ function unfollowUser(request, reply) {
 function getFollowers(request, reply) {
   // Get the user ID from the route parameter
   const followed_id = parseInt(request.params.id);
-  
+
   const validation = validateUserId(followed_id, "User ID");
   if (!validation.valid) throw ValidationError(validation.error);
-  
+
   const followers = UserService.getFollowers(validation.value);
   return reply.send(followers);
 }
@@ -855,10 +874,10 @@ function getFollowers(request, reply) {
 function getFollowing(request, reply) {
   // Get the user ID from the route parameter
   const follower_id = parseInt(request.params.id);
-  
+
   const validation = validateUserId(follower_id, "User ID");
   if (!validation.valid) throw ValidationError(validation.error);
-  
+
   const following = UserService.getFollowing(validation.value);
   return reply.send(following);
 }
@@ -936,15 +955,15 @@ async function setupTwoFactorAuth(request, reply) {
 
   const user = UserService.getUserById(id);
   if (!user) throw NotFoundError("User not found");
-  
+
   if (user.two_factor_enabled) {
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA already enabled for user ID: ${id}, returning existing info${reset}`
     );
     // If 2FA is already enabled, return a message instead of throwing error
-    return reply.code(200).send({ 
+    return reply.code(200).send({
       message: "2FA is already enabled for this account",
-      already_enabled: true 
+      already_enabled: true,
     });
   }
 
@@ -954,7 +973,9 @@ async function setupTwoFactorAuth(request, reply) {
     `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA setup initiated - User ID: ${id}${reset}`
   );
   console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Secret generated: ${setupData.secret}`
+    `${time()} ${green}${bold}[DEBUG]${reset} Secret generated: ${
+      setupData.secret
+    }`
   );
   return reply.code(200).send(setupData);
 }
@@ -973,32 +994,61 @@ async function enableTwoFactorAuth(request, reply) {
   if (!user) throw NotFoundError("User not found");
   if (user.two_factor_enabled) throw ValidationError("2FA is already enabled");
   if (!user.two_factor_secret)
-    throw ValidationError("Please setup 2FA first by calling /users/:id/2fa/setup");
+    throw ValidationError(
+      "Please setup 2FA first by calling /users/:id/2fa/setup"
+    );
 
   // Debug logging
   const now = new Date();
-  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Verifying 2FA code for user ${id}`);
-  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Server time: ${now.toISOString()} (Unix: ${Math.floor(now.getTime() / 1000)})`);
-  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Secret exists: ${!!user.two_factor_secret}`);
-  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Secret (first 10 chars): ${user.two_factor_secret?.substring(0, 10)}...`);
-  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Code received: ${code}`);
-  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Secret length: ${user.two_factor_secret?.length}`);
-  
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Verifying 2FA code for user ${id}`
+  );
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Server time: ${now.toISOString()} (Unix: ${Math.floor(
+      now.getTime() / 1000
+    )})`
+  );
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Secret exists: ${!!user.two_factor_secret}`
+  );
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Secret (first 10 chars): ${user.two_factor_secret?.substring(
+      0,
+      10
+    )}...`
+  );
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Code received: ${code}`
+  );
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Secret length: ${
+      user.two_factor_secret?.length
+    }`
+  );
+
   // Generate what the current token should be
   const expectedToken = Fa2.generateCurrentToken(user.two_factor_secret);
-  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Expected current token: ${expectedToken}`);
-  
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Expected current token: ${expectedToken}`
+  );
+
   // Try verifying with different time windows
   for (let i = -3; i <= 3; i++) {
-    const testTime = Math.floor(now.getTime() / 1000) + (i * 30);
+    const testTime = Math.floor(now.getTime() / 1000) + i * 30;
     const testToken = Fa2.generateTokenAtTime(user.two_factor_secret, testTime);
-    console.log(`${time()} ${green}${bold}[DEBUG]${reset} Token at ${i * 30}s offset: ${testToken}`);
+    console.log(
+      `${time()} ${green}${bold}[DEBUG]${reset} Token at ${
+        i * 30
+      }s offset: ${testToken}`
+    );
   }
 
   // Verify the code before enabling
   const isValid = Fa2.verify2FAToken(user.two_factor_secret, code);
-  console.log(`${time()} ${green}${bold}[DEBUG]${reset} Verification result: ${isValid}`);
-  
+  console.log(
+    `${time()} ${green}${bold}[DEBUG]${reset} Verification result: ${isValid}`
+  );
+
   if (!isValid) throw AuthenticationError("Invalid verification code");
 
   // Enable 2FA and generate backup codes
@@ -1047,7 +1097,9 @@ async function verifyTwoFactorAuth(request, reply) {
   if (!user) throw NotFoundError("User not found");
 
   console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} User found - 2FA Enabled: ${user.two_factor_enabled}, Has Secret: ${!!user.two_factor_secret}`
+    `${time()} ${green}${bold}[DEBUG]${reset} User found - 2FA Enabled: ${
+      user.two_factor_enabled
+    }, Has Secret: ${!!user.two_factor_secret}`
   );
 
   if (!user.two_factor_enabled || !user.two_factor_secret)
