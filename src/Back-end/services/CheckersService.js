@@ -1,8 +1,8 @@
 const db = require("../db/db_config");
 
-function createMatch(player1Id, player2Id) {
-	const stmt = db.prepare("INSERT INTO checkers_matches (player1_id, player2_id) VALUES (?, ?)");
-	const info = stmt.run(player1Id, player2Id);
+function createMatch(player1Id, player2Id, variant = 'american', gameTimer = 0) {
+	const stmt = db.prepare("INSERT INTO checkers_matches (player1_id, player2_id, variant, game_timer) VALUES (?, ?, ?, ?)");
+	const info = stmt.run(player1Id, player2Id, variant, gameTimer);
 	return getMatchById(info.lastInsertRowid);
 }
 

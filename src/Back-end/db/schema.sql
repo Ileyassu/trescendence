@@ -53,6 +53,8 @@ CREATE TABLE IF NOT EXISTS checkers_matches (
 	player1_id INTEGER NOT NULL,
 	player2_id INTEGER NOT NULL,
 	winner_id INTEGER,
+	variant TEXT DEFAULT 'american',
+	game_timer INTEGER DEFAULT 0,
 	time DATETIME DEFAULT CURRENT_TIMESTAMP,
 	FOREIGN KEY (player1_id) REFERENCES users(id),
 	FOREIGN KEY (player2_id) REFERENCES users(id),

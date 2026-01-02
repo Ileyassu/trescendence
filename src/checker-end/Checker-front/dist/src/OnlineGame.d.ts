@@ -1,0 +1,46 @@
+import { CheckersGame } from './Game.js';
+import { MatchmakingAPI } from './matchmaking/MatchmakingAPI.js';
+import { GameStateManager } from './managers/GameStateManager.js';
+import { GameNetworkSync } from './managers/GameNetworkSync.js';
+import { BackendAPI } from './services/BackendAPI.js';
+export declare class OnlineCheckersGame extends CheckersGame {
+    protected gameStateManager: GameStateManager;
+    protected networkSync: GameNetworkSync;
+    protected matchmakingAPI: MatchmakingAPI | null;
+    protected backendAPI: BackendAPI | null;
+    protected myColor: 'red' | 'blue' | null;
+    protected roomId: string | null;
+    protected isOnlineMode: boolean;
+    protected cameraSetup: boolean;
+    protected isInitialized: boolean;
+    protected piecesSynced: boolean;
+    private localTimerEnabled;
+    private localTimePerPlayer;
+    private backendMatchId;
+    private player1Id;
+    private player2Id;
+    private gameStartTime;
+    private timerMinutesSetting;
+    private static instance;
+    constructor();
+    private checkForOnlineMode;
+    private setupBoardForOnline;
+    private setupOnlineConnection;
+    private setupOnlineEventHandlers;
+    private syncPiecesFromServer;
+    private setupOnlineCamera;
+    protected handlePick(pickedMesh: any): void;
+    private clearSelectionAndMoves;
+    private showValidMoveSquares;
+    private clearValidMoveSquares;
+    private createBackendMatch;
+    private updateBackendWinner;
+    private handleGameEnd;
+    private addResignButton;
+    private addOpponentInfoDisplay;
+    private handleResign;
+    resetGame(): void;
+    protected updateUI(): void;
+}
+export { OnlineCheckersGame as default };
+//# sourceMappingURL=OnlineGame.d.ts.map

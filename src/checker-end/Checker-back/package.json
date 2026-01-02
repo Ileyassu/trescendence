@@ -1,0 +1,32 @@
+{
+  "name": "checker-backend",
+  "version": "1.0.0",
+  "description": "Checkers Game Backend Server",
+  "main": "src/matchmakingServer.js",
+  "type": "module",
+  "scripts": {
+    "start": "node dist/src/matchmakingServer.js",
+    "dev": "tsx watch src/matchmakingServer.ts",
+    "build": "tsc --project tsconfig.server.json"
+  },
+  "keywords": ["checkers", "backend", "matchmaking", "websocket"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fastify/cors": "^9.0.1",
+    "bcrypt": "^6.0.0",
+    "fastify": "^4.26.0",
+    "fastify-socket.io": "^5.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "socket.io": "^4.8.1",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^20.11.0",
+    "@types/uuid": "^9.0.8",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

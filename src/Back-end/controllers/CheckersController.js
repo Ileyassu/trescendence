@@ -10,9 +10,17 @@ const bold = '\x1b[1m';
 async function createMatch(request, reply) {
 	const player1Id = request.body.player1Id;
 	const player2Id = request.body.player2Id;
+	const variant = request.body.variant || 'american';
+	const gameTimer = request.body.gameTimer || 0;
 
 	if (!player1Id || !player2Id)
 		throw ValidationError("player1Id and player2Id are required");
+
+	// Validate variant
+	const validVariants = ['american', 'international', 'turkish'];
+	if (!validVariants.includes(variant)) {
+		throw ValidationError("Variant must be 'american', 'international', or 'turkish'");
+	}
 
 	// Validate both player IDs (must be numbers)
 	const player1Validation = validateUserId(player1Id, 'player1Id');
@@ -28,8 +36,8 @@ async function createMatch(request, reply) {
 		throw ValidationError("Cannot create match with yourself");
 	}
 
-	const match = await CheckersService.createMatch(player1Validation.value, player2Validation.value);
-	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Checkers match created - Match ID: ${match.id}, Player1: ${player1Validation.value}, Player2: ${player2Validation.value}${reset}`);
+	const match = await CheckersService.createMatch(player1Validation.value, player2Validation.value, variant, gameTimer);
+	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Checkers match created - Match ID: ${match.id}, Variant: ${variant}, Timer: ${gameTimer}min, Player1: ${player1Validation.value}, Player2: ${player2Validation.value}${reset}`);
 	return reply.code(201).send({ match: match });
 }
 
