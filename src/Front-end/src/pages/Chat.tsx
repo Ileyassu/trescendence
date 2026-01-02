@@ -106,7 +106,7 @@ export function Chat() {
 
     // Check if this is a challenge message
     if (content && content.includes("CHALLENGE:")) {
-      const gameType = content.includes("CHALLENGE:pong") ? "pong" : "checkers";
+      const gameType = content.includes("CHALLENGE: pong") ? "pong" : "checkers";
       const gameIcon = gameType === "pong" ? "🎮" : "♟️";
       const gameLabel = gameType === "pong" ? "Pong" : "Checkers";
 
@@ -296,12 +296,13 @@ export function Chat() {
                   {/* Message Input */}
                   <div class="p-6 border-t border-white/10">
                     <div class="flex gap-3">
-                      <button
+                        <button
                         id="challenge-btn"
-                        class="px-4 py-3 bg-secondary hover:bg-secondary-light rounded-xl text-white font-semibold transition-all flex items-center gap-2"
-                      >
-                        ⚔️ Challenge
-                      </button>
+                        class="px-4 py-3 bg-green-500 hover:bg-blue-400 text-white font-semibold rounded-xl transition-all duration-300 flex items-center gap-2 group"
+                        style="background: linear-gradient(to right, rgba(175, 37, 210, 1), rgba(34, 170, 197, 1)); transition: all 0.3s ease;"
+                        >
+                        <span id="challenge-emoji" class="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-300">⚔️</span> CHALLENGE
+                        </button>
                       <input
                         id="message-input"
                         type="text"
