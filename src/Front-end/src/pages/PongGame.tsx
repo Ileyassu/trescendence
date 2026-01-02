@@ -2,6 +2,7 @@ import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
 import { logger } from "@/utils/logger";
 import { createElement, Gamepad2, Users, Bot, ArrowLeft } from "lucide";
+import { getCachedUser } from "@/utils/api";
 import { GameScene } from "@/pong/shared/GameScene";
 import { LocalGame } from "@/pong/modes/LocalGame";
 import { AIGame } from "@/pong/modes/AIGame";
@@ -294,8 +295,7 @@ export function PongGame() {
       const player1 = player1Name || "Player 1";
       const player2 = player2Name || "Player 2";
 
-      const { requireAuth } = await import("@/requiredAuth");
-      const user = await requireAuth();
+      const user = getCachedUser();
 
       // Create a match record (using logged-in user as both players for local game)
       const { createPongMatch, updatePongMatchScore } = await import(
@@ -339,8 +339,7 @@ export function PongGame() {
       gameTitle.textContent = "vs AI";
       gameStatus.textContent = "Use WASD or Arrow Keys to play";
 
-      const { requireAuth } = await import("@/requiredAuth");
-      const user = await requireAuth();
+      const user = getCachedUser();
 
       if (!user) {
         gameStatus.textContent = "Error: Not authenticated";
@@ -386,8 +385,7 @@ export function PongGame() {
       gameTitle.textContent = "Online Multiplayer";
       gameStatus.textContent = "Waiting for opponent...";
 
-      const { requireAuth } = await import("@/requiredAuth");
-      const user = await requireAuth();
+      const user = getCachedUser();
 
       currentGame = new RemoteClient(
         gameScene.scene,
@@ -428,6 +426,24 @@ export function PongGame() {
   btnAI.addEventListener("click", () => startGame("ai"));
   btnRemote.addEventListener("click", () => startGame("remote"));
   btnBack.addEventListener("click", backToMenu);
+
+  // Check for pending challenge from chat
+  const pendingChallenge = sessionStorage.getItem("pendingGameChallenge");
+  if (pendingChallenge) {
+    try {
+      const gameData = JSON.parse(pendingChallenge);
+      sessionStorage.removeItem("pendingGameChallenge");
+      
+      if (gameData.startImmediately && gameData.mode) {
+        // Start the game immediately with remote mode
+        setTimeout(() => {
+          startGame("remote");
+        }, 500);
+      }
+    } catch (error) {
+      logger.error("Failed to parse pending challenge:", error);
+    }
+  }
 
   btnStartLocal.addEventListener("click", () => {
     const p1 = player1Input.value.trim() || "Player 1";
