@@ -91,7 +91,7 @@ export function ProfileIcon() {
   // Menu items data
   const menuItems = [
     { icon: User, label: "My Profile", href: "/profile" },
-    { icon: Mail, label: "Messages", href: "/messages" },
+    { icon: Mail, label: "Messages", href: "/chat" },
     { icon: Settings, label: "Settings", href: "/settings" },
   ];
 

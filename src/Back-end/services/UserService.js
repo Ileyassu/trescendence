@@ -12,7 +12,11 @@ const {
 function getAllUsers() {
   return db
     .prepare(
+<<<<<<< HEAD
       "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, checkers_matches_played, checkers_matches_won, scores_count, image_url FROM users"
+=======
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, image_url FROM users"
+>>>>>>> c0d9462 (wewe push push chat)
     )
     .all();
 }
@@ -20,7 +24,11 @@ function getAllUsers() {
 function getUserById(id) {
   return db
     .prepare(
+<<<<<<< HEAD
       "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, checkers_matches_played, checkers_matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
+=======
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
+>>>>>>> c0d9462 (wewe push push chat)
     )
     .get(id);
 }
@@ -28,7 +36,11 @@ function getUserById(id) {
 function getUserByUsername(username) {
   return db
     .prepare(
+<<<<<<< HEAD
       "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, checkers_matches_played, checkers_matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
+=======
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
+>>>>>>> c0d9462 (wewe push push chat)
     )
     .get(username);
 }
@@ -36,7 +48,11 @@ function getUserByUsername(username) {
 function getUserByEmail(email) {
   return db
     .prepare(
+<<<<<<< HEAD
       "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, checkers_matches_played, checkers_matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE email = ?"
+=======
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE email = ?"
+>>>>>>> c0d9462 (wewe push push chat)
     )
     .get(email);
 }
