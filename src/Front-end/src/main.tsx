@@ -13,6 +13,7 @@ import { Tournaments } from "./pages/Tournaments";
 import { Chat } from "./pages/Chat";
 import { OAuthCallback } from "./components/social Login Icons/AuthCallback";
 import { cleanupBlobUrls } from "./utils/api";
+import { checkAndInitChatService, disconnectGlobalChatService } from "./utils/globalChatService";
 
 const router = new Router("app");
 router.addRoute("/", HomePage);
@@ -30,7 +31,16 @@ router.addRoute("/chat", Chat);
 router.addRoute("/auth/callback", OAuthCallback);
 router.start();
 
+// Initialize global chat service for notifications (if authenticated)
+checkAndInitChatService();
+
+// Re-check on route changes (in case user logs in)
+window.addEventListener("popstate", () => {
+  checkAndInitChatService();
+});
+
 // Cleanup blob URLs when page unloads (browser tab close, navigation away, etc.)
 window.addEventListener("beforeunload", () => {
   cleanupBlobUrls();
+  disconnectGlobalChatService();
 });

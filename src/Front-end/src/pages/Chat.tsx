@@ -1,10 +1,11 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
-import { createElement, Send, Users, MessageCircle, Search } from "lucide";
+import { createElement, Send, Users, MessageCircle } from "lucide";
 import { logger } from "@/utils/logger";
-import { getCachedUser, getUserById, loadUserAvatar } from "@/utils/api";
+import { getCachedUser, getUserById, loadUserAvatar, getFollowers, Follower } from "@/utils/api";
 import ChatService, { ChatMessage } from "@/utils/chatService";
-import { getChatMessages, getChatById, Message } from "@/utils/chatApi";
+import { getChatMessages, getChatById, Message, createChat } from "@/utils/chatApi";
+import { getGlobalChatService } from "@/utils/globalChatService";
 
 export function Chat() {
   const user = getCachedUser();
@@ -13,9 +14,23 @@ export function Chat() {
     return <div></div> as HTMLElement;
   }
 
+  // Disable notifications on global chat service while on chat page
+  const globalChat = getGlobalChatService();
+  if (globalChat) {
+    globalChat.setNotificationsEnabled(false);
+  }
+
+  // Re-enable notifications when leaving chat page
+  window.addEventListener("beforeunload", () => {
+    if (globalChat) {
+      globalChat.setNotificationsEnabled(true);
+    }
+  });
+
   let chatService: ChatService | null = null;
   let currentChatId: number | null = null;
   let messages: Message[] = [];
+  let followers: Follower[] = [];
 
   // Show toast notification
   function showToast(message: string, type: "success" | "error" | "info" = "info") {
@@ -77,119 +92,7 @@ export function Chat() {
     ) as HTMLElement;
   }
 
-  // Load messages for a chat
-  async function loadMessages(chatId: number) {
-    try {
-      const container = document.getElementById("messages-container");
-      if (!container) return;
-
-      currentChatId = chatId;
-      
-      // Update URL to persist chat selection
-      const newUrl = `${window.location.pathname}?chatId=${chatId}`;
-      window.history.replaceState({}, "", newUrl);
-      
-      // Fetch chat details to get other user's ID
-      const chat = await getChatById(chatId);
-      const otherUserId = chat.user1_id === user.id ? chat.user2_id : chat.user1_id;
-      
-      // Fetch other user's info
-      const otherUser = await getUserById(otherUserId);
-      
-      // Update header with user info
-      const chatHeader = document.getElementById("chat-header-text");
-      const chatSubtitle = document.getElementById("chat-subtitle");
-      const chatAvatar = document.getElementById("chat-avatar");
-      
-      if (chatHeader && otherUser) {
-        chatHeader.textContent = otherUser.username;
-      }
-      
-      if (chatSubtitle) {
-        // Remove online status for now - not implemented on backend
-        chatSubtitle.textContent = '';
-        chatSubtitle.className = 'text-sm text-secondary-text';
-      }
-      
-      // Load and display other user's avatar
-      if (chatAvatar && otherUser) {
-        const avatarUrl = await loadUserAvatar(otherUser);
-        if (avatarUrl) {
-          chatAvatar.innerHTML = `<img src="${avatarUrl}" alt="${otherUser.username}" class="w-10 h-10 rounded-full object-cover" />`;
-        } else {
-          chatAvatar.innerHTML = `
-            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
-              ${otherUser.username[0].toUpperCase()}
-            </div>
-          `;
-        }
-      }
-      
-      // Log user online status for debugging
-      logger.log(`Other user (${otherUser?.username}) online status:`, otherUser?.is_online);
-      
-      // Fetch messages
-      messages = await getChatMessages(chatId);
-
-      // Clear and render messages
-      container.innerHTML = "";
-      messages.forEach((msg) => {
-        const isOwn = msg.sender_id === user.id;
-        const messageEl = renderMessage(msg, isOwn);
-        container.appendChild(messageEl);
-      });
-
-      // Scroll to bottom
-      container.scrollTop = container.scrollHeight;
-
-      // Show chat area
-      const emptyChatState = document.getElementById("empty-chat-state");
-      const chatArea = document.getElementById("chat-area");
-      if (emptyChatState) emptyChatState.style.display = "none";
-      if (chatArea) chatArea.style.display = "flex";
-    } catch (error) {
-      logger.error("Failed to load messages:", error);
-      showToast("Failed to load messages", "error");
-    }
-  }
-
-  // Send message
-  function sendMessage() {
-    if (!currentChatId || !chatService) return;
-
-    const input = document.getElementById("message-input") as HTMLInputElement;
-    if (!input) return;
-
-    const messageText = input.value.trim();
-    if (!messageText) return;
-
-    if (messageText.length > 500) {
-      showToast("Message too long (max 500 characters)", "error");
-      return;
-    }
-
-    // Send via WebSocket
-    const sent = chatService.sendMessage(currentChatId, messageText);
-    if (sent) {
-      // Clear input
-      input.value = "";
-
-      // Add message to UI immediately (optimistic update)
-      const container = document.getElementById("messages-container");
-      if (container) {
-        const tempMessage: ChatMessage = {
-          chatId: currentChatId,
-          senderId: user.id,
-          content: messageText,
-          timestamp: new Date().toISOString(),
-        };
-        const messageEl = renderMessage(tempMessage, true);
-        container.appendChild(messageEl);
-        container.scrollTop = container.scrollHeight;
-      }
-    }
-  }
-
+  // Build the container first
   const container = (
     <div class="flex min-h-screen bg-black">
       {/* Background effects */}
@@ -232,27 +135,39 @@ export function Chat() {
               {/* Chat List Sidebar */}
               <div class="col-span-4 bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-6 flex flex-col">
                 <div class="flex items-center justify-between mb-6">
-                  <h2 class="text-white text-xl font-bold flex items-center gap-2">
+                  <h2 id="chat-list-title" class="text-white text-xl font-bold flex items-center gap-2">
                     <div id="users-icon"></div>
-                    Chats
+                    Followers
                   </h2>
-                  <button class="text-primary hover:text-primary-light transition-colors">
-                    <div id="search-icon"></div>
+                </div>
+
+                {/* Toggle Buttons */}
+                <div class="mb-4 flex gap-2 p-1 bg-black/40 rounded-lg">
+                  <button
+                    id="followers-btn"
+                    class="flex-1 px-4 py-2 rounded-md text-sm font-medium transition-all bg-primary/20 text-primary"
+                  >
+                    <div class="flex items-center justify-center gap-2">
+                      <div id="followers-icon" class="inline-flex"></div>
+                      Followers
+                    </div>
+                  </button>
+                  <button
+                    id="chats-btn"
+                    class="flex-1 px-4 py-2 rounded-md text-sm font-medium transition-all text-secondary-text"
+                  >
+                    <div class="flex items-center justify-center gap-2">
+                      <div id="chats-icon" class="inline-flex"></div>
+                      Chats
+                    </div>
                   </button>
                 </div>
 
-                {/* Search */}
-                <div class="mb-4">
-                  <input
-                    type="text"
-                    placeholder="Search chats..."
-                    class="w-full px-4 py-2 bg-black/40 border border-white/10 rounded-lg text-white placeholder-secondary-text focus:outline-none focus:border-primary/50 transition-colors text-sm"
-                  />
-                </div>
-
-                {/* Chat List */}
+                {/* Chat/Followers List */}
                 <div class="flex-1 overflow-y-auto space-y-2" id="chat-list">
-                  {/* Chat items will be dynamically loaded here */}
+                  <div class="text-center py-8 text-secondary-text">
+                    <p class="text-sm">Loading...</p>
+                  </div>
                 </div>
               </div>
 
@@ -330,6 +245,244 @@ export function Chat() {
     </div>
   ) as HTMLElement;
 
+  // Now define functions that use container.querySelector (container exists now)
+  
+  // Load messages for a chat
+  async function loadMessages(chatId: number) {
+    try {
+      logger.log("Loading messages for chat:", chatId);
+      const messagesContainer = container.querySelector("#messages-container") as HTMLElement;
+      if (!messagesContainer) {
+        logger.error("Messages container not found in DOM");
+        return;
+      }
+
+      currentChatId = chatId;
+      
+      // Update URL to persist chat selection
+      const newUrl = `${window.location.pathname}?chatId=${chatId}`;
+      window.history.replaceState({}, "", newUrl);
+      
+      // Fetch chat details to get other user's ID
+      const chat = await getChatById(chatId);
+      logger.log("Chat details:", chat);
+      const otherUserId = chat.user1_id === user.id ? chat.user2_id : chat.user1_id;
+      
+      // Fetch other user's info
+      const otherUser = await getUserById(otherUserId);
+      logger.log("Other user:", otherUser);
+      
+      // Update header with user info
+      const chatHeader = container.querySelector("#chat-header-text") as HTMLElement;
+      const chatSubtitle = container.querySelector("#chat-subtitle") as HTMLElement;
+      const chatAvatar = container.querySelector("#chat-avatar") as HTMLElement;
+      
+      if (chatHeader && otherUser) {
+        chatHeader.textContent = otherUser.username;
+      }
+      
+      if (chatSubtitle) {
+        chatSubtitle.textContent = '';
+        chatSubtitle.className = 'text-sm text-secondary-text';
+      }
+      
+      // Load and display other user's avatar
+      if (chatAvatar && otherUser) {
+        const avatarUrl = await loadUserAvatar(otherUser);
+        if (avatarUrl) {
+          chatAvatar.innerHTML = `<img src="${avatarUrl}" alt="${otherUser.username}" class="w-10 h-10 rounded-full object-cover" />`;
+        } else {
+          chatAvatar.innerHTML = `
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
+              ${otherUser.username[0].toUpperCase()}
+            </div>
+          `;
+        }
+      }
+      
+      // Fetch messages
+      messages = await getChatMessages(chatId);
+      logger.log("Messages loaded:", messages.length);
+
+      // Clear and render messages
+      messagesContainer.innerHTML = "";
+      messages.forEach((msg) => {
+        const isOwn = msg.sender_id === user.id;
+        const messageEl = renderMessage(msg, isOwn);
+        messagesContainer.appendChild(messageEl);
+      });
+
+      // Scroll to bottom
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+      // Show chat area
+      const emptyChatState = container.querySelector("#empty-chat-state") as HTMLElement;
+      const chatArea = container.querySelector("#chat-area") as HTMLElement;
+      if (emptyChatState) emptyChatState.style.display = "none";
+      if (chatArea) chatArea.style.display = "flex";
+      
+      logger.log("Chat loaded successfully");
+    } catch (error) {
+      logger.error("Failed to load messages:", error);
+      showToast("Failed to load messages", "error");
+    }
+  }
+
+  // Load followers
+  async function loadFollowers() {
+    try {
+      logger.log("Loading followers...");
+      followers = await getFollowers();
+      logger.log("Followers loaded:", followers.length, followers);
+      renderFollowersList();
+    } catch (error) {
+      logger.error("Failed to load followers:", error);
+      showToast("Failed to load followers", "error");
+    }
+  }
+
+  // Render followers list
+  function renderFollowersList() {
+    const chatList = container.querySelector("#chat-list") as HTMLElement;
+    if (!chatList) {
+      logger.error("Chat list element not found");
+      return;
+    }
+
+    logger.log("Rendering followers list, count:", followers.length);
+
+    if (followers.length === 0) {
+      chatList.innerHTML = `
+        <div class="text-center py-8 text-secondary-text">
+          <p class="text-sm">No followers yet</p>
+          <p class="text-xs mt-2">Follow people from the search bar to chat with them</p>
+        </div>
+      `;
+      return;
+    }
+
+    chatList.innerHTML = followers
+      .map((follower) => {
+        return `
+          <div 
+            class="p-4 rounded-lg bg-black/20 hover:bg-black/40 cursor-pointer transition-all border border-transparent hover:border-primary/30"
+            data-follower-id="${follower.id}"
+          >
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
+                ${follower.username[0].toUpperCase()}
+              </div>
+              <div class="flex-1">
+                <p class="text-white font-semibold">${follower.username}</p>
+                <p class="text-secondary-text text-xs">Click to start chat</p>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    // Add click handlers for followers
+    chatList.querySelectorAll("[data-follower-id]").forEach((item) => {
+      item.addEventListener("click", async () => {
+        const followerId = parseInt((item as HTMLElement).dataset.followerId || "0");
+        if (followerId) {
+          await startChatWithUser(followerId);
+        }
+      });
+    });
+  }
+
+  // Start a chat with a user
+  async function startChatWithUser(otherUserId: number) {
+    try {
+      logger.log("Starting chat with user:", otherUserId);
+      showToast("Creating chat...", "info");
+      const chatId = await createChat(user.id, otherUserId);
+      logger.log("Chat created with ID:", chatId);
+      await loadMessages(chatId);
+      showToast("Chat ready!", "success");
+    } catch (error) {
+      logger.error("Failed to create chat:", error);
+      showToast("Failed to create chat", "error");
+    }
+  }
+
+  // Toggle between followers and chats
+  function toggleView(showFollowersView: boolean) {
+    const followersBtn = container.querySelector("#followers-btn") as HTMLElement;
+    const chatsBtn = container.querySelector("#chats-btn") as HTMLElement;
+    const chatListTitle = container.querySelector("#chat-list-title") as HTMLElement;
+    const chatList = container.querySelector("#chat-list") as HTMLElement;
+    
+    if (followersBtn && chatsBtn) {
+      if (showFollowersView) {
+        followersBtn.classList.add("bg-primary/20", "text-primary");
+        followersBtn.classList.remove("text-secondary-text");
+        chatsBtn.classList.remove("bg-primary/20", "text-primary");
+        chatsBtn.classList.add("text-secondary-text");
+        if (chatListTitle) chatListTitle.textContent = "Followers";
+        loadFollowers();
+      } else {
+        chatsBtn.classList.add("bg-primary/20", "text-primary");
+        chatsBtn.classList.remove("text-secondary-text");
+        followersBtn.classList.remove("bg-primary/20", "text-primary");
+        followersBtn.classList.add("text-secondary-text");
+        if (chatListTitle) chatListTitle.textContent = "Chats";
+        if (chatList) {
+          chatList.innerHTML = `
+            <div class="text-center py-8 text-secondary-text">
+              <p class="text-sm">No chats yet</p>
+              <p class="text-xs mt-2">Start a conversation from the Followers tab</p>
+            </div>
+          `;
+        }
+      }
+    }
+  }
+
+  // Send message
+  function sendMessage() {
+    if (!currentChatId || !chatService) {
+      logger.error("Cannot send: no chat selected or service not ready");
+      return;
+    }
+
+    const input = container.querySelector("#message-input") as HTMLInputElement;
+    if (!input) return;
+
+    const messageText = input.value.trim();
+    if (!messageText) return;
+
+    if (messageText.length > 500) {
+      showToast("Message too long (max 500 characters)", "error");
+      return;
+    }
+
+    logger.log("Sending message:", messageText);
+
+    // Send via WebSocket
+    const sent = chatService.sendMessage(currentChatId, messageText);
+    if (sent) {
+      // Clear input
+      input.value = "";
+
+      // Add message to UI immediately (optimistic update)
+      const messagesContainer = container.querySelector("#messages-container") as HTMLElement;
+      if (messagesContainer) {
+        const tempMessage: ChatMessage = {
+          chatId: currentChatId,
+          senderId: user.id,
+          content: messageText,
+          timestamp: new Date().toISOString(),
+        };
+        const messageEl = renderMessage(tempMessage, true);
+        messagesContainer.appendChild(messageEl);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+    }
+  }
+
   // Add icons
   const messageIcon = container.querySelector("#message-icon");
   if (messageIcon) {
@@ -339,11 +492,6 @@ export function Chat() {
   const usersIcon = container.querySelector("#users-icon");
   if (usersIcon) {
     usersIcon.appendChild(createElement(Users, { size: 20, strokeWidth: 2 }));
-  }
-
-  const searchIcon = container.querySelector("#search-icon");
-  if (searchIcon) {
-    searchIcon.appendChild(createElement(Search, { size: 20, strokeWidth: 2 }));
   }
 
   const emptyMessageIcon = container.querySelector("#empty-message-icon");
@@ -358,51 +506,57 @@ export function Chat() {
     sendIcon.appendChild(createElement(Send, { size: 18, strokeWidth: 2 }));
   }
 
+  const followersIcon = container.querySelector("#followers-icon");
+  if (followersIcon) {
+    followersIcon.appendChild(createElement(Users, { size: 16, strokeWidth: 2 }));
+  }
+
+  const chatsIcon = container.querySelector("#chats-icon");
+  if (chatsIcon) {
+    chatsIcon.appendChild(createElement(MessageCircle, { size: 16, strokeWidth: 2 }));
+  }
+
   // Initialize chat service
   chatService = new ChatService({
     onMessage: (message) => {
-      logger.log("Received message:", message);
-      logger.log("Current chat ID:", currentChatId);
-      logger.log("Message sender ID:", message.senderId);
-      logger.log("Current user ID:", user.id);
+      logger.log("Received message via WebSocket:", message);
+      logger.log("Current chat ID:", currentChatId, "Message chat ID:", message.chatId);
 
       // Only add if it's for the current chat AND from another user
-      // (sender already has optimistic update)
       if (message.chatId === currentChatId && message.senderId !== user.id) {
-        logger.log("Adding message to UI");
-        const container = document.getElementById("messages-container");
-        if (container) {
+        logger.log("Adding received message to UI");
+        const messagesContainer = container.querySelector("#messages-container") as HTMLElement;
+        if (messagesContainer) {
           const messageEl = renderMessage(message, false);
-          container.appendChild(messageEl);
-          container.scrollTop = container.scrollHeight;
-        } else {
-          logger.error("Messages container not found!");
+          messagesContainer.appendChild(messageEl);
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
         }
       } else if (message.senderId !== user.id && currentChatId === null) {
-        // If no chat is loaded, auto-load the chat with the new message
         logger.log("No chat loaded - auto-loading chat", message.chatId);
         loadMessages(message.chatId);
-      } else {
-        logger.log("Message not added - chat mismatch or own message");
       }
     },
     onConnect: () => {
-      logger.log("Chat connected");
-      showToast("Connected to chat", "success");
+      logger.log("Chat WebSocket connected");
     },
     onDisconnect: () => {
-      logger.log("Chat disconnected");
-      showToast("Disconnected from chat", "info");
+      logger.log("Chat WebSocket disconnected");
     },
     onError: (error) => {
-      logger.error("Chat error:", error);
-      showToast(error.message, "error");
+      logger.error("Chat WebSocket error:", error);
     },
   });
 
+  chatService.setNotificationsEnabled(false);
   chatService.connect();
 
   // Event listeners
+  const followersBtn = container.querySelector("#followers-btn");
+  followersBtn?.addEventListener("click", () => toggleView(true));
+
+  const chatsBtn = container.querySelector("#chats-btn");
+  chatsBtn?.addEventListener("click", () => toggleView(false));
+
   const sendBtn = container.querySelector("#send-btn");
   sendBtn?.addEventListener("click", sendMessage);
 
@@ -413,43 +567,37 @@ export function Chat() {
     }
   });
 
-  // Chat list click handlers
-  const chatList = container.querySelector("#chat-list");
-  chatList?.addEventListener("click", (e) => {
-    const target = e.target as HTMLElement;
-    const chatItem = target.closest("[data-chat-id]") as HTMLElement;
-    if (chatItem) {
-      const chatId = parseInt(chatItem.dataset.chatId || "0");
-      if (chatId) {
-        loadMessages(chatId);
-      }
-    }
-  });
-
   // Cleanup on page unload
   window.addEventListener("beforeunload", () => {
     chatService?.disconnect();
   });
 
-  // Auto-load chat from URL or localStorage
+  // Check for chatId in URL or localStorage (from Profile page redirect)
   const urlParams = new URLSearchParams(window.location.search);
   const urlChatId = urlParams.get("chatId");
-  const selectedChatId = urlChatId || localStorage.getItem("selectedChatId");
+  const storedChatId = localStorage.getItem("selectedChatId");
+  const initialChatId = urlChatId || storedChatId;
+
+  // Initialize the page
+  logger.log("Chat page initializing, chatId from URL/storage:", initialChatId);
   
-  if (selectedChatId) {
-    const chatId = parseInt(selectedChatId);
+  // Load followers immediately (container exists in memory)
+  loadFollowers();
+  
+  // If there's a chat to load, do it after a brief delay
+  if (initialChatId) {
+    const chatId = parseInt(initialChatId);
     if (chatId) {
-      // Update URL if not already there
+      localStorage.removeItem("selectedChatId");
+      // Update URL
       if (!urlChatId) {
         const newUrl = `${window.location.pathname}?chatId=${chatId}`;
         window.history.replaceState({}, "", newUrl);
       }
-      // Remove from localStorage (URL is now the source of truth)
-      localStorage.removeItem("selectedChatId");
-      // Load the chat
+      // Load the chat after WebSocket connects
       setTimeout(() => {
         loadMessages(chatId);
-      }, 500); // Small delay to ensure WebSocket is connected
+      }, 500);
     }
   }
 

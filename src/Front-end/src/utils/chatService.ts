@@ -1,5 +1,6 @@
 import { API_URL } from "@/config";
 import { logger } from "@/utils/logger";
+import { showChatNotification, showBrowserNotification } from "@/utils/chatNotification";
 
 export interface ChatMessage {
   chatId: number;
@@ -22,9 +23,21 @@ class ChatService {
   private maxReconnectAttempts = 5;
   private reconnectDelay = 2000;
   private isIntentionallyClosed = false;
+  private currentUserId: number | null = null;
+  private notificationsEnabled = true;
 
   constructor(callbacks: ChatServiceCallbacks = {}) {
     this.callbacks = callbacks;
+    // Get current user ID from localStorage
+    const userId = localStorage.getItem("userId");
+    this.currentUserId = userId ? parseInt(userId) : null;
+  }
+
+  /**
+   * Enable or disable notifications
+   */
+  setNotificationsEnabled(enabled: boolean) {
+    this.notificationsEnabled = enabled;
   }
 
   /**
@@ -80,6 +93,23 @@ class ChatService {
             content: data.content,
             timestamp: new Date().toISOString(),
           };
+
+          // Show notification if message is from another user
+          if (this.notificationsEnabled && message.senderId !== this.currentUserId) {
+            // Show in-app notification
+            showChatNotification({
+              chatId: message.chatId,
+              senderId: message.senderId,
+              content: message.content,
+            });
+            
+            // Also show browser notification if tab is not focused
+            showBrowserNotification({
+              chatId: message.chatId,
+              senderId: message.senderId,
+              content: message.content,
+            });
+          }
 
           this.callbacks.onMessage?.(message);
         } catch (error) {

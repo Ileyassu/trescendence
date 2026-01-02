@@ -7,7 +7,43 @@ const green = '\x1b[32m';
 const reset = '\x1b[0m';
 const bold = '\x1b[1m';
 
+// Map of userId -> Set of connections (supports multiple connections per user)
 let clients = new Map();
+
+// Helper function to add a connection for a user
+function addConnection(userId, connection) {
+	if (!clients.has(userId)) {
+		clients.set(userId, new Set());
+	}
+	clients.get(userId).add(connection);
+}
+
+// Helper function to remove a connection for a user
+function removeConnection(userId, connection) {
+	if (clients.has(userId)) {
+		clients.get(userId).delete(connection);
+		if (clients.get(userId).size === 0) {
+			clients.delete(userId);
+		}
+	}
+}
+
+// Helper function to send message to all connections of a user
+function sendToUser(userId, message) {
+	if (clients.has(userId)) {
+		const connections = clients.get(userId);
+		const messageStr = typeof message === 'string' ? message : JSON.stringify(message);
+		connections.forEach(conn => {
+			try {
+				conn.send(messageStr);
+			} catch (err) {
+				console.error(`${time()} [ERROR] Failed to send message to connection:`, err.message);
+			}
+		});
+		return connections.size;
+	}
+	return 0;
+}
 
 async function createChat(request, reply) {
 	const user_1 = request.body.user_1;
@@ -75,9 +111,9 @@ async function chatWebSocketHandler(connection, req, fastify) {
 	}
 
 	const userId = user.id;
-	clients.set(userId, connection);
+	addConnection(userId, connection);
 
-	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User ${userId} connected to chat WebSocket${reset}`);
+	console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User ${userId} connected to chat WebSocket (${clients.get(userId)?.size || 0} active connections)${reset}`);
 
 	connection.on('message', async (message) => {
 		try {
@@ -130,16 +166,16 @@ async function chatWebSocketHandler(connection, req, fastify) {
 				timestamp: new Date().toISOString()
 			};
 			
-			// Send to receiver if online
-			if (clients.has(receiverId)) {
-				clients.get(receiverId).send(JSON.stringify(response));
-				console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Message delivered to user ${receiverId}${reset}`);
+			// Send to receiver's all connections if online
+			const deliveredCount = sendToUser(receiverId, response);
+			if (deliveredCount > 0) {
+				console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}Message delivered to user ${receiverId} (${deliveredCount} connections)${reset}`);
 			} else {
 				console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User ${receiverId} is offline - message saved to database${reset}`);
 			}
 			
-			// Send confirmation back to sender
-			connection.send(JSON.stringify({ ...response, delivered: true }));
+			// Send confirmation back to sender (all their connections)
+			sendToUser(userId, { ...response, delivered: true });
 		} catch (err) {
 			console.error(`${time()} [ERROR] Error handling WebSocket message:`, err);
 			connection.send(JSON.stringify({ error: "Failed to send message" }));
@@ -147,8 +183,8 @@ async function chatWebSocketHandler(connection, req, fastify) {
 	});
 
 	connection.on('close', () => {
-		clients.delete(userId);
-		console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User ${userId} disconnected from chat WebSocket${reset}`);
+		removeConnection(userId, connection);
+		console.log(`${time()} ${green}${bold}[INFO]${reset} ${bold}User ${userId} disconnected from chat WebSocket (${clients.get(userId)?.size || 0} remaining connections)${reset}`);
 	});
 }
 

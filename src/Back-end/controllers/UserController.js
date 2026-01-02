@@ -257,17 +257,45 @@ async function googleLogin(request, reply) {
 }
 
 async function intraLogin(request, reply) {
-  const token = await request.server[
-    "42IntraOAuth2"
-  ].getAccessTokenFromAuthorizationCodeFlow(request);
-  const res = await fetch("https://api.intra.42.fr/v2/me", {
-    headers: {
-      Authorization: `Bearer ${token.token.access_token}`,
-    },
-  });
-  const profile = await res.json();
-  if (!profile.login || !profile.email)
-    throw ValidationError("42 Intra account has no login or email");
+  try {
+    console.log(
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}42 Intra OAuth callback received${reset}`
+    );
+    
+    const token = await request.server[
+      "42IntraOAuth2"
+    ].getAccessTokenFromAuthorizationCodeFlow(request);
+    
+    console.log(
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}42 Intra token obtained successfully${reset}`
+    );
+    
+    const res = await fetch("https://api.intra.42.fr/v2/me", {
+      headers: {
+        Authorization: `Bearer ${token.token.access_token}`,
+      },
+    });
+    
+    if (!res.ok) {
+      console.error(
+        `${time()} ${red}${bold}[ERROR]${reset} ${bold}Failed to fetch 42 Intra profile: ${res.status} ${res.statusText}${reset}`
+      );
+      throw AuthenticationError(`Failed to fetch 42 Intra profile: ${res.status}`);
+    }
+    
+    const profile = await res.json();
+    console.log(
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}42 Intra profile fetched for user: ${profile.login}${reset}`
+    );
+    
+    if (!profile.login || !profile.email)
+      throw ValidationError("42 Intra account has no login or email");
+  } catch (error) {
+    console.error(
+      `${time()} ${red}${bold}[ERROR]${reset} ${bold}42 Intra OAuth error: ${error.message}${reset}`
+    );
+    throw error;
+  }
 
   // Sanitize OAuth profile data
   const sanitizedLogin = sanitizeOAuthData(profile.login);

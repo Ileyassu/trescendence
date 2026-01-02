@@ -17,6 +17,7 @@ const dotenv = require("dotenv");
 dotenv.config({ quiet: true });
 
 const UserRoutes = require("./routes/UserRoutes");
+const ChatRoutes = require("./routes/ChatRoutes");
 const PongRoutes = require("./routes/PongRoutes");
 const PongWebSocketRoutes = require("./routes/PongWebSocketRoutes");
 const CheckersRoutes = require("./routes/CheckersRoutes");
@@ -137,6 +138,8 @@ fastify.setErrorHandler(globalErrorHandler);
 
 // Routes
 fastify.register(UserRoutes);
+fastify.register(ChatRoutes.chatRoutes);
+fastify.register(ChatRoutes.chatWebSocketRoutes);
 fastify.register(NotificationRoutes.notificationRoutes);
 fastify.register(NotificationRoutes.notificationWebSocketRoutes);
 fastify.register(PongRoutes);

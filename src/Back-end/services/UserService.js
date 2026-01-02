@@ -12,7 +12,7 @@ const {
 function getAllUsers() {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, scores_count, checkers_matches_played, checkers_matches_won, image_url FROM users"
+      "SELECT id, username, email, bio, matches_played, matches_won, scores_count, image_url FROM users"
     )
     .all();
 }
@@ -20,7 +20,7 @@ function getAllUsers() {
 function getUserById(id) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, scores_count, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
+      "SELECT id, username, email, bio, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
     )
     .get(id);
 }
@@ -28,7 +28,7 @@ function getUserById(id) {
 function getUserByUsername(username) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, scores_count, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
+      "SELECT id, username, email, bio, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
     )
     .get(username);
 }
@@ -36,7 +36,7 @@ function getUserByUsername(username) {
 function getUserByEmail(email) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, scores_count, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, image_url FROM users WHERE email = ?"
+      "SELECT id, username, email, bio, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE email = ?"
     )
     .get(email);
 }
@@ -117,7 +117,7 @@ function loginUser(username, password, fastify) {
   }
   const token = fastify.jwt.sign(
     { id: user.id, username: user.username, role: "user" },
-    { expiresIn: "7d" }
+    { expiresIn: "24h" }
   );
 
   return {
