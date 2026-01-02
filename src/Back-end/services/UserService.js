@@ -12,7 +12,7 @@ const {
 function getAllUsers() {
   return db
     .prepare(
-      "SELECT id, username, email, bio, matches_played, matches_won, scores_count, image_url FROM users"
+      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, checkers_matches_played, checkers_matches_won, scores_count, image_url FROM users"
     )
     .all();
 }
@@ -20,7 +20,7 @@ function getAllUsers() {
 function getUserById(id) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
+      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, checkers_matches_played, checkers_matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
     )
     .get(id);
 }
@@ -28,7 +28,7 @@ function getUserById(id) {
 function getUserByUsername(username) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
+      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, checkers_matches_played, checkers_matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
     )
     .get(username);
 }
@@ -36,7 +36,7 @@ function getUserByUsername(username) {
 function getUserByEmail(email) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, matches_played, matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE email = ?"
+      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, checkers_matches_played, checkers_matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE email = ?"
     )
     .get(email);
 }
@@ -329,15 +329,15 @@ async function setupTwoFactorAuth(userId) {
 
   // Generate secret and QR code
   const secret = Fa2.generate2FASecret(user.username);
-  
+
   // Save the secret but don't enable 2FA yet
   const stmt = db.prepare(
     "UPDATE users SET two_factor_secret = ? WHERE id = ?"
   );
   stmt.run(secret.base32, userId);
-  
+
   const qrCodeUrl = await Fa2.generate2FAQRCode(secret);
-  
+
   return {
     qrCodeUrl: qrCodeUrl,
     secret: secret.base32,
@@ -351,14 +351,14 @@ async function enableTwoFactorAuth(userId) {
     "UPDATE users SET two_factor_enabled = 1 WHERE id = ?"
   );
   stmt.run(userId);
-  
+
   // Generate backup codes
   const backupCodes = [];
   for (let i = 0; i < 10; i++) {
     const code = Math.random().toString(36).substring(2, 10).toUpperCase();
     backupCodes.push(code);
   }
-  
+
   return {
     success: true,
     message: "Two-factor authentication enabled successfully",
