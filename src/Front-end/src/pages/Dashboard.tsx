@@ -10,6 +10,28 @@ import { logger } from "@/utils/logger";
 export function Dashboard() {
   const container = (
     <div class="flex min-h-screen relative bg-black">
+      <style>{`
+        @keyframes float-up-down {
+          0%, 100% {
+            transform: translateY(0px);
+          }
+          50% {
+            transform: translateY(-30px);
+          }
+        }
+        .float-animation {
+          animation: float-up-down 4s ease-in-out infinite;
+        }
+        .half-moon {
+          position: absolute;
+          width: 100px;
+          height: 100px;
+          background-color: transparent;
+          border-radius: 50%;
+          box-shadow: 20px 10px 0px 2px #99d3ff9a, 20px 10px 0px 0px #2f90a68f;
+        }
+      `}</style>
+
       {/* Animated Grid Background */}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
@@ -38,10 +60,13 @@ export function Dashboard() {
         style="z-index: 2;"
       >
         {/* Top Right Circle - Gradient */}
-        <div class="absolute top-20 right-20 w-40 h-40 bg-linear-to-br from-cyan-500/30 via-blue-500/25 to-purple-500/20 rounded-full border-2 border-cyan-400/40"></div>
+        <div class="absolute top-20 right-20 w-40 h-40 bg-linear-to-br from-cyan-500/30 via-blue-500/25 to-purple-500/20 rounded-full border-2 border-cyan-400/40 float-animation"></div>
 
         {/* Bottom Left Circle - Gradient */}
-        <div class="absolute bottom-20 left-20 w-40 h-40 bg-linear-to-tr from-pink-500/30 via-purple-500/25 to-orange-500/20 rounded-full border-2 border-pink-400/40"></div>
+        <div class="absolute bottom-20 left-20 w-40 h-40 bg-linear-to-tr from-pink-500/30 via-purple-500/25 to-orange-500/20 rounded-full border-2 border-pink-400/40 float-animation" style="animation-delay: 0.5s;"></div>
+
+        {/* Moon - Bottom Right */}
+        <div class="half-moon float-animation" style="bottom: 32px; right: 80px; animation-delay: 1s;"></div>
       </div>
 
       {/* Sidebar on the LEFT */}
