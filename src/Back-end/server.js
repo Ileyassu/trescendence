@@ -76,6 +76,11 @@ fastify.register(cors, {
 });
 
 // JWT configuration
+if (!process.env.JWT_SECRET) {
+  console.error("FATAL ERROR: JWT_SECRET is not defined in environment variables!");
+  process.exit(1);
+}
+
 fastify.register(jwt, {
   secret: process.env.JWT_SECRET,
 });

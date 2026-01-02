@@ -29,6 +29,10 @@ router.addRoute("/tournaments", Tournaments);
 router.addRoute("/game", PongGame);
 router.addRoute("/chat", Chat);
 router.addRoute("/auth/callback", OAuthCallback);
+
+// Expose router globally for programmatic navigation
+(window as any).__router = router;
+
 router.start();
 
 // Initialize global chat service for notifications (if authenticated)

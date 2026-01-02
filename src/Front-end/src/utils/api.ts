@@ -1,5 +1,6 @@
 import { API_URL } from "@/config";
 import { logger } from "@/utils/logger";
+import { setInitialAuthCheck } from "@/checkAuth";
 
 export interface User {
   id: number;
@@ -160,7 +161,15 @@ function getAuthHeaders(): HeadersInit {
 }
 
 // Handle 401 Unauthorized - clear token and redirect to login
+let isLoggingIn = false;
+
 function handleUnauthorized(): void {
+  // Prevent redirect during login flow
+  if (isLoggingIn) {
+    logger.warn("Got 401 during login flow, ignoring to prevent race condition");
+    return;
+  }
+  
   // Prevent multiple redirects
   if (window.location.pathname === "/login") return;
 
@@ -447,41 +456,87 @@ export async function loginCallback(
   path: string
 ) {
   clearCachedUser();
+  isLoggingIn = true;
+  setInitialAuthCheck(true);
 
-  const response = await fetch(`${API_URL}/auth/${path}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ username, password }),
-  });
+  try {
+    const response = await fetch(`${API_URL}/auth/${path}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ username, password }),
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  // Handle 2FA required
-  if (data.two_factor_required) {
-    localStorage.setItem("tempUserId", data.id);
-    window.location.href = "/verify-2fa";
-    return;
+    logger.log("Login response:", data);
+
+    // Handle 2FA required
+    if (data.two_factor_required) {
+      localStorage.setItem("tempUserId", data.id);
+      window.location.href = "/verify-2fa";
+      return;
+    }
+
+    // Handle successful login
+    if (data.token) {
+      logger.log("Storing token and userId:", { token: data.token.substring(0, 20) + "...", userId: data.id });
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("userId", data.id);
+      
+      // Mark that we're in the initial auth check period (3 seconds after login)
+      localStorage.setItem("justLoggedIn", Date.now().toString());
+      
+      // Add a small delay to ensure localStorage is written
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // Verify token was saved
+      const savedToken = localStorage.getItem("token");
+      const savedUserId = localStorage.getItem("userId");
+      logger.log("Verified saved data:", { hasToken: !!savedToken, userId: savedUserId });
+      
+      try {
+        const user = await getCurrentUser();
+        if (user) {
+          logger.log("Got current user:", user.username);
+          cacheUser(user);
+        } else {
+          logger.warn("getCurrentUser returned null");
+        }
+      } catch (error) {
+        logger.error("Error getting current user after login:", error);
+        // Don't redirect to login on error here, token is already saved
+      }
+      
+      // Use SPA navigation instead of full page reload
+      // This prevents disconnecting WebSocket connections
+      const router = (window as any).__router;
+      if (router && typeof router.navigate === 'function') {
+        logger.log("Using SPA navigation to dashboard");
+        router.navigate("/dashboard");
+      } else {
+        logger.warn("Router not found, falling back to full page reload");
+        window.location.href = "/dashboard";
+      }
+      return;
+    }
+
+    // Handle errors
+    if (data.error) {
+      throw new Error(data.error);
+    }
+
+    // Fallback error
+    throw new Error("Login failed. Please try again.");
+  } finally {
+    isLoggingIn = false;
+    // Clear the flag after 3 seconds
+    setTimeout(() => {
+      setInitialAuthCheck(false);
+      localStorage.removeItem("justLoggedIn");
+    }, 3000);
   }
-
-  // Handle successful login
-  if (data.token) {
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("userId", data.id);
-    const user = await getCurrentUser();
-    if (user) cacheUser(user);
-    window.location.href = "/dashboard";
-    return;
-  }
-
-  // Handle errors
-  if (data.error) {
-    throw new Error(data.error);
-  }
-
-  // Fallback error
-  throw new Error("Login failed. Please try again.");
 }
 
 // ==================== User Update APIs ====================
@@ -682,6 +737,17 @@ export async function unfollowUser(
   );
 
   return result;
+}
+
+// Invalidate all follow-related caches (followers, following, is-following)
+export function invalidateFollowCache(): void {
+  // Delete all cache entries related to followers/following
+  for (const key of apiCache.keys()) {
+    if (key.includes("followers") || key.includes("following") || key.includes("is-following")) {
+      apiCache.delete(key);
+    }
+  }
+  logger.log("Follow cache invalidated");
 }
 
 export async function getFollowers(): Promise<Follower[]> {

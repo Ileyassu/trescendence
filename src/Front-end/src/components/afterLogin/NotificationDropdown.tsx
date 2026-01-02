@@ -8,7 +8,7 @@ import {
   deleteNotification,
 } from "@/utils/notificationApi";
 import { API_URL } from "@/config";
-import { getFollowers, followUser, getCachedUser } from "@/utils/api";
+import { getFollowers, getFollowing, followUser, getCachedUser, invalidateFollowCache } from "@/utils/api";
 import { logger } from "@/utils/logger";
 
 export function NotificationDropdown() {
@@ -87,6 +87,16 @@ export function NotificationDropdown() {
         myFollowers = [];
       }
 
+      // Load who I'm following to check if I need to show "Follow Back" or "Following"
+      try {
+        const followingList = await getFollowing();
+        myFollowing = followingList.map(f => f.id);
+        logger.log("Loaded my following list:", myFollowing);
+      } catch (error) {
+        logger.error("Failed to load following:", error);
+        myFollowing = [];
+      }
+
       renderNotifications();
     } catch (error) {
       logger.error("Failed to load notifications:", error);
@@ -101,8 +111,19 @@ export function NotificationDropdown() {
   // Setup WebSocket connection
   const setupWebSocket = () => {
     notificationService.connect({
-      onNotification: (notification) => {
+      onNotification: async (notification) => {
         logger.log("📬 New notification received:", notification);
+
+        // If it's a follow notification, refresh the following list to check mutual follows
+        if (notification.type === "follow") {
+          try {
+            const followingList = await getFollowing();
+            myFollowing = followingList.map(f => f.id);
+            logger.log("Refreshed following list after follow notification:", myFollowing);
+          } catch (error) {
+            logger.error("Failed to refresh following list:", error);
+          }
+        }
 
         // Add to top of list
         notifications.unshift(notification);
@@ -416,23 +437,13 @@ export function NotificationDropdown() {
         try {
           await followUser(currentUser.id, senderId);
 
-          // Update my following list in memory and localStorage
+          // Update my following list in memory
           if (!myFollowing.includes(senderId)) {
             myFollowing.push(senderId);
-            const followingData = localStorage.getItem(
-              `following_${currentUser.id}`
-            );
-            const following: number[] = followingData
-              ? JSON.parse(followingData)
-              : [];
-            if (!following.includes(senderId)) {
-              following.push(senderId);
-              localStorage.setItem(
-                `following_${currentUser.id}`,
-                JSON.stringify(following)
-              );
-            }
           }
+
+          // Invalidate follow cache so fresh data is fetched next time
+          invalidateFollowCache();
 
           // Re-render to show "Following" instead of "Follow Back"
           renderNotifications();
@@ -441,7 +452,7 @@ export function NotificationDropdown() {
           (btn as HTMLButtonElement).textContent = "Following";
           (btn as HTMLButtonElement).disabled = true;
           (btn as HTMLButtonElement).className =
-            "px-3 py-1 bg-green-600 text-white text-xs rounded-lg cursor-not-allowed";
+            "inline-flex items-center gap-1.5 text-xs text-green-400 font-semibold px-3 py-1.5 bg-green-500/10 border border-green-500/30 rounded-lg cursor-not-allowed";
 
           // Dispatch event to refresh Recent Followers widget
           window.dispatchEvent(new CustomEvent("friendAdded"));
