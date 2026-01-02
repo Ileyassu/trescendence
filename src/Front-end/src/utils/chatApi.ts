@@ -23,7 +23,10 @@ export interface CreateChatResponse {
 /**
  * Create a new chat between two users
  */
-export async function createChat(user1: number, user2: number): Promise<number> {
+export async function createChat(
+  user1: number,
+  user2: number
+): Promise<number> {
   try {
     const token = localStorage.getItem("token");
     if (!token) throw new Error("Not authenticated");
@@ -39,7 +42,9 @@ export async function createChat(user1: number, user2: number): Promise<number> 
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || `Failed to create chat (${response.status})`);
+      throw new Error(
+        error.message || `Failed to create chat (${response.status})`
+      );
     }
 
     const data: CreateChatResponse = await response.json();
@@ -66,13 +71,44 @@ export async function getChatById(chatId: number): Promise<Chat> {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || `Failed to get chat (${response.status})`);
+      throw new Error(
+        error.message || `Failed to get chat (${response.status})`
+      );
     }
 
     const data = await response.json();
     return data.chat;
   } catch (error) {
     logger.error("Failed to get chat:", error);
+    throw error;
+  }
+}
+
+/**
+ * Get all chats for a user
+ */
+export async function getUserChats(userId: number): Promise<Chat[]> {
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) throw new Error("Not authenticated");
+
+    const response = await fetch(`${API_URL}/chats/user/${userId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(
+        error.message || `Failed to get user chats (${response.status})`
+      );
+    }
+
+    const data = await response.json();
+    return data.chats || [];
+  } catch (error) {
+    logger.error("Failed to get user chats:", error);
     throw error;
   }
 }
@@ -93,7 +129,9 @@ export async function getChatMessages(chatId: number): Promise<Message[]> {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || `Failed to get messages (${response.status})`);
+      throw new Error(
+        error.message || `Failed to get messages (${response.status})`
+      );
     }
 
     const data = await response.json();

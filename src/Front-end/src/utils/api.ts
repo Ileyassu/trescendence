@@ -904,3 +904,48 @@ export function clearUserImageCache(userId: number): void {
     imageCache.delete(key);
   }
 }
+
+// ==================== Pong Match API ====================
+export interface PongMatch {
+  id: number;
+  player1_id: number;
+  player2_id: number;
+  player1_score: number;
+  player2_score: number;
+  winner_id: number | null;
+  created_at: string;
+}
+
+export async function createPongMatch(
+  player1Id: number,
+  player2Id: number
+): Promise<PongMatch> {
+  const response = await fetch(`${API_URL}/pong_matches/create`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ player1_id: player1Id, player2_id: player2Id }),
+  });
+  const result = await handleResponse<{ match: PongMatch }>(response);
+  return result.match;
+}
+
+export async function updatePongMatchScore(
+  matchId: number,
+  player1Score: number,
+  player2Score: number
+): Promise<PongMatch> {
+  const response = await fetch(
+    `${API_URL}/pong_matches/${matchId}/update-score`,
+    {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ player1Score, player2Score }),
+    }
+  );
+  const result = await handleResponse<{ match: PongMatch }>(response);
+
+  // Clear user cache to refresh leaderboard data
+  apiCache.delete("all_users");
+
+  return result.match;
+}

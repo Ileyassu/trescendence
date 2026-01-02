@@ -15,12 +15,17 @@ const activeNotifications = new Map<string, HTMLElement>();
 /**
  * Show a clickable chat notification
  */
-export async function showChatNotification(data: ChatNotificationData): Promise<void> {
+export async function showChatNotification(
+  data: ChatNotificationData
+): Promise<void> {
   try {
     // Skip if we're already on the chat page with this chat open
     const urlParams = new URLSearchParams(window.location.search);
     const currentChatId = urlParams.get("chatId");
-    if (window.location.pathname === "/chat" && currentChatId === String(data.chatId)) {
+    if (
+      window.location.pathname === "/chat" &&
+      currentChatId === String(data.chatId)
+    ) {
       return;
     }
 
@@ -44,8 +49,9 @@ export async function showChatNotification(data: ChatNotificationData): Promise<
     const notificationKey = `chat-${data.chatId}-${Date.now()}`;
 
     // Remove old notification from same chat if exists
-    const existingNotification = Array.from(activeNotifications.entries())
-      .find(([key]) => key.startsWith(`chat-${data.chatId}-`));
+    const existingNotification = Array.from(activeNotifications.entries()).find(
+      ([key]) => key.startsWith(`chat-${data.chatId}-`)
+    );
     if (existingNotification) {
       existingNotification[1].remove();
       activeNotifications.delete(existingNotification[0]);
@@ -66,9 +72,10 @@ export async function showChatNotification(data: ChatNotificationData): Promise<
     `;
 
     // Truncate message if too long
-    const truncatedContent = data.content.length > 50 
-      ? data.content.substring(0, 50) + "..." 
-      : data.content;
+    const truncatedContent =
+      data.content.length > 50
+        ? data.content.substring(0, 50) + "..."
+        : data.content;
 
     // Avatar HTML
     const avatarHtml = senderAvatar
@@ -137,7 +144,7 @@ export async function showChatNotification(data: ChatNotificationData): Promise<
       if (target.closest("[data-close-notification]")) {
         return;
       }
-      
+
       // Store the chat ID and navigate
       localStorage.setItem("selectedChatId", String(data.chatId));
       window.location.href = `/chat?chatId=${data.chatId}`;
@@ -160,7 +167,9 @@ export async function showChatNotification(data: ChatNotificationData): Promise<
     // Play notification sound (optional)
     playNotificationSound();
 
-    logger.log(`Chat notification shown for chat ${data.chatId} from ${senderName}`);
+    logger.log(
+      `Chat notification shown for chat ${data.chatId} from ${senderName}`
+    );
   } catch (error) {
     logger.error("Failed to show chat notification:", error);
   }
@@ -168,7 +177,7 @@ export async function showChatNotification(data: ChatNotificationData): Promise<
 
 function removeNotification(key: string, element: HTMLElement): void {
   if (!activeNotifications.has(key)) return;
-  
+
   element.classList.add("translate-x-full", "opacity-0");
   setTimeout(() => {
     element.remove();
@@ -179,7 +188,8 @@ function removeNotification(key: string, element: HTMLElement): void {
 function playNotificationSound(): void {
   try {
     // Create a subtle notification sound using Web Audio API
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const audioContext = new (window.AudioContext ||
+      (window as any).webkitAudioContext)();
     const oscillator = audioContext.createOscillator();
     const gainNode = audioContext.createGain();
 
@@ -188,9 +198,12 @@ function playNotificationSound(): void {
 
     oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
     oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
-    
+
     gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+    gainNode.gain.exponentialRampToValueAtTime(
+      0.01,
+      audioContext.currentTime + 0.2
+    );
 
     oscillator.start(audioContext.currentTime);
     oscillator.stop(audioContext.currentTime + 0.2);
@@ -222,7 +235,9 @@ export async function requestNotificationPermission(): Promise<boolean> {
 /**
  * Show browser notification (for when tab is not focused)
  */
-export async function showBrowserNotification(data: ChatNotificationData): Promise<void> {
+export async function showBrowserNotification(
+  data: ChatNotificationData
+): Promise<void> {
   if (!("Notification" in window) || Notification.permission !== "granted") {
     return;
   }
@@ -243,7 +258,10 @@ export async function showBrowserNotification(data: ChatNotificationData): Promi
   }
 
   const notification = new Notification(`New message from ${senderName}`, {
-    body: data.content.length > 100 ? data.content.substring(0, 100) + "..." : data.content,
+    body:
+      data.content.length > 100
+        ? data.content.substring(0, 100) + "..."
+        : data.content,
     icon: "/media/logo/logo.png",
     tag: `chat-${data.chatId}`,
   });

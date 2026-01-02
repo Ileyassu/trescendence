@@ -31,9 +31,7 @@ function createChat(user1Id, user2Id) {
  * Get chat by ID
  */
 function getChatById(chatId) {
-  return db
-    .prepare("SELECT * FROM chats WHERE id = ?")
-    .get(chatId);
+  return db.prepare("SELECT * FROM chats WHERE id = ?").get(chatId);
 }
 
 /**
@@ -52,9 +50,7 @@ function getChatsByUserId(userId) {
  * Get a specific message by ID
  */
 function getMessage(messageId) {
-  return db
-    .prepare("SELECT * FROM messages WHERE id = ?")
-    .get(messageId);
+  return db.prepare("SELECT * FROM messages WHERE id = ?").get(messageId);
 }
 
 /**
@@ -109,10 +105,10 @@ function getOtherUserId(chatId, userId) {
 function deleteChat(chatId) {
   // Delete messages first (due to foreign key constraint)
   db.prepare("DELETE FROM messages WHERE chat_id = ?").run(chatId);
-  
+
   // Delete chat
   const result = db.prepare("DELETE FROM chats WHERE id = ?").run(chatId);
-  
+
   return result.changes > 0;
 }
 
