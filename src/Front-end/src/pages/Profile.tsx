@@ -242,6 +242,16 @@ export function Profile() {
               </div>
             </div>
 
+            {/* Match History Card */}
+            <div class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-6">
+              <h2 class="text-xl font-bold text-white mb-4">Recent Matches</h2>
+              <div id="match-history-list" class="space-y-3">
+                <div class="text-secondary-text text-sm p-4 text-center">
+                  Loading match history...
+                </div>
+              </div>
+            </div>
+
             {/* Success/Error Message */}
             <div id="message-container" class="hidden"></div>
           </div>
@@ -507,6 +517,85 @@ export function Profile() {
       if (followingCountElement) {
         followingCountElement.textContent = "0";
       }
+    }
+  }
+
+  // Load match history
+  async function loadMatchHistory() {
+    const matchHistoryList = container.querySelector("#match-history-list");
+    if (!matchHistoryList) return;
+
+    try {
+      const { getUserPongMatches, getUserById } = await import("@/utils/api");
+      const matches = await getUserPongMatches(displayUser.id);
+
+      if (matches.length === 0) {
+        matchHistoryList.innerHTML = `
+          <div class="text-secondary-text text-sm p-4 text-center">
+            No matches played yet
+          </div>
+        `;
+        return;
+      }
+
+      // Show only last 10 matches
+      const recentMatches = matches.slice(-10).reverse();
+
+      matchHistoryList.innerHTML = recentMatches
+        .map((match: any) => {
+          const isPlayer1 = match.player1_id === displayUser.id;
+          const opponentId = isPlayer1 ? match.player2_id : match.player1_id;
+          const playerScore = isPlayer1
+            ? match.player1_score
+            : match.player2_score;
+          const opponentScore = isPlayer1
+            ? match.player2_score
+            : match.player1_score;
+          const won = match.winner_id === displayUser.id;
+          const isDraw = !match.winner_id;
+
+          // Format date
+          const date = new Date(match.time);
+          const dateStr = date.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          });
+
+          const resultColor = won
+            ? "text-green-400"
+            : isDraw
+            ? "text-yellow-400"
+            : "text-red-400";
+          const resultText = won ? "Won" : isDraw ? "Draw" : "Lost";
+
+          return `
+            <div class="flex items-center justify-between p-3 bg-black/30 rounded-lg hover:bg-black/40 transition-colors">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-cyan-500 flex items-center justify-center">
+                  <span class="text-white font-bold text-sm">🏓</span>
+                </div>
+                <div>
+                  <div class="text-white font-medium">Pong Match</div>
+                  <div class="text-secondary-text text-xs">${dateStr}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="text-right">
+                  <div class="text-white font-bold">${playerScore} - ${opponentScore}</div>
+                  <div class="${resultColor} text-xs font-medium">${resultText}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    } catch (error) {
+      logger.error("Error loading match history:", error);
+      matchHistoryList.innerHTML = `
+        <div class="text-red-400 text-sm p-4 text-center">
+          Failed to load match history
+        </div>
+      `;
     }
   }
 
@@ -822,6 +911,7 @@ export function Profile() {
       // After user data is loaded, load followers and social links
       loadFollowersData();
       loadFollowingCount();
+      loadMatchHistory();
       displaySocialLinks();
     } catch (error) {
       logger.error("Error loading profile:", error);
