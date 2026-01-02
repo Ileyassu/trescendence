@@ -3,6 +3,7 @@ import { Header } from "@/components/Header";
 import { HeroBackground } from "@/components/BgContainer";
 import { LoginForm } from "@/components/forms/LoginForm";
 import { logger } from "@/utils/logger";
+import { initParticleBackground } from "@/utils/particleBackground";
 
 export function LoginPage() {
   const container = document.createElement("div");
@@ -28,14 +29,27 @@ export function LoginPage() {
     title: "Ft_Trescendence",
     links: [{ name: "Signup", url: "signup" }],
   });
+
+  const canvas = document.createElement("canvas");
+  canvas.id = "particle-canvas";
+  canvas.className = "fixed inset-0 -z-20 w-full h-full pointer-events-none";
+  const stopParticles = initParticleBackground(canvas, {
+    left: (window.innerWidth - 400) / 2,
+    right: (window.innerWidth + 400) / 2,
+    top: (window.innerHeight - 500) / 2,
+    bottom: (window.innerHeight + 600) / 2,
+  });
+
   const pageContainer = (
-    <div>
+    <div class="relative overflow-hidden">
       <HeroBackground />
     </div>
   ) as HTMLElement;
   pageContainer.append(header);
   pageContainer.append(LoginForm());
   pageContainer.append(Footer());
+  pageContainer.addEventListener("DOMNodeRemoved", stopParticles, { once: true });
+  container.appendChild(canvas);
   container.appendChild(pageContainer);
   return container;
 }
