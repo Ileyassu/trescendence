@@ -34,7 +34,7 @@ export class OnlineCheckersGame extends CheckersGame {
     super();
     console.log('✅ Parent CheckersGame initialized');
     OnlineCheckersGame.instance = this;
-    this.backendAPI = BackendAPI.getInstance('http://localhost:3003');
+    this.backendAPI = BackendAPI.getInstance('http://localhost:3001');
     console.log('✅ BackendAPI initialized');
     if (!this.gameStateManager) {
       this.gameStateManager = new GameStateManager(this.boardSize, this.variant);
@@ -65,7 +65,7 @@ export class OnlineCheckersGame extends CheckersGame {
     if (!matchDataStr) {
       console.error('❌ No match data found');
       alert('Connection lost. Returning to home.');
-      window.location.href = '/';
+      window.location.href = 'http://localhost:5173/checkers';
       return;
     }
     let matchData;
@@ -73,12 +73,12 @@ export class OnlineCheckersGame extends CheckersGame {
       matchData = JSON.parse(matchDataStr);
     } catch (error) {
       console.error('❌ Invalid match data:', error);
-      window.location.href = '/';
+      window.location.href = 'http://localhost:5173/checkers';
       return;
     }
     if (!matchData.color || !matchData.roomId || !matchData.settings) {
       console.error('❌ Incomplete match data');
-      window.location.href = '/';
+      window.location.href = 'http://localhost:5173/checkers';
       return;
     }
     this.myColor = matchData.color;
@@ -153,7 +153,7 @@ export class OnlineCheckersGame extends CheckersGame {
     } catch (error) {
       console.error('❌ Failed to connect:', error);
       alert('Failed to connect to game server');
-      window.location.href = '/';
+      window.location.href = 'http://localhost:5173/checkers';
     }
   }
   private setupOnlineEventHandlers(): void {
@@ -575,7 +575,7 @@ export class OnlineCheckersGame extends CheckersGame {
       if (confirm('Return to home?')) {
         localStorage.removeItem('onlineMatchData');
         localStorage.removeItem('currentRoomId');
-        window.location.href = '/';
+        window.location.href = 'http://localhost:5173/checkers';
       }
     }, 1000);
   }
@@ -636,7 +636,7 @@ export class OnlineCheckersGame extends CheckersGame {
       setTimeout(() => {
         localStorage.removeItem('onlineMatchData');
         localStorage.removeItem('currentRoomId');
-        window.location.href = '/';
+        window.location.href = 'http://localhost:5173/checkers';
       }, 500);
     }
   }

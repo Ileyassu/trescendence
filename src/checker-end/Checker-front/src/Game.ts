@@ -801,7 +801,7 @@ export class CheckersGame {
     });
     this.backHomeBtn.addEventListener("click", () => {
       this.stopTimer();
-      window.location.href = '/';
+      window.location.href = 'http://localhost:5173/checkers';
     });
     const viewToggleBtn = document.getElementById('view-toggle-btn');
     if (viewToggleBtn && !this.isSplitScreen) {

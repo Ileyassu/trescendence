@@ -22,7 +22,7 @@ interface ApiResponse<T> {
 }
 export class BackendAPI {
   private static instance: BackendAPI | null = null;
-  private baseUrl: string = 'http://localhost:3003';
+  private baseUrl: string = 'http://localhost:3001';
   private authToken: string | null = null;
   constructor(baseUrl?: string) {
     if (BackendAPI.instance) {

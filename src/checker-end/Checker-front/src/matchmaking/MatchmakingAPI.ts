@@ -60,7 +60,7 @@ export class MatchmakingAPI {
   private onOpponentReconnectedCallback?: (data: any) => void;
   private onTimerUpdateCallback?: (data: TimerUpdateEvent) => void;
   private onErrorCallback?: (error: any) => void;
-  constructor(serverUrl: string = 'http://localhost:3003') {
+  constructor(serverUrl: string = 'http://localhost:3001') {
     this.serverUrl = serverUrl;
     this.userId = this.getOrCreateUserId();
     if (MatchmakingAPI.instance) {
@@ -254,7 +254,7 @@ export class MatchmakingAPI {
       console.error('❌ Failed to rejoin:', data.reason);
       this.clearRoomData();
       alert('Failed to rejoin game: ' + data.reason);
-      window.location.href = '/';
+      window.location.href = 'http://localhost:5173/checkers';
     });
     this.socket.on('move_made', (data: any) => {
       console.log('♟️ Move made:', {
