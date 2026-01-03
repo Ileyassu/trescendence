@@ -394,6 +394,14 @@ export function NotificationDropdown() {
           </svg>
         </div>
       `,
+      message: `
+        <div class="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-cyan-500 rounded-full flex items-center justify-center border-2 border-gray-900">
+          <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+          </svg>
+        </div>
+      `,
       game_invite: `
         <div class="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-purple-500 rounded-full flex items-center justify-center border-2 border-gray-900">
           <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -415,6 +423,7 @@ export function NotificationDropdown() {
   const getNotificationTypeBadge = (type: string): string => {
     const badgeMap: Record<string, string> = {
       follow: `<span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 text-[10px] font-semibold rounded-full">Follow</span>`,
+      message: `<span class="px-2 py-0.5 bg-cyan-500/20 text-cyan-400 text-[10px] font-semibold rounded-full">Message</span>`,
       game_invite: `<span class="px-2 py-0.5 bg-purple-500/20 text-purple-400 text-[10px] font-semibold rounded-full">Game Invite</span>`,
       game_result: `<span class="px-2 py-0.5 bg-green-500/20 text-green-400 text-[10px] font-semibold rounded-full">Match Result</span>`,
     };
@@ -534,6 +543,14 @@ export function NotificationDropdown() {
       case "follow":
         if (notif.sender_id) {
           window.location.href = `/profile?id=${notif.sender_id}`;
+        }
+        break;
+      case "message":
+        if (notif.metadata?.chatId) {
+          window.location.href = `/chat?chatId=${notif.metadata.chatId}`;
+        } else if (notif.sender_id) {
+          // If no chatId, open chat with the sender
+          window.location.href = `/chat?userId=${notif.sender_id}`;
         }
         break;
       case "game_invite":

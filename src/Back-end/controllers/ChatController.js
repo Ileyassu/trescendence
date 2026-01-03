@@ -1,4 +1,5 @@
 const ChatService = require("../services/ChatService");
+const NotificationService = require("../services/NotificationServices");
 const {
   validateMessage,
   validateChatId,
@@ -226,6 +227,25 @@ async function chatWebSocketHandler(connection, req, fastify) {
         console.log(
           `${time()} ${green}${bold}[INFO]${reset} ${bold}User ${receiverId} is offline - message saved to database${reset}`
         );
+        
+        // Create notification for offline user
+        try {
+          const truncatedMessage = sanitizedMessage.length > 50 
+            ? sanitizedMessage.substring(0, 50) + "..." 
+            : sanitizedMessage;
+          NotificationService.createNotification(
+            receiverId,
+            "message",
+            userId,
+            truncatedMessage,
+            { chatId: chatIdValidation.value }
+          );
+          console.log(
+            `${time()} ${green}${bold}[INFO]${reset} ${bold}Notification created for user ${receiverId}${reset}`
+          );
+        } catch (err) {
+          console.error(`${time()} [ERROR] Failed to create notification:`, err);
+        }
       }
 
       // Send confirmation back to sender (all their connections)
