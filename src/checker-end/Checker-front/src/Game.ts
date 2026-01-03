@@ -1,8 +1,22 @@
 import {
-  Engine, Scene, HemisphericLight, DirectionalLight, Vector3, Color4,
-  ArcRotateCamera, Viewport, PointerEventTypes, PickingInfo
+  Engine,
+  Scene,
+  HemisphericLight,
+  DirectionalLight,
+  Vector3,
+  Color4,
+  ArcRotateCamera,
+  Viewport,
+  PointerEventTypes,
+  PickingInfo,
 } from "@babylonjs/core";
-import type { GamePiece, GameSquare, GridPosition, GameSettings, CaptureSequence } from "./types.js";
+import type {
+  GamePiece,
+  GameSquare,
+  GridPosition,
+  GameSettings,
+  CaptureSequence,
+} from "./types.js";
 import { Variant } from "./types.js";
 import { AudioManager } from "./managers/AudioManager.js";
 import { GameLogic } from "./logic/GameLogic.js";
@@ -54,7 +68,7 @@ export class CheckersGame {
   protected isOnlineMode: boolean = false;
   constructor() {
     const urlParams = new URLSearchParams(window.location.search);
-    this.isOnlineMode = urlParams.get('online') === 'true';
+    this.isOnlineMode = urlParams.get("online") === "true";
     console.log(`🎮 Game constructor - Online mode: ${this.isOnlineMode}`);
     this.loadSettings();
     this.initializeDOM();
@@ -62,37 +76,50 @@ export class CheckersGame {
     const materials = MaterialFactory.createMaterials(this.scene);
     this.audioManager = new AudioManager();
     this.gameLogic = new GameLogic(this.boardSize, this.variant);
-    this.boardManager = new BoardManager(this.scene, materials, this.boardSize, this.variant);
+    this.boardManager = new BoardManager(
+      this.scene,
+      materials,
+      this.boardSize,
+      this.variant
+    );
     this.uiManager = new UIManager();
     this.animationManager = new AnimationManager(this.scene);
     this.setupEventListeners();
-    if (!this.isOnlineMode)
-    {
-      console.log(' Creating local game board');
+    if (!this.isOnlineMode) {
+      console.log(" Creating local game board");
       this.resetGame();
-    }
-    else
-    {
-      console.log('⏸️ Skipping board creation - waiting for online setup');
+    } else {
+      console.log("⏸️ Skipping board creation - waiting for online setup");
     }
     this.startRenderLoop();
     if (this.isSplitScreen) {
-      document.body.classList.add('split-screen');
+      document.body.classList.add("split-screen");
     }
   }
-  private loadSettings(): void
-  {
-    const settingsStr = localStorage.getItem('gameSettings');
+  private loadSettings(): void {
+    const settingsStr = localStorage.getItem("gameSettings");
     if (!settingsStr) return;
     const settings: GameSettings = JSON.parse(settingsStr);
-    this.variant = settings.variant === 'international' ? Variant.INTERNATIONAL :
-                   settings.variant === 'turkish' ? Variant.TURKISH : Variant.AMERICAN;
+    this.variant =
+      settings.variant === "international"
+        ? Variant.INTERNATIONAL
+        : settings.variant === "turkish"
+        ? Variant.TURKISH
+        : Variant.AMERICAN;
     const config = VARIANT_CONFIGS[this.variant];
     this.boardSize = config.boardSize;
-    this.isAIGame = settings.mode === 'ai';
-    this.isSplitScreen = !this.isOnlineMode && settings.mode === 'local' && (settings.splitScreen === true);
+    this.isAIGame = settings.mode === "ai";
+    this.isSplitScreen =
+      !this.isOnlineMode &&
+      settings.mode === "local" &&
+      settings.splitScreen === true;
     if (this.isAIGame && settings.difficulty) {
-      this.aiPlayer = new AIPlayer(settings.difficulty as any, this.aiColor, this.variant, this.boardSize);
+      this.aiPlayer = new AIPlayer(
+        settings.difficulty as any,
+        this.aiColor,
+        this.variant,
+        this.boardSize
+      );
     }
     if (!this.isAIGame) {
       this.timerEnabled = settings.timerEnabled || false;
@@ -105,15 +132,22 @@ export class CheckersGame {
       this.timerEnabled = false;
     }
   }
-  private initializeDOM(): void
-  {
+  private initializeDOM(): void {
     this.canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
     this.newGameBtn = document.getElementById("new-game") as HTMLButtonElement;
     this.muteBtn = document.getElementById("mute-btn") as HTMLButtonElement;
-    this.backHomeBtn = document.getElementById("back-home") as HTMLButtonElement;
-    const viewToggleBtn = document.getElementById("view-toggle-btn") as HTMLButtonElement;
-    const cameraSaveBtn = document.getElementById("camera-save-btn") as HTMLButtonElement;
-    const cameraLockBtn = document.getElementById("camera-lock-btn") as HTMLButtonElement;
+    this.backHomeBtn = document.getElementById(
+      "back-home"
+    ) as HTMLButtonElement;
+    const viewToggleBtn = document.getElementById(
+      "view-toggle-btn"
+    ) as HTMLButtonElement;
+    const cameraSaveBtn = document.getElementById(
+      "camera-save-btn"
+    ) as HTMLButtonElement;
+    const cameraLockBtn = document.getElementById(
+      "camera-lock-btn"
+    ) as HTMLButtonElement;
     if (viewToggleBtn) {
       viewToggleBtn.addEventListener("click", () => this.toggleView());
     }
@@ -124,7 +158,7 @@ export class CheckersGame {
       cameraLockBtn.addEventListener("click", () => this.toggleCameraLock());
     }
     document.addEventListener("keydown", (event: KeyboardEvent) => {
-      if (event.key === 'l' || event.key === 'L') {
+      if (event.key === "l" || event.key === "L") {
         if (!this.isSplitScreen && this.is2DView) {
           this.toggleCameraLock();
         }
@@ -132,7 +166,7 @@ export class CheckersGame {
     });
   }
   private initializeEngine(): void {
-      this.engine = new Engine(this.canvas, true, {
+    this.engine = new Engine(this.canvas, true, {
       disableWebGL2Support: false,
       deterministicLockstep: false,
       lockstepMaxSteps: 4,
@@ -141,28 +175,36 @@ export class CheckersGame {
       audioEngine: false,
       stencil: true,
       antialias: true,
-      powerPreference: "high-performance"
+      powerPreference: "high-performance",
     });
     this.engine.enableOfflineSupport = false;
     this.scene = new Scene(this.engine);
     this.scene.clearColor = new Color4(0.08, 0.08, 0.12, 1);
-    this.mainLight = new HemisphericLight("mainLight", new Vector3(0, 1, 0), this.scene);
+    this.mainLight = new HemisphericLight(
+      "mainLight",
+      new Vector3(0, 1, 0),
+      this.scene
+    );
     this.mainLight.intensity = 0.85;
-    this.directionalLight = new DirectionalLight("dirLight", new Vector3(-1, -2, -1), this.scene);
+    this.directionalLight = new DirectionalLight(
+      "dirLight",
+      new Vector3(-1, -2, -1),
+      this.scene
+    );
     this.directionalLight.intensity = 0.5;
     this.directionalLight.position = new Vector3(5, 10, 5);
-    if (this.isSplitScreen)
-    {
+    if (this.isSplitScreen) {
       this.setupSplitScreenCameras();
-    }
-    else
-    {
+    } else {
       this.setup2DCamera();
     }
   }
   private setupSingleCamera(): void {
     const center = (this.boardSize - 1) / 2;
-    const radius = this.boardSize === 10 ? CAMERA_CONFIG.internationalRadius : CAMERA_CONFIG.defaultRadius;
+    const radius =
+      this.boardSize === 10
+        ? CAMERA_CONFIG.internationalRadius
+        : CAMERA_CONFIG.defaultRadius;
     this.cameraRed = new ArcRotateCamera(
       "camera",
       CAMERA_CONFIG.alpha,
@@ -177,7 +219,10 @@ export class CheckersGame {
   }
   private setupSplitScreenCameras(): void {
     const center = (this.boardSize - 1) / 2;
-    const radius = this.boardSize === 10 ? CAMERA_CONFIG.internationalRadius + 2 : CAMERA_CONFIG.defaultRadius + 2;
+    const radius =
+      this.boardSize === 10
+        ? CAMERA_CONFIG.internationalRadius + 2
+        : CAMERA_CONFIG.defaultRadius + 2;
     this.cameraRed = new ArcRotateCamera(
       "cameraRed",
       -Math.PI / 2,
@@ -201,9 +246,9 @@ export class CheckersGame {
     this.cameraBlue.inputs.clear();
     this.lockCamera(this.cameraBlue);
     this.scene.activeCameras = [this.cameraRed, this.cameraBlue];
-    console.log(' Split screen cameras setup:');
-    console.log('   - Red (left): viewport 0-50%, alpha -π/2');
-    console.log('   - Blue (right): viewport 50-100%, alpha π/2');
+    console.log(" Split screen cameras setup:");
+    console.log("   - Red (left): viewport 0-50%, alpha -π/2");
+    console.log("   - Blue (right): viewport 50-100%, alpha π/2");
   }
   private lockCamera(camera: ArcRotateCamera): void {
     camera.lowerRadiusLimit = camera.radius;
@@ -228,7 +273,7 @@ export class CheckersGame {
     this.cameraRed.attachControl(this.canvas, true);
     const savedPosition = this.loadCameraPosition();
     if (savedPosition) {
-      console.log('📷 Loading saved camera position');
+      console.log("📷 Loading saved camera position");
       this.cameraRed.alpha = savedPosition.alpha;
       this.cameraRed.beta = savedPosition.beta;
       this.cameraRed.radius = savedPosition.radius;
@@ -243,14 +288,24 @@ export class CheckersGame {
     this.cameraRed.panningSensibility = 0;
     this.cameraRed.wheelPrecision = 50;
     this.showCameraControls();
-    console.log(`📐 2D Camera setup - Position: alpha=${this.cameraRed.alpha.toFixed(2)}, beta=${this.cameraRed.beta.toFixed(2)}, radius=${this.cameraRed.radius.toFixed(2)}`);
+    console.log(
+      `📐 2D Camera setup - Position: alpha=${this.cameraRed.alpha.toFixed(
+        2
+      )}, beta=${this.cameraRed.beta.toFixed(
+        2
+      )}, radius=${this.cameraRed.radius.toFixed(2)}`
+    );
     setTimeout(() => {
-      this.uiManager.showMessage('💡 Rotate camera to your preferred view, then press L or 🔒 Lock View button', 'info', 4000);
+      this.uiManager.showMessage(
+        "💡 Rotate camera to your preferred view, then press L or 🔒 Lock View button",
+        "info",
+        4000
+      );
     }, 1000);
   }
   public toggleView(): void {
     if (this.isSplitScreen) {
-      console.log('⚠️ Cannot toggle view in split screen mode');
+      console.log("⚠️ Cannot toggle view in split screen mode");
       return;
     }
     this.is2DView = !this.is2DView;
@@ -258,10 +313,10 @@ export class CheckersGame {
       this.cameraRed.dispose();
     }
     if (this.is2DView) {
-      console.log('📐 Switching to 2D view');
+      console.log("📐 Switching to 2D view");
       this.setup2DCamera();
     } else {
-      console.log('🎮 Switching to 3D view');
+      console.log("🎮 Switching to 3D view");
       this.setupSingleCamera();
     }
     this.updateViewButtonUI();
@@ -274,7 +329,7 @@ export class CheckersGame {
       this.directionalLight.intensity = 0.7;
       this.directionalLight.direction = new Vector3(0, -1, -0.3);
     }
-    console.log('💡 Lighting adjusted for 2D view');
+    console.log("💡 Lighting adjusted for 2D view");
   }
   private adjustLightingFor3D(): void {
     if (this.mainLight) {
@@ -284,30 +339,39 @@ export class CheckersGame {
       this.directionalLight.intensity = 0.5;
       this.directionalLight.direction = new Vector3(-1, -2, -1);
     }
-    console.log('💡 Lighting adjusted for 3D view');
+    console.log("💡 Lighting adjusted for 3D view");
   }
   public saveCameraPosition(): void {
     if (!this.is2DView || !this.cameraRed) {
-      console.log('⚠️ Can only save position in 2D view');
+      console.log("⚠️ Can only save position in 2D view");
       return;
     }
     const position = {
       alpha: this.cameraRed.alpha,
       beta: this.cameraRed.beta,
       radius: this.cameraRed.radius,
-      isLocked: false
+      isLocked: false,
     };
-    localStorage.setItem('camera2DPosition', JSON.stringify(position));
-    console.log('💾 Camera position saved:', position);
-    this.uiManager.showMessage('📷 Position saved! Click "Lock View" to fix it', 'info', 2000);
+    localStorage.setItem("camera2DPosition", JSON.stringify(position));
+    console.log("💾 Camera position saved:", position);
+    this.uiManager.showMessage(
+      '📷 Position saved! Click "Lock View" to fix it',
+      "info",
+      2000
+    );
   }
-  private loadCameraPosition(): { alpha: number; beta: number; radius: number; isLocked: boolean } | null {
-    const saved = localStorage.getItem('camera2DPosition');
+  private loadCameraPosition(): {
+    alpha: number;
+    beta: number;
+    radius: number;
+    isLocked: boolean;
+  } | null {
+    const saved = localStorage.getItem("camera2DPosition");
     if (saved) {
       try {
         return JSON.parse(saved);
       } catch (e) {
-        console.error('Failed to parse saved camera position:', e);
+        console.error("Failed to parse saved camera position:", e);
         return null;
       }
     }
@@ -315,7 +379,7 @@ export class CheckersGame {
   }
   public toggleCameraLock(): void {
     if (!this.is2DView || !this.cameraRed) {
-      console.log('⚠️ Can only lock in 2D view');
+      console.log("⚠️ Can only lock in 2D view");
       return;
     }
     const saved = this.loadCameraPosition();
@@ -331,11 +395,15 @@ export class CheckersGame {
         alpha: this.cameraRed.alpha,
         beta: this.cameraRed.beta,
         radius: this.cameraRed.radius,
-        isLocked: false
+        isLocked: false,
       };
-      localStorage.setItem('camera2DPosition', JSON.stringify(position));
-      console.log('🔓 Camera unlocked');
-      this.uiManager.showMessage('🔓 View unlocked - You can adjust rotation & zoom', 'info', 2000);
+      localStorage.setItem("camera2DPosition", JSON.stringify(position));
+      console.log("🔓 Camera unlocked");
+      this.uiManager.showMessage(
+        "🔓 View unlocked - You can adjust rotation & zoom",
+        "info",
+        2000
+      );
       this.updateLockButtonUI(false);
     } else {
       this.lockCamera(this.cameraRed);
@@ -343,51 +411,60 @@ export class CheckersGame {
         alpha: this.cameraRed.alpha,
         beta: this.cameraRed.beta,
         radius: this.cameraRed.radius,
-        isLocked: true
+        isLocked: true,
       };
-      localStorage.setItem('camera2DPosition', JSON.stringify(position));
-      console.log('🔒 Camera locked');
-      this.uiManager.showMessage('🔒 View locked! Perfect position saved', 'success', 2000);
+      localStorage.setItem("camera2DPosition", JSON.stringify(position));
+      console.log("🔒 Camera locked");
+      this.uiManager.showMessage(
+        "🔒 View locked! Perfect position saved",
+        "success",
+        2000
+      );
       this.updateLockButtonUI(true);
     }
   }
   private updateLockButtonUI(isLocked: boolean): void {
-    const lockBtn = document.getElementById('camera-lock-btn');
+    const lockBtn = document.getElementById("camera-lock-btn");
     if (lockBtn) {
-      lockBtn.textContent = isLocked ? '🔓 Unlock View' : '🔒 Lock View';
+      lockBtn.textContent = isLocked ? "🔓 Unlock View" : "🔒 Lock View";
     }
   }
   private showCameraControls(): void {
-    const lockBtn = document.getElementById('camera-lock-btn');
+    const lockBtn = document.getElementById("camera-lock-btn");
     if (lockBtn) {
-      lockBtn.style.display = 'inline-block';
+      lockBtn.style.display = "inline-block";
       const saved = this.loadCameraPosition();
       this.updateLockButtonUI(saved?.isLocked || false);
-      console.log('📷 Camera lock button enabled');
+      console.log("📷 Camera lock button enabled");
     }
   }
   private updateViewButtonUI(): void {
-    const viewBtn = document.getElementById('view-toggle-btn');
+    const viewBtn = document.getElementById("view-toggle-btn");
     if (viewBtn) {
-      viewBtn.textContent = this.is2DView ? '🎮 Switch to Perspective' : '📐 Switch to Top View';
+      viewBtn.textContent = this.is2DView
+        ? "🎮 Switch to Perspective"
+        : "📐 Switch to Top View";
     }
-    const savePosBtn = document.getElementById('camera-save-btn');
-    const lockBtn = document.getElementById('camera-lock-btn');
+    const savePosBtn = document.getElementById("camera-save-btn");
+    const lockBtn = document.getElementById("camera-lock-btn");
     if (this.is2DView) {
-      if (savePosBtn) savePosBtn.style.display = 'inline-block';
+      if (savePosBtn) savePosBtn.style.display = "inline-block";
       if (lockBtn) {
-        lockBtn.style.display = 'inline-block';
+        lockBtn.style.display = "inline-block";
         const saved = this.loadCameraPosition();
         this.updateLockButtonUI(saved?.isLocked || false);
       }
     } else {
-      if (savePosBtn) savePosBtn.style.display = 'none';
-      if (lockBtn) lockBtn.style.display = 'none';
+      if (savePosBtn) savePosBtn.style.display = "none";
+      if (lockBtn) lockBtn.style.display = "none";
     }
   }
   protected updateCamerasForBoardSize(): void {
     const center = (this.boardSize - 1) / 2;
-    const radius = this.boardSize === 10 ? CAMERA_CONFIG.internationalRadius + 2 : CAMERA_CONFIG.defaultRadius + 2;
+    const radius =
+      this.boardSize === 10
+        ? CAMERA_CONFIG.internationalRadius + 2
+        : CAMERA_CONFIG.defaultRadius + 2;
     if (this.isSplitScreen) {
       this.cameraRed.target = new Vector3(center, 0, center);
       this.cameraRed.radius = radius;
@@ -404,9 +481,12 @@ export class CheckersGame {
         this.lockCamera(this.cameraBlue);
       }
       this.scene.activeCameras = [this.cameraRed, this.cameraBlue];
-      console.log(' Cameras updated for split screen');
+      console.log(" Cameras updated for split screen");
     } else {
-      const singleRadius = this.boardSize === 10 ? CAMERA_CONFIG.internationalRadius : CAMERA_CONFIG.defaultRadius;
+      const singleRadius =
+        this.boardSize === 10
+          ? CAMERA_CONFIG.internationalRadius
+          : CAMERA_CONFIG.defaultRadius;
       this.cameraRed.target = new Vector3(center, 0, center);
       this.cameraRed.radius = singleRadius;
       this.cameraRed.alpha = CAMERA_CONFIG.alpha;
@@ -420,7 +500,10 @@ export class CheckersGame {
     const halfWidth = rect.width / 2;
     return canvasX < halfWidth ? "red" : "blue";
   }
-  private pickWithCorrectCamera(clientX: number, clientY: number): PickingInfo | null {
+  private pickWithCorrectCamera(
+    clientX: number,
+    clientY: number
+  ): PickingInfo | null {
     const rect = this.canvas.getBoundingClientRect();
     if (!this.isSplitScreen) {
       const x = (clientX - rect.left) * (this.canvas.width / rect.width);
@@ -446,8 +529,10 @@ export class CheckersGame {
         }
         const pieces = this.boardManager.getPieces();
         const squares = this.boardManager.getSquares();
-        const isPiece = pieces.some(p => p === mesh);
-        const isSquare = squares.some(s => s === mesh && (s as GameSquare).isPlayable);
+        const isPiece = pieces.some((p) => p === mesh);
+        const isSquare = squares.some(
+          (s) => s === mesh && (s as GameSquare).isPlayable
+        );
         return isPiece || isSquare;
       },
       false,
@@ -498,7 +583,7 @@ export class CheckersGame {
     this.uiManager.showTimeout(winner);
   }
   protected clearValidMoves(): void {
-    this.validMoveSquares.forEach(square => {
+    this.validMoveSquares.forEach((square) => {
       if (square.originalMaterial) {
         square.material = square.originalMaterial;
       }
@@ -508,18 +593,23 @@ export class CheckersGame {
   protected showValidMoves(piece: GamePiece): void {
     this.clearValidMoves();
     this.captureSequenceMap.clear();
-    const captureSequences = this.gameLogic.computeCaptureSequences(piece, this.boardManager.getPieces());
+    const captureSequences = this.gameLogic.computeCaptureSequences(
+      piece,
+      this.boardManager.getPieces()
+    );
     if (captureSequences.length > 0) {
-      const validMoveMaterial = this.scene.materials.find(m => m.name === "validMove");
-      captureSequences.forEach(sequence => {
+      const validMoveMaterial = this.scene.materials.find(
+        (m) => m.name === "validMove"
+      );
+      captureSequences.forEach((sequence) => {
         const finalStep = sequence[sequence.length - 1];
         const finalPos = finalStep.landing;
         const posKey = `${finalPos.x},${finalPos.z}`;
         if (!this.captureSequenceMap.has(posKey)) {
           this.captureSequenceMap.set(posKey, sequence);
-          const square = this.boardManager.getSquares().find(
-            s => PositionUtils.equals(s.gridPos, finalPos)
-          );
+          const square = this.boardManager
+            .getSquares()
+            .find((s) => PositionUtils.equals(s.gridPos, finalPos));
           if (square && validMoveMaterial) {
             square.material = validMoveMaterial;
             this.validMoveSquares.push(square);
@@ -533,11 +623,13 @@ export class CheckersGame {
         this.currentPlayer,
         this.mustCaptureAgain
       );
-      const validMoveMaterial = this.scene.materials.find(m => m.name === "validMove");
-      validTargets.forEach(target => {
-        const square = this.boardManager.getSquares().find(
-          s => PositionUtils.equals(s.gridPos, target)
-        );
+      const validMoveMaterial = this.scene.materials.find(
+        (m) => m.name === "validMove"
+      );
+      validTargets.forEach((target) => {
+        const square = this.boardManager
+          .getSquares()
+          .find((s) => PositionUtils.equals(s.gridPos, target));
         if (square && validMoveMaterial) {
           square.material = validMoveMaterial;
           this.validMoveSquares.push(square);
@@ -545,7 +637,10 @@ export class CheckersGame {
       });
     }
   }
-  private executeCaptureSequence(piece: GamePiece, sequence: CaptureSequence): void {
+  private executeCaptureSequence(
+    piece: GamePiece,
+    sequence: CaptureSequence
+  ): void {
     this.clearValidMoves();
     this.captureSequenceMap.clear();
     let currentPiece = piece;
@@ -570,7 +665,7 @@ export class CheckersGame {
       const landing = step.landing;
       const pieces = this.boardManager.getPieces();
       const capturedPiece = pieces.find(
-        p => p.gridPos.x === capturedPos.x && p.gridPos.z === capturedPos.z
+        (p) => p.gridPos.x === capturedPos.x && p.gridPos.z === capturedPos.z
       );
       if (capturedPiece) {
         const enemyColor = currentPiece.color === "red" ? "blue" : "red";
@@ -581,7 +676,11 @@ export class CheckersGame {
           if (capturedPiece) {
             this.boardManager.removePiece(capturedPiece);
           }
-          const wasPromoted = PositionUtils.isPromotion(currentPiece, landing, this.boardSize);
+          const wasPromoted = PositionUtils.isPromotion(
+            currentPiece,
+            landing,
+            this.boardSize
+          );
           if (wasPromoted) {
             this.boardManager.promoteToKing(currentPiece);
             this.audioManager.playSound("promote");
@@ -599,9 +698,18 @@ export class CheckersGame {
     };
     executeNextStep();
   }
-  protected executeMove(piece: GamePiece, target: GridPosition, isCapture: boolean, capturedPiece?: GamePiece): void {
+  protected executeMove(
+    piece: GamePiece,
+    target: GridPosition,
+    isCapture: boolean,
+    capturedPiece?: GamePiece
+  ): void {
     this.clearValidMoves();
-    console.log('🎯 executeMove:', { isCapture, capturedPiece: capturedPiece?.gridPos, currentScore: {...this.score} });
+    console.log("🎯 executeMove:", {
+      isCapture,
+      capturedPiece: capturedPiece?.gridPos,
+      currentScore: { ...this.score },
+    });
     if (isCapture) {
       this.audioManager.playSound("capture");
     } else {
@@ -609,16 +717,27 @@ export class CheckersGame {
     }
     if (isCapture && capturedPiece) {
       const enemyColor = piece.color === "red" ? "blue" : "red";
-      console.log('📉 Decreasing', enemyColor, 'score from', this.score[enemyColor], 'to', this.score[enemyColor] - 1);
+      console.log(
+        "📉 Decreasing",
+        enemyColor,
+        "score from",
+        this.score[enemyColor],
+        "to",
+        this.score[enemyColor] - 1
+      );
       this.score[enemyColor]--;
-      console.log('📊 New score:', {...this.score});
+      console.log("📊 New score:", { ...this.score });
       this.updateUI();
     }
     this.animationManager.animateMove(piece, target, () => {
       if (isCapture && capturedPiece) {
         this.boardManager.removePiece(capturedPiece);
       }
-      const wasPromoted = PositionUtils.isPromotion(piece, target, this.boardSize);
+      const wasPromoted = PositionUtils.isPromotion(
+        piece,
+        target,
+        this.boardSize
+      );
       if (wasPromoted) {
         this.boardManager.promoteToKing(piece);
         this.audioManager.playSound("promote");
@@ -626,11 +745,16 @@ export class CheckersGame {
       setTimeout(() => this.audioManager.playSound("thud"), 50);
       piece.material = piece.originalMaterial;
       if (isCapture && !wasPromoted) {
-        const sequences = this.gameLogic.computeCaptureSequences(piece, this.boardManager.getPieces());
+        const sequences = this.gameLogic.computeCaptureSequences(
+          piece,
+          this.boardManager.getPieces()
+        );
         if (sequences.length > 0) {
           this.mustCaptureAgain = true;
           this.selectedPiece = piece;
-          const highlightMaterial = this.scene.materials.find(m => m.name === "highlight");
+          const highlightMaterial = this.scene.materials.find(
+            (m) => m.name === "highlight"
+          );
           if (highlightMaterial) {
             this.selectedPiece.material = highlightMaterial;
           }
@@ -666,7 +790,11 @@ export class CheckersGame {
         this.startTimer();
       }
     }
-    if (this.isAIGame && this.currentPlayer === this.aiColor && !this.gameOver) {
+    if (
+      this.isAIGame &&
+      this.currentPlayer === this.aiColor &&
+      !this.gameOver
+    ) {
       setTimeout(() => this.makeAIMove(), 600);
     }
   }
@@ -691,7 +819,12 @@ export class CheckersGame {
         this.mustCaptureAgain
       );
       if (moveResult.success) {
-        this.executeMove(bestMove.piece, bestMove.target, moveResult.isCapture, moveResult.capturedPiece);
+        this.executeMove(
+          bestMove.piece,
+          bestMove.target,
+          moveResult.isCapture,
+          moveResult.capturedPiece
+        );
       }
       this.aiThinking = false;
     }, thinkingTime);
@@ -719,7 +852,11 @@ export class CheckersGame {
     if (this.mustCaptureAgain) {
       this.uiManager.showContinueCapture(this.currentPlayer);
     } else {
-      this.uiManager.showTurn(this.currentPlayer, this.isAIGame && this.currentPlayer === this.aiColor, this.aiThinking);
+      this.uiManager.showTurn(
+        this.currentPlayer,
+        this.isAIGame && this.currentPlayer === this.aiColor,
+        this.aiThinking
+      );
     }
     if (this.isSplitScreen) {
       this.uiManager.updateSplitScreenIndicator(this.currentPlayer);
@@ -728,13 +865,17 @@ export class CheckersGame {
   protected handlePick(pickedMesh: GamePiece | GameSquare): void {
     const pieces = this.boardManager.getPieces();
     const squares = this.boardManager.getSquares();
-    const isPiece = pieces.some(p => p === pickedMesh);
+    const isPiece = pieces.some((p) => p === pickedMesh);
     if (isPiece) {
       const piece = pickedMesh as GamePiece;
       if (piece.color !== this.currentPlayer) {
         return;
       }
-      if (this.mustCaptureAgain && this.selectedPiece && piece !== this.selectedPiece) {
+      if (
+        this.mustCaptureAgain &&
+        this.selectedPiece &&
+        piece !== this.selectedPiece
+      ) {
         return;
       }
       if (this.selectedPiece && this.selectedPiece !== piece) {
@@ -743,14 +884,16 @@ export class CheckersGame {
         this.clearValidMoves();
       }
       this.selectedPiece = piece;
-      const highlightMaterial = this.scene.materials.find(m => m.name === "highlight");
+      const highlightMaterial = this.scene.materials.find(
+        (m) => m.name === "highlight"
+      );
       if (highlightMaterial) {
         this.selectedPiece.material = highlightMaterial;
       }
       this.showValidMoves(piece);
       return;
     }
-    const isSquare = squares.some(s => s === pickedMesh);
+    const isSquare = squares.some((s) => s === pickedMesh);
     if (isSquare) {
       const square = pickedMesh as GameSquare;
       if (!this.selectedPiece || !square.isPlayable) {
@@ -774,7 +917,12 @@ export class CheckersGame {
           this.clearValidMoves();
           return;
         }
-        this.executeMove(this.selectedPiece, square.gridPos, moveResult.isCapture, moveResult.capturedPiece);
+        this.executeMove(
+          this.selectedPiece,
+          square.gridPos,
+          moveResult.isCapture,
+          moveResult.capturedPiece
+        );
       }
     }
   }
@@ -801,11 +949,11 @@ export class CheckersGame {
     });
     this.backHomeBtn.addEventListener("click", () => {
       this.stopTimer();
-      window.location.href = 'http://localhost:5173/checkers';
+      window.location.href = "http://localhost:5173/dashboard";
     });
-    const viewToggleBtn = document.getElementById('view-toggle-btn');
+    const viewToggleBtn = document.getElementById("view-toggle-btn");
     if (viewToggleBtn && !this.isSplitScreen) {
-      viewToggleBtn.style.display = 'block';
+      viewToggleBtn.style.display = "block";
       this.updateViewButtonUI();
     }
   }

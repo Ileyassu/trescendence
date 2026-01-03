@@ -22,11 +22,11 @@ interface ApiResponse<T> {
 }
 export class BackendAPI {
   private static instance: BackendAPI | null = null;
-  private baseUrl: string = 'http://localhost:3001';
+  private baseUrl: string = "http://localhost:3001";
   private authToken: string | null = null;
   constructor(baseUrl?: string) {
     if (BackendAPI.instance) {
-      console.log('Reusing existing BackendAPI instance');
+      console.log("Reusing existing BackendAPI instance");
       return BackendAPI.instance;
     }
     if (baseUrl) {
@@ -34,31 +34,32 @@ export class BackendAPI {
     }
     this.loadAuthToken();
     BackendAPI.instance = this;
-    console.log('Created new BackendAPI instance');
+    console.log("Created new BackendAPI instance");
   }
   private loadAuthToken(): void {
-    this.authToken = localStorage.getItem('authToken') || localStorage.getItem('token');
+    this.authToken =
+      localStorage.getItem("authToken") || localStorage.getItem("token");
     if (!this.authToken) {
-      console.warn('No auth token found - API calls will fail');
+      console.warn("No auth token found - API calls will fail");
     }
   }
   private async makeRequest<T>(
     endpoint: string,
-    method: 'GET' | 'POST' | 'DELETE' = 'GET',
+    method: "GET" | "POST" | "DELETE" = "GET",
     body?: any
   ): Promise<ApiResponse<T>> {
     try {
       const headers: HeadersInit = {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       };
       if (this.authToken) {
-        headers['Authorization'] = `Bearer ${this.authToken}`;
+        headers["Authorization"] = `Bearer ${this.authToken}`;
       }
       const options: RequestInit = {
         method,
         headers,
       };
-      if (body && method === 'POST') {
+      if (body && method === "POST") {
         options.body = JSON.stringify(body);
       }
       const response = await fetch(`${this.baseUrl}${endpoint}`, options);
@@ -75,23 +76,25 @@ export class BackendAPI {
         data: data.match || data,
       };
     } catch (error) {
-      console.error('API request failed:', error);
+      console.error("API request failed:", error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: error instanceof Error ? error.message : "Unknown error",
       };
     }
   }
   async createMatch(
     player1Id: number,
     player2Id: number,
-    variant: 'american' | 'international' | 'turkish' = 'american',
+    variant: "american" | "international" | "turkish" = "american",
     gameTimer: number = 0
   ): Promise<ApiResponse<Match>> {
-    console.log(`Creating match: Player1=${player1Id}, Player2=${player2Id}, Variant=${variant}, Timer=${gameTimer}min`);
+    console.log(
+      `Creating match: Player1=${player1Id}, Player2=${player2Id}, Variant=${variant}, Timer=${gameTimer}min`
+    );
     const response = await this.makeRequest<Match>(
-      '/checkers_matches/create',
-      'POST',
+      "/checkers_matches/create",
+      "POST",
       { player1Id, player2Id, variant, gameTimer }
     );
     if (response.success) {
@@ -101,11 +104,14 @@ export class BackendAPI {
     }
     return response;
   }
-  async updateMatchWinner(matchId: number, winnerId: number): Promise<ApiResponse<Match>> {
+  async updateMatchWinner(
+    matchId: number,
+    winnerId: number
+  ): Promise<ApiResponse<Match>> {
     console.log(`Updating match ${matchId} winner: ${winnerId}`);
     const response = await this.makeRequest<Match>(
       `/checkers_matches/${matchId}/update-winner`,
-      'POST',
+      "POST",
       { winnerId }
     );
     if (response.success) {
@@ -119,10 +125,12 @@ export class BackendAPI {
     console.log(`Fetching matches for user: ${userId}`);
     const response = await this.makeRequest<Match[]>(
       `/users/${userId}/checkers_matches`,
-      'GET'
+      "GET"
     );
     if (response.success) {
-      console.log(`Found ${response.data?.length || 0} matches for user ${userId}`);
+      console.log(
+        `Found ${response.data?.length || 0} matches for user ${userId}`
+      );
     } else {
       console.error(`Failed to fetch matches: ${response.error}`);
     }
