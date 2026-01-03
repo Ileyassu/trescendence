@@ -1,13 +1,14 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
 import { logger } from "@/utils/logger";
-import { createElement, Gamepad2, Users, Bot, ArrowLeft } from "lucide";
+import { createElement, Gamepad2, Users, Bot, ArrowLeft, Trophy } from "lucide";
 import { getCachedUser } from "@/utils/api";
 import { GameScene } from "@/pong/shared/GameScene";
 import { LocalGame } from "@/pong/modes/LocalGame";
 import { AIGame } from "@/pong/modes/AIGame";
 import { RemoteClient } from "@/pong/RemoteClient";
 import { GameMode } from "@/pong/shared/types";
+import { updateMatchResult } from "@/utils/tournamentApi";
 
 export function PongGame() {
   let currentMode: GameMode = "menu";
@@ -52,6 +53,33 @@ export function PongGame() {
             <p class="text-secondary-text text-lg mb-8">
               Choose your game mode
             </p>
+
+            {/* Tournament Match Banner - shown when there's a pending match */}
+            <div id="tournament-match-banner" class="hidden mb-6 bg-gradient-to-r from-primary/30 to-purple-600/30 backdrop-blur-xl border border-primary/50 rounded-xl p-6">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                  <div id="icon-tournament" class="w-12 h-12 rounded-full bg-primary/30 flex items-center justify-center"></div>
+                  <div>
+                    <h3 class="text-white font-bold text-lg">Tournament Match Ready!</h3>
+                    <p class="text-secondary-text text-sm">You have a pending match vs <span id="tournament-opponent-name" class="text-primary font-semibold"></span></p>
+                  </div>
+                </div>
+                <div class="flex gap-3">
+                  <button
+                    id="btn-start-tournament"
+                    class="px-6 py-3 bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 text-white font-bold rounded-xl transition-all shadow-lg shadow-primary/30 flex items-center gap-2"
+                  >
+                    🎮 Play Match
+                  </button>
+                  <button
+                    id="btn-cancel-tournament"
+                    class="px-4 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all"
+                  >
+                    Later
+                  </button>
+                </div>
+              </div>
+            </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Local Mode */}
@@ -233,6 +261,10 @@ export function PongGame() {
       createElement(Gamepad2, { size: 32, color: "#8b5cf6" })
     );
 
+  const iconTournament = container.querySelector("#icon-tournament");
+  if (iconTournament)
+    iconTournament.appendChild(createElement(Trophy, { size: 24, color: "#8b5cf6" }));
+
   const iconBack = container.querySelector("#icon-back");
   if (iconBack) iconBack.appendChild(createElement(ArrowLeft, { size: 20 }));
 
@@ -244,6 +276,8 @@ export function PongGame() {
   const gameTitle = container.querySelector("#game-title") as HTMLElement;
   const gameStatus = container.querySelector("#game-status") as HTMLElement;
   const canvas = container.querySelector("#renderCanvas") as HTMLCanvasElement;
+  const tournamentBanner = container.querySelector("#tournament-match-banner") as HTMLElement;
+  const tournamentOpponentName = container.querySelector("#tournament-opponent-name") as HTMLElement;
   const playerNamesModal = container.querySelector(
     "#player-names-modal"
   ) as HTMLElement;
@@ -399,6 +433,67 @@ export function PongGame() {
       });
 
       gameStatus.textContent = "Connected! Waiting for opponent...";
+    } else if (mode === "tournament") {
+      // Tournament match mode - online game via WebSocket
+      const tournamentData = sessionStorage.getItem("tournamentMatch");
+      if (!tournamentData) {
+        gameStatus.textContent = "Error: No tournament match data found";
+        return;
+      }
+
+      const matchInfo = JSON.parse(tournamentData);
+      const user = getCachedUser();
+
+      gameTitle.textContent = `🏆 Tournament Match`;
+      gameStatus.textContent = `Connecting to tournament match...`;
+
+      currentGame = new RemoteClient(
+        gameScene.scene,
+        user?.username || "Player"
+      );
+      
+      // Connect to the specific tournament match room
+      (currentGame as RemoteClient).connectTournament(
+        matchInfo.matchId,
+        matchInfo.isPlayer1,
+        async (winner) => {
+          // Determine scores from the game - for now we'll use a default
+          const userWon = (matchInfo.isPlayer1 && winner === 'left') || (!matchInfo.isPlayer1 && winner === 'right');
+          const player1Score = winner === 'left' ? 5 : 0;
+          const player2Score = winner === 'right' ? 5 : 0;
+          
+          gameStatus.textContent = `🏆 Tournament Match Complete! ${userWon ? 'You won!' : 'You lost!'}`;
+          logger.log(`Tournament match ended. Winner: ${winner}, User won: ${userWon}`);
+
+          // Only the winner reports the result to avoid race conditions
+          if (userWon) {
+            try {
+              await updateMatchResult(matchInfo.matchId, player1Score, player2Score);
+              gameStatus.textContent += " | Result recorded!";
+              logger.log(`Tournament match ${matchInfo.matchId} result submitted`);
+            } catch (error: any) {
+              logger.error("Failed to submit tournament result:", error);
+              gameStatus.textContent += ` | Failed to record result: ${error.message}`;
+            }
+          }
+          
+          // Clear the tournament match data
+          sessionStorage.removeItem("tournamentMatch");
+          
+          // Show button to return to tournament
+          setTimeout(() => {
+            gameStatus.innerHTML += `<br><br><a href="/tournaments" class="text-primary hover:underline">← Return to Tournaments</a>`;
+          }, 1000);
+        },
+        // On waiting for opponent
+        () => {
+          gameStatus.textContent = "Connected! Waiting for opponent to join...";
+        },
+        // On game start
+        () => {
+          gameStatus.textContent = `🏆 Tournament Match Started! Use mouse or W/S keys to move your paddle`;
+        }
+      );
     }
   }
 
@@ -417,6 +512,11 @@ export function PongGame() {
       gameScene = null;
     }
 
+    // If leaving a tournament match, clear the data
+    if (currentMode === "tournament") {
+      sessionStorage.removeItem("tournamentMatch");
+    }
+
     gameContainer.classList.add("hidden");
     modeMenu.classList.remove("hidden");
     currentMode = "menu";
@@ -426,6 +526,41 @@ export function PongGame() {
   btnAI.addEventListener("click", () => startGame("ai"));
   btnRemote.addEventListener("click", () => startGame("remote"));
   btnBack.addEventListener("click", backToMenu);
+
+  // Tournament match handlers
+  const btnStartTournament = container.querySelector("#btn-start-tournament") as HTMLButtonElement;
+  const btnCancelTournament = container.querySelector("#btn-cancel-tournament") as HTMLButtonElement;
+
+  if (btnStartTournament) {
+    btnStartTournament.addEventListener("click", () => {
+      tournamentBanner.classList.add("hidden");
+      startGame("tournament");
+    });
+  }
+
+  if (btnCancelTournament) {
+    btnCancelTournament.addEventListener("click", () => {
+      sessionStorage.removeItem("tournamentMatch");
+      tournamentBanner.classList.add("hidden");
+    });
+  }
+
+  // Check for pending tournament match - auto-start the game
+  const tournamentMatch = sessionStorage.getItem("tournamentMatch");
+  if (tournamentMatch) {
+    try {
+      const matchData = JSON.parse(tournamentMatch);
+      logger.log("Auto-starting tournament match:", matchData);
+      
+      // Auto-start the tournament game immediately
+      setTimeout(() => {
+        startGame("tournament");
+      }, 300);
+    } catch (error) {
+      logger.error("Failed to parse tournament match data:", error);
+      sessionStorage.removeItem("tournamentMatch");
+    }
+  }
 
   // Check for pending challenge from chat
   const pendingChallenge = sessionStorage.getItem("pendingGameChallenge");

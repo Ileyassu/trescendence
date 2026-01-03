@@ -2,19 +2,21 @@ import {
   notificationService,
   type Notification,
 } from "@/utils/notificationService";
-import {
-  getNotifications,
-  markAllNotificationsAsRead,
-  deleteNotification,
-} from "@/utils/notificationApi";
+import { getNotifications, deleteNotification } from "@/utils/notificationApi";
 import { API_URL } from "@/config";
-import { getFollowers, getFollowing, followUser, getCachedUser, invalidateFollowCache } from "@/utils/api";
+import {
+  getFollowers,
+  getFollowing,
+  followUser,
+  getCachedUser,
+  invalidateFollowCache,
+} from "@/utils/api";
 import { logger } from "@/utils/logger";
 
 export function NotificationDropdown() {
   let notifications: Notification[] = [];
   let unreadCount = 0;
-  let myFollowers: any[] = []; // List of people following me
+  let myFollowerIds: number[] = []; // IDs of people following me
   let myFollowing: number[] = []; // List of people I'm following
 
   const dropdown = (
@@ -81,16 +83,17 @@ export function NotificationDropdown() {
 
       // Load followers to check mutual follow status
       try {
-        myFollowers = await getFollowers();
+        const followersList = await getFollowers();
+        myFollowerIds = followersList.map((f) => f.id);
       } catch (error) {
         logger.error("Failed to load followers:", error);
-        myFollowers = [];
+        myFollowerIds = [];
       }
 
       // Load who I'm following to check if I need to show "Follow Back" or "Following"
       try {
         const followingList = await getFollowing();
-        myFollowing = followingList.map(f => f.id);
+        myFollowing = followingList.map((f) => f.id);
         logger.log("Loaded my following list:", myFollowing);
       } catch (error) {
         logger.error("Failed to load following:", error);
@@ -118,11 +121,23 @@ export function NotificationDropdown() {
         if (notification.type === "follow") {
           try {
             const followingList = await getFollowing();
-            myFollowing = followingList.map(f => f.id);
-            logger.log("Refreshed following list after follow notification:", myFollowing);
+            myFollowing = followingList.map((f) => f.id);
+            logger.log(
+              "Refreshed following list after follow notification:",
+              myFollowing
+            );
           } catch (error) {
             logger.error("Failed to refresh following list:", error);
           }
+        }
+
+        // Tournament notifications are handled by the global handler (tournamentNotificationHandler.ts)
+        // Skip them here to avoid duplicate handling
+        if (
+          notification.type === "tournament_match" ||
+          notification.type === "tournament_match_accepted"
+        ) {
+          return;
         }
 
         // Add to top of list
@@ -363,6 +378,31 @@ export function NotificationDropdown() {
           `;
         }
         return "";
+      case "tournament_match":
+        if (notif.metadata?.matchId) {
+          return `
+            <div class="flex gap-2 mt-2.5">
+              <button class="accept-match-btn flex-1 px-4 py-1.5 bg-gradient-to-r from-green-500/20 to-green-600/10 hover:from-green-500/30 hover:to-green-600/20 text-green-400 border border-green-500/40 hover:border-green-500/60 text-xs font-semibold rounded-lg transition-all duration-200" data-match-id="${notif.metadata.matchId}" data-tournament-id="${notif.metadata.tournamentId}" data-is-player1="${notif.metadata.isPlayer1}" data-notification-id="${notif.id}">
+                Accept & Play
+              </button>
+              <button class="decline-match-btn flex-1 px-4 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 hover:border-red-500/50 text-xs font-semibold rounded-lg transition-all duration-200" data-notification-id="${notif.id}">
+                Decline
+              </button>
+            </div>
+          `;
+        }
+        return "";
+      case "tournament_match_accepted":
+        if (notif.metadata?.startGame && notif.metadata?.matchId) {
+          return `
+            <div class="mt-2.5">
+              <button class="start-tournament-game-btn w-full px-4 py-2 bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 text-white text-xs font-semibold rounded-lg transition-all duration-200 shadow-lg shadow-primary/20" data-match-id="${notif.metadata.matchId}" data-tournament-id="${notif.metadata.tournamentId}" data-is-player1="${notif.metadata.isPlayer1}">
+                🎮 Start Game Now!
+              </button>
+            </div>
+          `;
+        }
+        return "";
       default:
         return "";
     }
@@ -416,6 +456,20 @@ export function NotificationDropdown() {
           </svg>
         </div>
       `,
+      tournament_match: `
+        <div class="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-yellow-500 rounded-full flex items-center justify-center border-2 border-gray-900">
+          <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+          </svg>
+        </div>
+      `,
+      tournament_match_accepted: `
+        <div class="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center border-2 border-gray-900">
+          <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+          </svg>
+        </div>
+      `,
     };
     return iconMap[type] || "";
   };
@@ -426,6 +480,8 @@ export function NotificationDropdown() {
       message: `<span class="px-2 py-0.5 bg-cyan-500/20 text-cyan-400 text-[10px] font-semibold rounded-full">Message</span>`,
       game_invite: `<span class="px-2 py-0.5 bg-purple-500/20 text-purple-400 text-[10px] font-semibold rounded-full">Game Invite</span>`,
       game_result: `<span class="px-2 py-0.5 bg-green-500/20 text-green-400 text-[10px] font-semibold rounded-full">Match Result</span>`,
+      tournament_match: `<span class="px-2 py-0.5 bg-yellow-500/20 text-yellow-400 text-[10px] font-semibold rounded-full">Tournament Match</span>`,
+      tournament_match_accepted: `<span class="px-2 py-0.5 bg-green-500/20 text-green-400 text-[10px] font-semibold rounded-full">Match Ready</span>`,
     };
     return badgeMap[type] || "";
   };
@@ -518,7 +574,10 @@ export function NotificationDropdown() {
         if (
           target.closest(".mark-read-btn") ||
           target.closest(".delete-btn") ||
-          target.closest(".follow-back-btn")
+          target.closest(".follow-back-btn") ||
+          target.closest(".accept-match-btn") ||
+          target.closest(".decline-match-btn") ||
+          target.closest(".start-tournament-game-btn")
         ) {
           return;
         }
@@ -536,6 +595,103 @@ export function NotificationDropdown() {
         if (notif) handleNotificationClick(notif);
       });
     });
+
+    // Accept tournament match button
+    notificationList.querySelectorAll(".accept-match-btn").forEach((btn) => {
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const matchId = parseInt((btn as HTMLElement).dataset.matchId!);
+        const tournamentId = parseInt(
+          (btn as HTMLElement).dataset.tournamentId!
+        );
+        const isPlayer1 = (btn as HTMLElement).dataset.isPlayer1 === "true";
+        const notificationId = parseInt(
+          (btn as HTMLElement).dataset.notificationId!
+        );
+
+        // Update button to show loading
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = `<span class="animate-pulse">Accepting...</span>`;
+        (btn as HTMLButtonElement).disabled = true;
+
+        try {
+          const { acceptMatchInvite } = await import("@/utils/tournamentApi");
+          await acceptMatchInvite(matchId);
+
+          // Mark notification as read
+          notificationService.markAsRead(notificationId);
+          const notif = notifications.find((n) => n.id === notificationId);
+          if (notif) notif.is_read = true;
+
+          // Store match info and navigate to game
+          sessionStorage.setItem(
+            "tournamentMatch",
+            JSON.stringify({
+              matchId,
+              tournamentId,
+              isPlayer1,
+            })
+          );
+
+          // Navigate to game
+          (window as any).__router?.navigate("/game");
+        } catch (error: any) {
+          btn.innerHTML = originalHTML;
+          (btn as HTMLButtonElement).disabled = false;
+          logger.error("Failed to accept match:", error);
+          alert(error.message || "Failed to accept match invitation");
+        }
+      });
+    });
+
+    // Decline tournament match button
+    notificationList.querySelectorAll(".decline-match-btn").forEach((btn) => {
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const notificationId = parseInt(
+          (btn as HTMLElement).dataset.notificationId!
+        );
+
+        try {
+          await deleteNotification(notificationId);
+          notifications = notifications.filter((n) => n.id !== notificationId);
+          renderNotifications();
+
+          // Update badge
+          const newUnreadCount = notifications.filter((n) => !n.is_read).length;
+          updateBadge(newUnreadCount);
+        } catch (error) {
+          logger.error("Failed to decline match:", error);
+        }
+      });
+    });
+
+    // Start tournament game button (from tournament_match_accepted notification)
+    notificationList
+      .querySelectorAll(".start-tournament-game-btn")
+      .forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const matchId = parseInt((btn as HTMLElement).dataset.matchId!);
+          const tournamentId = parseInt(
+            (btn as HTMLElement).dataset.tournamentId!
+          );
+          const isPlayer1 = (btn as HTMLElement).dataset.isPlayer1 === "true";
+
+          // Store match info and navigate to game
+          sessionStorage.setItem(
+            "tournamentMatch",
+            JSON.stringify({
+              matchId,
+              tournamentId,
+              isPlayer1,
+            })
+          );
+
+          // Navigate to game
+          (window as any).__router?.navigate("/game");
+        });
+      });
   };
 
   const handleNotificationClick = (notif: Notification) => {

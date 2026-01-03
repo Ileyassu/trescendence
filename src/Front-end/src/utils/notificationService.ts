@@ -4,7 +4,14 @@ import { logger } from "@/utils/logger";
 export interface Notification {
   id: number;
   user_id: number;
-  type: "follow" | "game_invite" | "game_result" | "message" | "system";
+  type:
+    | "follow"
+    | "game_invite"
+    | "game_result"
+    | "message"
+    | "system"
+    | "tournament_match"
+    | "tournament_match_accepted";
   sender_id: number | null;
   content: string;
   metadata: any;
@@ -20,6 +27,33 @@ export interface NotificationServiceCallbacks {
   onConnect?: () => void;
   onDisconnect?: () => void;
   onError?: (error: Error) => void;
+}
+
+// Global listeners for specific notification types (for immediate popup handling)
+type NotificationListener = (notification: Notification) => void;
+const globalListeners: Map<string, NotificationListener[]> = new Map();
+
+export function addGlobalNotificationListener(
+  type: string,
+  listener: NotificationListener
+) {
+  if (!globalListeners.has(type)) {
+    globalListeners.set(type, []);
+  }
+  globalListeners.get(type)!.push(listener);
+}
+
+export function removeGlobalNotificationListener(
+  type: string,
+  listener: NotificationListener
+) {
+  const listeners = globalListeners.get(type);
+  if (listeners) {
+    const index = listeners.indexOf(listener);
+    if (index > -1) {
+      listeners.splice(index, 1);
+    }
+  }
 }
 
 class NotificationService {
@@ -64,8 +98,19 @@ class NotificationService {
           const message = JSON.parse(event.data);
 
           if (message.type === "notification") {
-            // New notification received
-            this.callbacks.onNotification?.(message.data);
+            const notification = message.data as Notification;
+
+            // First, trigger global listeners for this notification type (for immediate popups)
+            const listeners = globalListeners.get(notification.type);
+            if (listeners && listeners.length > 0) {
+              logger.log(
+                `🔔 Triggering ${listeners.length} global listener(s) for ${notification.type}`
+              );
+              listeners.forEach((listener) => listener(notification));
+            }
+
+            // Then trigger the regular callback
+            this.callbacks.onNotification?.(notification);
           } else if (message.type === "unread_count") {
             // Unread count update
             this.callbacks.onUnreadCountUpdate?.(message.count);

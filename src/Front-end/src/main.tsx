@@ -13,7 +13,11 @@ import { Tournaments } from "./pages/Tournaments";
 import { Chat } from "./pages/Chat";
 import { OAuthCallback } from "./components/social Login Icons/AuthCallback";
 import { cleanupBlobUrls } from "./utils/api";
-import { checkAndInitChatService, disconnectGlobalChatService } from "./utils/globalChatService";
+import {
+  checkAndInitChatService,
+  disconnectGlobalChatService,
+} from "./utils/globalChatService";
+import { initTournamentNotificationHandler } from "./utils/tournamentNotificationHandler";
 
 const router = new Router("app");
 router.addRoute("/", HomePage);
@@ -37,6 +41,9 @@ router.start();
 
 // Initialize global chat service for notifications (if authenticated)
 checkAndInitChatService();
+
+// Initialize tournament notification handler for immediate popups
+initTournamentNotificationHandler();
 
 // Re-check on route changes (in case user logs in)
 window.addEventListener("popstate", () => {

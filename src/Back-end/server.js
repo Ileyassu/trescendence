@@ -22,6 +22,7 @@ const PongRoutes = require("./routes/PongRoutes");
 const PongWebSocketRoutes = require("./routes/PongWebSocketRoutes");
 const CheckersRoutes = require("./routes/CheckersRoutes");
 const NotificationRoutes = require("./routes/NotificationRoutes");
+const TournamentRoutes = require("./routes/TournamentRoutes");
 const { globalErrorHandler } = require("./utils/errorHandler");
 const os = require("os");
 
@@ -77,7 +78,9 @@ fastify.register(cors, {
 
 // JWT configuration
 if (!process.env.JWT_SECRET) {
-  console.error("FATAL ERROR: JWT_SECRET is not defined in environment variables!");
+  console.error(
+    "FATAL ERROR: JWT_SECRET is not defined in environment variables!"
+  );
   process.exit(1);
 }
 
@@ -155,6 +158,7 @@ fastify.register(NotificationRoutes.notificationWebSocketRoutes);
 fastify.register(PongRoutes);
 fastify.register(PongWebSocketRoutes);
 fastify.register(CheckersRoutes);
+fastify.register(TournamentRoutes, { prefix: "/tournaments" });
 
 // Start server
 fastify.listen({ port: 3000, host: "0.0.0.0" }, (err, address) => {
