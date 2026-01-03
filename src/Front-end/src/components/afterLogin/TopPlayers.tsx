@@ -14,13 +14,15 @@ export function TopPlayers() {
     </div>
   ) as HTMLElement;
 
-  const container = widget.querySelector("#top-players-container") as HTMLElement;
+  const container = widget.querySelector(
+    "#top-players-container"
+  ) as HTMLElement;
 
   // Load top players from API
   async function loadTopPlayers() {
     try {
       const players = await getTopPlayers(5);
-      
+
       if (!players || players.length === 0) {
         container.innerHTML = `
           <div class="text-secondary-text text-sm text-center py-4">
@@ -30,7 +32,7 @@ export function TopPlayers() {
         return;
       }
 
-      container.innerHTML = '';
+      container.innerHTML = "";
 
       for (let index = 0; index < players.length; index++) {
         const player = players[index];
@@ -47,9 +49,13 @@ export function TopPlayers() {
     }
   }
 
-  async function createPlayerItem(player: TopPlayer, rank: number): Promise<HTMLElement> {
+  async function createPlayerItem(
+    player: TopPlayer,
+    rank: number
+  ): Promise<HTMLElement> {
     const playerItem = document.createElement("div");
-    playerItem.className = "flex items-center gap-3 hover:bg-white/5 p-2 rounded-lg transition-colors";
+    playerItem.className =
+      "flex items-center gap-3 hover:bg-white/5 p-2 rounded-lg transition-colors";
 
     // Rank with medal emoji for top 3
     const rankEl = document.createElement("span");
@@ -73,7 +79,7 @@ export function TopPlayers() {
     const avatarImg = document.createElement("img");
     avatarImg.className = "w-full h-full rounded-full object-cover";
     avatarImg.alt = player.username;
-    
+
     // Load user avatar
     try {
       const avatarUrl = await loadUserAvatar(player);
@@ -112,11 +118,11 @@ export function TopPlayers() {
     button.textContent = "Chat";
     button.onclick = async (e) => {
       e.stopPropagation();
-      
+
       // Disable button during request
       button.disabled = true;
       button.classList.add("opacity-50", "cursor-not-allowed");
-      
+
       try {
         const { getCachedUser } = await import("@/utils/api");
         const currentUser = getCachedUser();
@@ -124,10 +130,10 @@ export function TopPlayers() {
           window.location.href = "/login";
           return;
         }
-        
+
         // Create or get chat with this player
         const chatId = await createChat(currentUser.id, player.id);
-        
+
         // Navigate to chat page with the chat ID
         localStorage.setItem("selectedChatId", chatId.toString());
         window.location.href = "/chat";

@@ -176,11 +176,22 @@ export function Profile() {
                   <h2 class="text-xl font-bold text-white">Game Stats</h2>
                 </div>
 
-                <div class="space-y-4">
+                {/* Tabs */}
+                <div class="flex gap-2 mb-4 border-b border-primary/20">
+                  <button
+                    id="pong-tab"
+                    class="px-4 py-2 text-sm font-medium text-primary border-b-2 border-primary transition-colors"
+                  >
+                    Pong
+                  </button>
+                </div>
+
+                {/* Pong Stats */}
+                <div id="pong-stats" class="space-y-4">
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Matches Played</span>
                     <span
-                      id="matches-played"
+                      id="pong-matches-played"
                       class="text-white font-bold text-lg"
                     >
                       0
@@ -190,7 +201,7 @@ export function Profile() {
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Matches Won</span>
                     <span
-                      id="matches-won"
+                      id="pong-matches-won"
                       class="text-primary font-bold text-lg"
                     >
                       0
@@ -199,7 +210,10 @@ export function Profile() {
 
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Win Rate</span>
-                    <span class="text-cyan-500 font-bold text-lg" id="win-rate">
+                    <span
+                      class="text-cyan-500 font-bold text-lg"
+                      id="pong-win-rate"
+                    >
                       0%
                     </span>
                   </div>
@@ -207,7 +221,7 @@ export function Profile() {
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Total Score</span>
                     <span
-                      id="total-score"
+                      id="pong-total-score"
                       class="text-pink-500 font-bold text-lg"
                     >
                       0
@@ -217,7 +231,7 @@ export function Profile() {
                   <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
                     <span class="text-secondary-text">Tournament Wins</span>
                     <span
-                      id="tournament-wins"
+                      id="pong-tournament-wins"
                       class="text-yellow-500 font-bold text-lg"
                     >
                       0
@@ -351,30 +365,34 @@ export function Profile() {
     }
 
     // Update game stats
-    const matchesPlayedEl = container.querySelector("#matches-played");
-    if (matchesPlayedEl)
-      matchesPlayedEl.textContent = (user.matches_played || 0).toString();
+    const pongMatchesPlayedEl = container.querySelector("#pong-matches-played");
+    if (pongMatchesPlayedEl)
+      pongMatchesPlayedEl.textContent = (user.matches_played || 0).toString();
 
-    const matchesWonEl = container.querySelector("#matches-won");
-    if (matchesWonEl)
-      matchesWonEl.textContent = (user.matches_won || 0).toString();
+    const pongMatchesWonEl = container.querySelector("#pong-matches-won");
+    if (pongMatchesWonEl)
+      pongMatchesWonEl.textContent = (user.matches_won || 0).toString();
 
-    const totalScoreEl = container.querySelector("#total-score");
-    if (totalScoreEl)
-      totalScoreEl.textContent = (user.scores_count || 0).toString();
+    const pongTotalScoreEl = container.querySelector("#pong-total-score");
+    if (pongTotalScoreEl)
+      pongTotalScoreEl.textContent = (user.scores_count || 0).toString();
 
-    const tournamentWinsEl = container.querySelector("#tournament-wins");
-    if (tournamentWinsEl)
-      tournamentWinsEl.textContent = (user.tournament_wins || 0).toString();
+    const pongTournamentWinsEl = container.querySelector(
+      "#pong-tournament-wins"
+    );
+    if (pongTournamentWinsEl)
+      pongTournamentWinsEl.textContent = (user.tournament_wins || 0).toString();
 
-    // Calculate win rate
-    const matchesPlayed = user.matches_played || 0;
-    const matchesWon = user.matches_won || 0;
-    const winRate =
-      matchesPlayed > 0 ? Math.round((matchesWon / matchesPlayed) * 100) : 0;
-    const winRateElement = container.querySelector("#win-rate");
-    if (winRateElement) {
-      winRateElement.textContent = `${winRate}%`;
+    // Calculate Pong win rate
+    const pongMatchesPlayed = user.matches_played || 0;
+    const pongMatchesWon = user.matches_won || 0;
+    const pongWinRate =
+      pongMatchesPlayed > 0
+        ? Math.round((pongMatchesWon / pongMatchesPlayed) * 100)
+        : 0;
+    const pongWinRateElement = container.querySelector("#pong-win-rate");
+    if (pongWinRateElement) {
+      pongWinRateElement.textContent = `${pongWinRate}%`;
     }
 
     // Load user avatar

@@ -167,10 +167,12 @@ let isLoggingIn = false;
 function handleUnauthorized(): void {
   // Prevent redirect during login flow
   if (isLoggingIn) {
-    logger.warn("Got 401 during login flow, ignoring to prevent race condition");
+    logger.warn(
+      "Got 401 during login flow, ignoring to prevent race condition"
+    );
     return;
   }
-  
+
   // Prevent multiple redirects
   if (window.location.pathname === "/login") return;
 
@@ -365,10 +367,13 @@ export async function getTopPlayers(limit: number = 10): Promise<TopPlayer[]> {
   }
 
   try {
-    const response = await fetch(`${API_URL}/users/top-players?limit=${limit}`, {
-      method: "GET",
-      headers: getAuthHeaders(),
-    });
+    const response = await fetch(
+      `${API_URL}/users/top-players?limit=${limit}`,
+      {
+        method: "GET",
+        headers: getAuthHeaders(),
+      }
+    );
     const result = await handleResponse<{ players: TopPlayer[] }>(response);
     setCachedData(cacheKey, result.players);
     return result.players;
@@ -514,21 +519,27 @@ export async function loginCallback(
 
     // Handle successful login
     if (data.token) {
-      logger.log("Storing token and userId:", { token: data.token.substring(0, 20) + "...", userId: data.id });
+      logger.log("Storing token and userId:", {
+        token: data.token.substring(0, 20) + "...",
+        userId: data.id,
+      });
       localStorage.setItem("token", data.token);
       localStorage.setItem("userId", data.id);
-      
+
       // Mark that we're in the initial auth check period (3 seconds after login)
       localStorage.setItem("justLoggedIn", Date.now().toString());
-      
+
       // Add a small delay to ensure localStorage is written
-      await new Promise(resolve => setTimeout(resolve, 100));
-      
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
       // Verify token was saved
       const savedToken = localStorage.getItem("token");
       const savedUserId = localStorage.getItem("userId");
-      logger.log("Verified saved data:", { hasToken: !!savedToken, userId: savedUserId });
-      
+      logger.log("Verified saved data:", {
+        hasToken: !!savedToken,
+        userId: savedUserId,
+      });
+
       try {
         const user = await getCurrentUser();
         if (user) {
@@ -541,11 +552,11 @@ export async function loginCallback(
         logger.error("Error getting current user after login:", error);
         // Don't redirect to login on error here, token is already saved
       }
-      
+
       // Use SPA navigation instead of full page reload
       // This prevents disconnecting WebSocket connections
       const router = (window as any).__router;
-      if (router && typeof router.navigate === 'function') {
+      if (router && typeof router.navigate === "function") {
         logger.log("Using SPA navigation to dashboard");
         router.navigate("/dashboard");
       } else {
@@ -776,7 +787,11 @@ export async function unfollowUser(
 export function invalidateFollowCache(): void {
   // Delete all cache entries related to followers/following
   for (const key of apiCache.keys()) {
-    if (key.includes("followers") || key.includes("following") || key.includes("is-following")) {
+    if (
+      key.includes("followers") ||
+      key.includes("following") ||
+      key.includes("is-following")
+    ) {
       apiCache.delete(key);
     }
   }

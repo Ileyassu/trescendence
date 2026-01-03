@@ -11,7 +11,7 @@ export class AIGame {
     private ballVelocity = { x: 0.04, z: 0.04 };
     private gameActive = false;
     private aiReactionTime = 0;
-    private aiReactionDelay = 10; // Frames between AI reactions
+    private aiReactionDelay = 3; // Faster AI reactions (was 10)
     private onGameEnd: ((playerScore: number, aiScore: number) => void) | null = null;
 
     constructor(
@@ -79,22 +79,40 @@ export class AIGame {
         // AI only reacts periodically (simulates human reaction time)
         this.aiReactionTime++;
 
-        if (this.aiReactionTime >= this.aiReactionDelay && this.ball.mesh.position.x < -2) {
+        // AI starts tracking when ball is on its half of the field
+        if (this.aiReactionTime >= this.aiReactionDelay && this.ball.mesh.position.x < 0) {
             this.aiReactionTime = 0;
 
             const ballZ = this.ball.mesh.position.z;
             const paddleZ = this.aiPaddle.mesh.position.z;
             const diff = ballZ - paddleZ;
 
-            // Add some randomness to make AI beatable
-            const error = (Math.random() - 0.5) * 0.3;
+            // Reduced randomness for better accuracy
+            const error = (Math.random() - 0.5) * 0.15;
             const targetDiff = diff + error;
 
-            if (Math.abs(targetDiff) > 0.2) {
-                if (targetDiff > 0) {
-                    this.aiPaddle.moveUp(0.1);
-                } else {
-                    this.aiPaddle.moveDown(0.1);
+            // Dynamic speed based on distance - faster when far, precise when close
+            let speed = 0.1;
+            const distance = Math.abs(targetDiff);
+            
+            if (distance > 1) {
+                speed = 0.15; // Move faster when ball is far
+            } else if (distance < 0.3) {
+                speed = 0.08; // Slow down for precision when close
+            }
+
+            // Check if AI can actually move in the desired direction
+            // Paddle bounds are -2.5 to 2.5
+            const canMoveUp = paddleZ > -2.4; // Leave small margin
+            const canMoveDown = paddleZ < 2.4; // Leave small margin
+
+            if (Math.abs(targetDiff) > 0.15) {
+                // targetDiff > 0 means ball is at higher Z, so paddle needs to move DOWN (increase Z)
+                // targetDiff < 0 means ball is at lower Z, so paddle needs to move UP (decrease Z)
+                if (targetDiff > 0 && canMoveDown) {
+                    this.aiPaddle.moveDown(speed);
+                } else if (targetDiff < 0 && canMoveUp) {
+                    this.aiPaddle.moveUp(speed);
                 }
             }
         }

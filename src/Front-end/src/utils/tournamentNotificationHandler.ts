@@ -50,7 +50,9 @@ export function initTournamentNotificationHandler() {
         hideWaitingQueue();
 
         // Close the tournament bracket modal if open
-        const bracketModal = document.getElementById("tournament-bracket-modal");
+        const bracketModal = document.getElementById(
+          "tournament-bracket-modal"
+        );
         if (bracketModal) {
           bracketModal.remove();
           logger.log("🗑️ Closed tournament bracket modal");
