@@ -24,7 +24,7 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
   modal.className = "fixed inset-0 flex items-center justify-center z-[9999]";
   modal.style.background = "rgba(0, 0, 0, 0.9)";
   modal.style.backdropFilter = "blur(8px)";
-  
+
   modal.innerHTML = `
     <div class="relative max-w-md w-full mx-4 animate-bounce-in">
       <!-- Glowing background -->
@@ -40,13 +40,19 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
         
         <!-- Title -->
         <h2 class="text-2xl font-bold text-white text-center mb-2">Tournament Match!</h2>
-        <p class="text-primary text-center font-semibold mb-1">${invite.tournamentName}</p>
-        ${invite.round ? `<p class="text-secondary-text text-center text-sm mb-6">Round ${invite.round}</p>` : '<div class="mb-6"></div>'}
+        <p class="text-primary text-center font-semibold mb-1">${
+          invite.tournamentName
+        }</p>
+        ${
+          invite.round
+            ? `<p class="text-secondary-text text-center text-sm mb-6">Round ${invite.round}</p>`
+            : '<div class="mb-6"></div>'
+        }
         
         <!-- Inviter info -->
         <div class="flex items-center justify-center gap-4 mb-6 p-4 bg-white/5 rounded-xl">
           <img 
-            src="${invite.inviterImage || '/media/avatar/avatar.png'}" 
+            src="${invite.inviterImage || "/media/avatar/avatar.png"}" 
             alt="${invite.inviterName}"
             class="w-14 h-14 rounded-full border-2 border-primary/50 object-cover"
             onerror="this.src='/media/avatar/avatar.png'"
@@ -101,7 +107,7 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
 
   // Play notification sound (optional)
   try {
-    const audio = new Audio('/media/assets/notification.mp3');
+    const audio = new Audio("/media/assets/notification.mp3");
     audio.volume = 0.5;
     audio.play().catch(() => {});
   } catch (e) {}
@@ -122,23 +128,26 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
   const acceptBtn = modal.querySelector("#accept-tournament-match");
   acceptBtn?.addEventListener("click", async () => {
     clearInterval(countdownInterval);
-    
+
     // Update button to loading state
     if (acceptBtn) {
       acceptBtn.innerHTML = `<span class="animate-pulse">Joining game...</span>`;
       (acceptBtn as HTMLButtonElement).disabled = true;
     }
-    
+
     try {
       await acceptMatchInvite(invite.matchId);
-      
+
       // Store match info and navigate to game
-      sessionStorage.setItem("tournamentMatch", JSON.stringify({
-        matchId: invite.matchId,
-        tournamentId: invite.tournamentId,
-        isPlayer1: invite.isPlayer1
-      }));
-      
+      sessionStorage.setItem(
+        "tournamentMatch",
+        JSON.stringify({
+          matchId: invite.matchId,
+          tournamentId: invite.tournamentId,
+          isPlayer1: invite.isPlayer1,
+        })
+      );
+
       hideTournamentMatchModal();
       (window as any).__router?.navigate("/game");
     } catch (error: any) {

@@ -67,19 +67,21 @@ export interface TournamentBracket {
 }
 
 // Get all tournaments
-export async function getAllTournaments(status?: string): Promise<Tournament[]> {
-  const url = status 
-    ? `${API_URL}/tournaments?status=${status}` 
+export async function getAllTournaments(
+  status?: string
+): Promise<Tournament[]> {
+  const url = status
+    ? `${API_URL}/tournaments?status=${status}`
     : `${API_URL}/tournaments`;
-  
+
   const response = await fetch(url, {
     headers: getAuthHeaders(),
   });
-  
+
   if (!response.ok) {
     throw new Error("Failed to fetch tournaments");
   }
-  
+
   const data = await response.json();
   return data.tournaments;
 }
@@ -89,11 +91,11 @@ export async function getActiveTournaments(): Promise<Tournament[]> {
   const response = await fetch(`${API_URL}/tournaments/active`, {
     headers: getAuthHeaders(),
   });
-  
+
   if (!response.ok) {
     throw new Error("Failed to fetch active tournaments");
   }
-  
+
   const data = await response.json();
   return data.tournaments;
 }
@@ -103,11 +105,11 @@ export async function getUpcomingTournaments(): Promise<Tournament[]> {
   const response = await fetch(`${API_URL}/tournaments/upcoming`, {
     headers: getAuthHeaders(),
   });
-  
+
   if (!response.ok) {
     throw new Error("Failed to fetch upcoming tournaments");
   }
-  
+
   const data = await response.json();
   return data.tournaments;
 }
@@ -117,11 +119,11 @@ export async function getCompletedTournaments(): Promise<Tournament[]> {
   const response = await fetch(`${API_URL}/tournaments/completed`, {
     headers: getAuthHeaders(),
   });
-  
+
   if (!response.ok) {
     throw new Error("Failed to fetch completed tournaments");
   }
-  
+
   const data = await response.json();
   return data.tournaments;
 }
@@ -131,38 +133,42 @@ export async function getTournamentById(id: number): Promise<Tournament> {
   const response = await fetch(`${API_URL}/tournaments/${id}`, {
     headers: getAuthHeaders(),
   });
-  
+
   if (!response.ok) {
     throw new Error("Failed to fetch tournament");
   }
-  
+
   const data = await response.json();
   return data.tournament;
 }
 
 // Get tournament bracket
-export async function getTournamentBracket(id: number): Promise<TournamentBracket> {
+export async function getTournamentBracket(
+  id: number
+): Promise<TournamentBracket> {
   const response = await fetch(`${API_URL}/tournaments/${id}/bracket`, {
     headers: getAuthHeaders(),
   });
-  
+
   if (!response.ok) {
     throw new Error("Failed to fetch tournament bracket");
   }
-  
+
   return response.json();
 }
 
 // Get tournament participants
-export async function getTournamentParticipants(id: number): Promise<TournamentParticipant[]> {
+export async function getTournamentParticipants(
+  id: number
+): Promise<TournamentParticipant[]> {
   const response = await fetch(`${API_URL}/tournaments/${id}/participants`, {
     headers: getAuthHeaders(),
   });
-  
+
   if (!response.ok) {
     throw new Error("Failed to fetch tournament participants");
   }
-  
+
   const data = await response.json();
   return data.participants;
 }
@@ -186,12 +192,14 @@ export async function createTournament(
       description,
     }),
   });
-  
+
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error || errorData.message || "Failed to create tournament");
+    throw new Error(
+      errorData.error || errorData.message || "Failed to create tournament"
+    );
   }
-  
+
   const data = await response.json();
   return data.tournament;
 }
@@ -205,10 +213,12 @@ export async function joinTournament(id: number): Promise<void> {
       Authorization: `Bearer ${token}`,
     },
   });
-  
+
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error || errorData.message || "Failed to join tournament");
+    throw new Error(
+      errorData.error || errorData.message || "Failed to join tournament"
+    );
   }
 }
 
@@ -221,10 +231,12 @@ export async function leaveTournament(id: number): Promise<void> {
       Authorization: `Bearer ${token}`,
     },
   });
-  
+
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error || errorData.message || "Failed to leave tournament");
+    throw new Error(
+      errorData.error || errorData.message || "Failed to leave tournament"
+    );
   }
 }
 
@@ -237,12 +249,14 @@ export async function startTournament(id: number): Promise<TournamentBracket> {
       Authorization: `Bearer ${token}`,
     },
   });
-  
+
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error || errorData.message || "Failed to start tournament");
+    throw new Error(
+      errorData.error || errorData.message || "Failed to start tournament"
+    );
   }
-  
+
   return response.json();
 }
 
@@ -255,10 +269,12 @@ export async function cancelTournament(id: number): Promise<void> {
       Authorization: `Bearer ${token}`,
     },
   });
-  
+
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error || errorData.message || "Failed to cancel tournament");
+    throw new Error(
+      errorData.error || errorData.message || "Failed to cancel tournament"
+    );
   }
 }
 
@@ -267,11 +283,11 @@ export async function checkParticipation(id: number): Promise<boolean> {
   const response = await fetch(`${API_URL}/tournaments/${id}/is-participant`, {
     headers: getAuthHeaders(),
   });
-  
+
   if (!response.ok) {
     throw new Error("Failed to check participation");
   }
-  
+
   const data = await response.json();
   return data.isParticipant;
 }
@@ -281,11 +297,11 @@ export async function getMatch(matchId: number): Promise<TournamentMatch> {
   const response = await fetch(`${API_URL}/tournaments/matches/${matchId}`, {
     headers: getAuthHeaders(),
   });
-  
+
   if (!response.ok) {
     throw new Error("Failed to fetch match");
   }
-  
+
   const data = await response.json();
   return data.match;
 }
@@ -296,48 +312,60 @@ export async function updateMatchResult(
   player1Score: number,
   player2Score: number
 ): Promise<TournamentMatch> {
-  const response = await fetch(`${API_URL}/tournaments/matches/${matchId}/result`, {
-    method: "POST",
-    headers: getAuthHeaders(),
-    body: JSON.stringify({
-      player1Score,
-      player2Score,
-    }),
-  });
-  
+  const response = await fetch(
+    `${API_URL}/tournaments/matches/${matchId}/result`,
+    {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        player1Score,
+        player2Score,
+      }),
+    }
+  );
+
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error || errorData.message || "Failed to update match result");
+    throw new Error(
+      errorData.error || errorData.message || "Failed to update match result"
+    );
   }
-  
+
   const data = await response.json();
   return data.match;
 }
 
 // Get user's tournaments
-export async function getUserTournaments(userId: number): Promise<Tournament[]> {
+export async function getUserTournaments(
+  userId: number
+): Promise<Tournament[]> {
   const response = await fetch(`${API_URL}/tournaments/user/${userId}`, {
     headers: getAuthHeaders(),
   });
-  
+
   if (!response.ok) {
     throw new Error("Failed to fetch user tournaments");
   }
-  
+
   const data = await response.json();
   return data.tournaments;
 }
 
 // Get user's pending matches
-export async function getUserPendingMatches(userId: number): Promise<TournamentMatch[]> {
-  const response = await fetch(`${API_URL}/tournaments/user/${userId}/pending-matches`, {
-    headers: getAuthHeaders(),
-  });
-  
+export async function getUserPendingMatches(
+  userId: number
+): Promise<TournamentMatch[]> {
+  const response = await fetch(
+    `${API_URL}/tournaments/user/${userId}/pending-matches`,
+    {
+      headers: getAuthHeaders(),
+    }
+  );
+
   if (!response.ok) {
     throw new Error("Failed to fetch pending matches");
   }
-  
+
   const data = await response.json();
   return data.matches;
 }
@@ -345,16 +373,21 @@ export async function getUserPendingMatches(userId: number): Promise<TournamentM
 // Send match invitation to opponent
 export async function sendMatchInvite(matchId: number): Promise<void> {
   const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/tournaments/matches/${matchId}/invite`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-  
+  const response = await fetch(
+    `${API_URL}/tournaments/matches/${matchId}/invite`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error || errorData.message || "Failed to send match invitation");
+    throw new Error(
+      errorData.error || errorData.message || "Failed to send match invitation"
+    );
   }
 }
 
@@ -366,17 +399,24 @@ export async function acceptMatchInvite(matchId: number): Promise<{
   isPlayer1: boolean;
 }> {
   const token = localStorage.getItem("token");
-  const response = await fetch(`${API_URL}/tournaments/matches/${matchId}/accept`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-  
+  const response = await fetch(
+    `${API_URL}/tournaments/matches/${matchId}/accept`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.error || errorData.message || "Failed to accept match invitation");
+    throw new Error(
+      errorData.error ||
+        errorData.message ||
+        "Failed to accept match invitation"
+    );
   }
-  
+
   return response.json();
 }

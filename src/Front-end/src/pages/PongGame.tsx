@@ -55,13 +55,27 @@ export function PongGame() {
             </p>
 
             {/* Tournament Match Banner - shown when there's a pending match */}
-            <div id="tournament-match-banner" class="hidden mb-6 bg-gradient-to-r from-primary/30 to-purple-600/30 backdrop-blur-xl border border-primary/50 rounded-xl p-6">
+            <div
+              id="tournament-match-banner"
+              class="hidden mb-6 bg-gradient-to-r from-primary/30 to-purple-600/30 backdrop-blur-xl border border-primary/50 rounded-xl p-6"
+            >
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-4">
-                  <div id="icon-tournament" class="w-12 h-12 rounded-full bg-primary/30 flex items-center justify-center"></div>
+                  <div
+                    id="icon-tournament"
+                    class="w-12 h-12 rounded-full bg-primary/30 flex items-center justify-center"
+                  ></div>
                   <div>
-                    <h3 class="text-white font-bold text-lg">Tournament Match Ready!</h3>
-                    <p class="text-secondary-text text-sm">You have a pending match vs <span id="tournament-opponent-name" class="text-primary font-semibold"></span></p>
+                    <h3 class="text-white font-bold text-lg">
+                      Tournament Match Ready!
+                    </h3>
+                    <p class="text-secondary-text text-sm">
+                      You have a pending match vs{" "}
+                      <span
+                        id="tournament-opponent-name"
+                        class="text-primary font-semibold"
+                      ></span>
+                    </p>
                   </div>
                 </div>
                 <div class="flex gap-3">
@@ -263,7 +277,9 @@ export function PongGame() {
 
   const iconTournament = container.querySelector("#icon-tournament");
   if (iconTournament)
-    iconTournament.appendChild(createElement(Trophy, { size: 24, color: "#8b5cf6" }));
+    iconTournament.appendChild(
+      createElement(Trophy, { size: 24, color: "#8b5cf6" })
+    );
 
   const iconBack = container.querySelector("#icon-back");
   if (iconBack) iconBack.appendChild(createElement(ArrowLeft, { size: 20 }));
@@ -276,8 +292,12 @@ export function PongGame() {
   const gameTitle = container.querySelector("#game-title") as HTMLElement;
   const gameStatus = container.querySelector("#game-status") as HTMLElement;
   const canvas = container.querySelector("#renderCanvas") as HTMLCanvasElement;
-  const tournamentBanner = container.querySelector("#tournament-match-banner") as HTMLElement;
-  const tournamentOpponentName = container.querySelector("#tournament-opponent-name") as HTMLElement;
+  const tournamentBanner = container.querySelector(
+    "#tournament-match-banner"
+  ) as HTMLElement;
+  const tournamentOpponentName = container.querySelector(
+    "#tournament-opponent-name"
+  ) as HTMLElement;
   const playerNamesModal = container.querySelector(
     "#player-names-modal"
   ) as HTMLElement;
@@ -451,35 +471,47 @@ export function PongGame() {
         gameScene.scene,
         user?.username || "Player"
       );
-      
+
       // Connect to the specific tournament match room
       (currentGame as RemoteClient).connectTournament(
         matchInfo.matchId,
         matchInfo.isPlayer1,
         async (winner) => {
           // Determine scores from the game - for now we'll use a default
-          const userWon = (matchInfo.isPlayer1 && winner === 'left') || (!matchInfo.isPlayer1 && winner === 'right');
-          const player1Score = winner === 'left' ? 5 : 0;
-          const player2Score = winner === 'right' ? 5 : 0;
-          
-          gameStatus.textContent = `🏆 Tournament Match Complete! ${userWon ? 'You won!' : 'You lost!'}`;
-          logger.log(`Tournament match ended. Winner: ${winner}, User won: ${userWon}`);
+          const userWon =
+            (matchInfo.isPlayer1 && winner === "left") ||
+            (!matchInfo.isPlayer1 && winner === "right");
+          const player1Score = winner === "left" ? 5 : 0;
+          const player2Score = winner === "right" ? 5 : 0;
+
+          gameStatus.textContent = `🏆 Tournament Match Complete! ${
+            userWon ? "You won!" : "You lost!"
+          }`;
+          logger.log(
+            `Tournament match ended. Winner: ${winner}, User won: ${userWon}`
+          );
 
           // Only the winner reports the result to avoid race conditions
           if (userWon) {
             try {
-              await updateMatchResult(matchInfo.matchId, player1Score, player2Score);
+              await updateMatchResult(
+                matchInfo.matchId,
+                player1Score,
+                player2Score
+              );
               gameStatus.textContent += " | Result recorded!";
-              logger.log(`Tournament match ${matchInfo.matchId} result submitted`);
+              logger.log(
+                `Tournament match ${matchInfo.matchId} result submitted`
+              );
             } catch (error: any) {
               logger.error("Failed to submit tournament result:", error);
               gameStatus.textContent += ` | Failed to record result: ${error.message}`;
             }
           }
-          
+
           // Clear the tournament match data
           sessionStorage.removeItem("tournamentMatch");
-          
+
           // Show button to return to tournament
           setTimeout(() => {
             gameStatus.innerHTML += `<br><br><a href="/tournaments" class="text-primary hover:underline">← Return to Tournaments</a>`;
@@ -528,8 +560,12 @@ export function PongGame() {
   btnBack.addEventListener("click", backToMenu);
 
   // Tournament match handlers
-  const btnStartTournament = container.querySelector("#btn-start-tournament") as HTMLButtonElement;
-  const btnCancelTournament = container.querySelector("#btn-cancel-tournament") as HTMLButtonElement;
+  const btnStartTournament = container.querySelector(
+    "#btn-start-tournament"
+  ) as HTMLButtonElement;
+  const btnCancelTournament = container.querySelector(
+    "#btn-cancel-tournament"
+  ) as HTMLButtonElement;
 
   if (btnStartTournament) {
     btnStartTournament.addEventListener("click", () => {
@@ -551,7 +587,7 @@ export function PongGame() {
     try {
       const matchData = JSON.parse(tournamentMatch);
       logger.log("Auto-starting tournament match:", matchData);
-      
+
       // Auto-start the tournament game immediately
       setTimeout(() => {
         startGame("tournament");
@@ -568,7 +604,7 @@ export function PongGame() {
     try {
       const gameData = JSON.parse(pendingChallenge);
       sessionStorage.removeItem("pendingGameChallenge");
-      
+
       if (gameData.startImmediately && gameData.mode) {
         // Start the game immediately with remote mode
         setTimeout(() => {

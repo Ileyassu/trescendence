@@ -49,6 +49,13 @@ export function initTournamentNotificationHandler() {
         // Hide the waiting queue if showing
         hideWaitingQueue();
 
+        // Close the tournament bracket modal if open
+        const bracketModal = document.getElementById("tournament-bracket-modal");
+        if (bracketModal) {
+          bracketModal.remove();
+          logger.log("🗑️ Closed tournament bracket modal");
+        }
+
         // Store match info and navigate to game
         sessionStorage.setItem(
           "tournamentMatch",

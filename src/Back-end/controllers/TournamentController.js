@@ -108,7 +108,9 @@ async function getTournamentBracket(request, reply) {
  */
 async function getTournamentParticipants(request, reply) {
   const { id } = request.params;
-  const participants = TournamentService.getTournamentParticipants(parseInt(id));
+  const participants = TournamentService.getTournamentParticipants(
+    parseInt(id)
+  );
   return reply.send({ participants });
 }
 
@@ -286,7 +288,7 @@ async function getUserPendingMatches(request, reply) {
 async function checkParticipation(request, reply) {
   const { id } = request.params;
   const userId = request.user.id;
-  
+
   const isParticipant = TournamentService.isParticipant(parseInt(id), userId);
   return reply.send({ isParticipant });
 }
@@ -302,7 +304,7 @@ async function sendMatchInvite(request, reply) {
 
   try {
     const match = TournamentService.getMatch(parseInt(matchId));
-    
+
     if (!match) {
       throw NotFoundError("Match not found");
     }
@@ -318,7 +320,8 @@ async function sendMatchInvite(request, reply) {
     }
 
     // Find the opponent
-    const opponentId = match.player1_id === userId ? match.player2_id : match.player1_id;
+    const opponentId =
+      match.player1_id === userId ? match.player2_id : match.player1_id;
     const isPlayer1 = match.player1_id === userId;
 
     // Get tournament info
@@ -336,7 +339,7 @@ async function sendMatchInvite(request, reply) {
         tournamentName: tournament.name,
         inviterId: userId,
         isPlayer1: !isPlayer1, // Opponent's position
-        round: match.round
+        round: match.round,
       }
     );
 
@@ -344,8 +347,10 @@ async function sendMatchInvite(request, reply) {
     const { notificationClients } = require("./NotificationController");
     if (notificationClients && notificationClients.has(opponentId)) {
       const db = require("../db/db_config");
-      const sender = db.prepare("SELECT username, image_url FROM users WHERE id = ?").get(userId);
-      
+      const sender = db
+        .prepare("SELECT username, image_url FROM users WHERE id = ?")
+        .get(userId);
+
       const wsMessage = JSON.stringify({
         type: "notification",
         data: {
@@ -354,7 +359,7 @@ async function sendMatchInvite(request, reply) {
           sender_image: sender?.image_url,
         },
       });
-      
+
       const ws = notificationClients.get(opponentId);
       if (ws && ws.readyState === 1) {
         ws.send(wsMessage);
@@ -387,7 +392,7 @@ async function acceptMatchInvite(request, reply) {
 
   try {
     const match = TournamentService.getMatch(parseInt(matchId));
-    
+
     if (!match) {
       throw NotFoundError("Match not found");
     }
@@ -403,7 +408,8 @@ async function acceptMatchInvite(request, reply) {
     }
 
     // Find the opponent (the one who sent the invite)
-    const opponentId = match.player1_id === userId ? match.player2_id : match.player1_id;
+    const opponentId =
+      match.player1_id === userId ? match.player2_id : match.player1_id;
     const isPlayer1 = match.player1_id === userId;
 
     // Get tournament info
@@ -421,7 +427,7 @@ async function acceptMatchInvite(request, reply) {
         tournamentName: tournament.name,
         accepterId: userId,
         isPlayer1: !isPlayer1, // Inviter's position
-        startGame: true
+        startGame: true,
       }
     );
 
@@ -429,8 +435,10 @@ async function acceptMatchInvite(request, reply) {
     const { notificationClients } = require("./NotificationController");
     if (notificationClients && notificationClients.has(opponentId)) {
       const db = require("../db/db_config");
-      const sender = db.prepare("SELECT username, image_url FROM users WHERE id = ?").get(userId);
-      
+      const sender = db
+        .prepare("SELECT username, image_url FROM users WHERE id = ?")
+        .get(userId);
+
       const wsMessage = JSON.stringify({
         type: "notification",
         data: {
@@ -439,22 +447,24 @@ async function acceptMatchInvite(request, reply) {
           sender_image: sender?.image_url,
         },
       });
-      
+
       const ws = notificationClients.get(opponentId);
       if (ws && ws.readyState === 1) {
         ws.send(wsMessage);
-        console.log(`[TOURNAMENT] Sent match accepted notification to user ${opponentId}`);
+        console.log(
+          `[TOURNAMENT] Sent match accepted notification to user ${opponentId}`
+        );
       }
     } else {
       console.log(`[TOURNAMENT] User ${opponentId} not connected to WebSocket`);
     }
 
-    return reply.send({ 
-      success: true, 
+    return reply.send({
+      success: true,
       message: "Match invitation accepted",
       matchId: match.id,
       tournamentId: match.tournament_id,
-      isPlayer1
+      isPlayer1,
     });
   } catch (error) {
     if (error.code === "NOT_FOUND") {
