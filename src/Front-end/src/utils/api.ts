@@ -14,6 +14,7 @@ export interface User {
   matches_played?: number;
   matches_won?: number;
   scores_count?: number;
+  tournament_wins?: number;
 }
 
 interface ApiError {
@@ -343,6 +344,38 @@ export async function loadUserAvatar(user: User): Promise<string> {
 
   pendingRequests.set(pendingKey, imagePromise);
   return imagePromise;
+}
+
+export interface TopPlayer extends User {
+  total_score?: number;
+}
+
+export async function getTopPlayers(limit: number = 10): Promise<TopPlayer[]> {
+  const cacheKey = getCacheKey(`/users/top-players?limit=${limit}`);
+  const cached = getCachedData<TopPlayer[]>(cacheKey);
+  if (cached) return cached;
+
+  const endpoint = "/users/top-players";
+  if (!canMakeRequest(endpoint)) {
+    const staleEntry = apiCache.get(cacheKey);
+    if (staleEntry) {
+      return staleEntry.data as TopPlayer[];
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/users/top-players?limit=${limit}`, {
+      method: "GET",
+      headers: getAuthHeaders(),
+    });
+    const result = await handleResponse<{ players: TopPlayer[] }>(response);
+    setCachedData(cacheKey, result.players);
+    return result.players;
+  } catch (error) {
+    logger.error("Failed to fetch top players:", error);
+    throw error;
+  }
 }
 
 export async function getAllUsers(): Promise<User[]> {

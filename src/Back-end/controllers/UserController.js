@@ -1140,6 +1140,16 @@ async function verifyTwoFactorAuth(request, reply) {
   throw AuthenticationError("Invalid 2FA token");
 }
 
+async function getTopPlayers(request, reply) {
+  try {
+    const limit = parseInt(request.query.limit) || 10;
+    const players = UserService.getTopPlayers(limit);
+    return reply.code(200).send({ players });
+  } catch (error) {
+    throw error;
+  }
+}
+
 module.exports = {
   getMain,
   createUser,
@@ -1170,4 +1180,5 @@ module.exports = {
   enableTwoFactorAuth,
   disableTwoFactorAuth,
   verifyTwoFactorAuth,
+  getTopPlayers,
 };

@@ -213,6 +213,16 @@ export function Profile() {
                       0
                     </span>
                   </div>
+
+                  <div class="flex justify-between items-center p-3 bg-black/30 rounded-lg">
+                    <span class="text-secondary-text">Tournament Wins</span>
+                    <span
+                      id="tournament-wins"
+                      class="text-yellow-500 font-bold text-lg"
+                    >
+                      0
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -352,6 +362,10 @@ export function Profile() {
     const totalScoreEl = container.querySelector("#total-score");
     if (totalScoreEl)
       totalScoreEl.textContent = (user.scores_count || 0).toString();
+
+    const tournamentWinsEl = container.querySelector("#tournament-wins");
+    if (tournamentWinsEl)
+      tournamentWinsEl.textContent = (user.tournament_wins || 0).toString();
 
     // Calculate win rate
     const matchesPlayed = user.matches_played || 0;
@@ -899,8 +913,9 @@ export function Profile() {
   async function initializeProfile() {
     try {
       if (isOwnProfile) {
-        // Viewing own profile - use cached user
-        updateProfileUI(currentUser);
+        // Viewing own profile - fetch fresh data for latest stats
+        const freshUser = await getUserById(currentUser.id);
+        updateProfileUI(freshUser);
       } else {
         // Viewing another user's profile - fetch their data
         const userId = parseInt(viewingUserId!);

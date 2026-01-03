@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
 	pong_matches_won INTEGER DEFAULT 0,
 	scores_count INTEGER DEFAULT 0,
 	checkers_matches_played INTEGER DEFAULT 0,
-	checkers_matches_won INTEGER DEFAULT 0
+	checkers_matches_won INTEGER DEFAULT 0,
+	tournament_wins INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS followers (

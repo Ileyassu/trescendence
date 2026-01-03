@@ -602,6 +602,11 @@ function checkTournamentComplete(tournamentId) {
     `
     ).run(finalMatch.winner_id, tournamentId);
 
+    // Award tournament win to the winner
+    db.prepare(
+      `UPDATE users SET tournament_wins = tournament_wins + 1 WHERE id = ?`
+    ).run(finalMatch.winner_id);
+
     return true;
   }
 

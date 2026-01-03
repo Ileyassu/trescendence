@@ -11,6 +11,13 @@ async function userRoutes(fastify) {
     controller.getAllUsers
   );
 
+  // get top players
+  fastify.get(
+    "/users/top-players",
+    { preHandler: [fastify.authenticate] },
+    controller.getTopPlayers
+  );
+
   // get users by username query
   fastify.get(
     "/users/search",

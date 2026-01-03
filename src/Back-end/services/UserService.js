@@ -12,7 +12,7 @@ const {
 function getAllUsers() {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, image_url FROM users"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, image_url FROM users"
     )
     .all();
 }
@@ -20,7 +20,7 @@ function getAllUsers() {
 function getUserById(id) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
     )
     .get(id);
 }
@@ -28,7 +28,7 @@ function getUserById(id) {
 function getUserByUsername(username) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
     )
     .get(username);
 }
@@ -36,7 +36,7 @@ function getUserByUsername(username) {
 function getUserByEmail(email) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, two_factor_enabled, two_factor_secret, image_url FROM users WHERE email = ?"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, image_url FROM users WHERE email = ?"
     )
     .get(email);
 }
@@ -387,6 +387,23 @@ function verifyUserPassword(userId, password) {
   return hash.comparePassword(password, user.password_hash);
 }
 
+function getTopPlayers(limit = 10) {
+  return db
+    .prepare(
+      `SELECT id, username, image_url, 
+              pong_matches_played as matches_played, 
+              pong_matches_won as matches_won, 
+              scores_count, 
+              tournament_wins,
+              (tournament_wins * 10 + pong_matches_won * 2 + scores_count) as total_score
+       FROM users 
+       WHERE pong_matches_played > 0 OR tournament_wins > 0
+       ORDER BY total_score DESC, tournament_wins DESC, pong_matches_won DESC
+       LIMIT ?`
+    )
+    .all(limit);
+}
+
 module.exports = {
   fs,
   path,
@@ -416,4 +433,5 @@ module.exports = {
   enableTwoFactorAuth,
   disableTwoFactorAuth,
   verifyUserPassword,
+  getTopPlayers,
 };

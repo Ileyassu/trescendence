@@ -25,4 +25,13 @@ try {
   console.log("Game statistics columns added successfully.");
 }
 
+// Migration: Add tournament_wins column if it doesn't exist
+try {
+  db.prepare("SELECT tournament_wins FROM users LIMIT 1").get();
+} catch (error) {
+  console.log("Adding tournament_wins column to users table...");
+  db.exec(`ALTER TABLE users ADD COLUMN tournament_wins INTEGER DEFAULT 0;`);
+  console.log("Tournament wins column added successfully.");
+}
+
 module.exports = db;
