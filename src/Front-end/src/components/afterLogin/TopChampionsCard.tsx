@@ -1,5 +1,5 @@
 import { createElement, Trophy } from "lucide";
-import { getAllUsers } from "@/utils/api";
+import { getAllUsers, loadUserAvatar } from "@/utils/api";
 import { logger } from "@/utils/logger";
 
 interface User {
@@ -19,6 +19,7 @@ interface Player {
   avatar: string;
   wins: number;
   losses: number;
+  user: User;
 }
 
 export function TopChampionsCard() {
@@ -72,6 +73,7 @@ export function TopChampionsCard() {
         avatar: user.username.charAt(0).toUpperCase(),
         wins: user.matches_won,
         losses: user.matches_played - user.matches_won,
+        user: user,
       }));
 
       topPlayers.forEach((player) => {
@@ -103,18 +105,47 @@ export function TopChampionsCard() {
         rankBadge.textContent = `#${player.rank}`;
         rankWrapper.appendChild(rankBadge);
 
-        // Avatar
+        // Avatar with colored border
+        const avatarBorder = document.createElement("div");
+        avatarBorder.className = "w-14 h-14 rounded-full p-[2px] shadow-lg";
+        avatarBorder.style.background = `linear-gradient(135deg, ${trophyColor}, ${trophyColor})`;
+
         const avatar = document.createElement("div");
         avatar.className =
-          "w-14 h-14 rounded-full bg-linear-to-br from-primary to-primary/30 flex items-center justify-center text-xl font-bold text-white shadow-lg";
+          "w-full h-full rounded-full bg-linear-to-br from-primary to-primary/30 flex items-center justify-center text-xl font-bold text-white";
         avatar.textContent = player.avatar;
+
+        avatarBorder.appendChild(avatar);
+
+        // Load user avatar asynchronously
+        loadUserAvatar(player.user).then((avatarUrl) => {
+          if (avatarUrl) {
+            const img = document.createElement("img");
+            img.src = avatarUrl;
+            img.alt = player.name;
+            img.className = "w-full h-full object-cover rounded-full";
+            img.onerror = () => {
+              // Keep fallback character if image fails
+              avatar.innerHTML = "";
+              avatar.className =
+                "w-full h-full rounded-full bg-linear-to-br from-primary to-primary/30 flex items-center justify-center text-xl font-bold text-white";
+              avatar.textContent = player.avatar;
+            };
+            avatar.innerHTML = "";
+            avatar.className = "w-full h-full rounded-full overflow-hidden";
+            avatar.appendChild(img);
+          }
+        }).catch((error) => {
+          // Keep fallback character on error
+          logger.warn("Failed to load avatar for", player.name, error);
+        });
 
         // Player info
         const infoWrapper = document.createElement("div");
-        infoWrapper.className = "flex-1";
+        infoWrapper.className = "flex-1 min-w-0";
 
         const name = document.createElement("div");
-        name.className = "text-white text-lg font-bold mb-1";
+        name.className = "text-white text-lg font-bold mb-1 truncate";
         name.textContent = player.name;
 
         const winRate = (player.wins / (player.wins + player.losses)) * 100;
@@ -129,7 +160,7 @@ export function TopChampionsCard() {
 
         // Score
         const scoreWrapper = document.createElement("div");
-        scoreWrapper.className = "text-right";
+        scoreWrapper.className = "text-right flex-shrink-0";
 
         const scoreLabel = document.createElement("div");
         scoreLabel.className = "text-secondary-text text-xs mb-1";
@@ -143,7 +174,7 @@ export function TopChampionsCard() {
         scoreWrapper.appendChild(score);
 
         playerCard.appendChild(rankWrapper);
-        playerCard.appendChild(avatar);
+        playerCard.appendChild(avatarBorder);
         playerCard.appendChild(infoWrapper);
         playerCard.appendChild(scoreWrapper);
 

@@ -151,16 +151,37 @@ export function ProfileIcon() {
         "#dropdown-avatar"
       ) as HTMLImageElement;
 
-      if (profileAvatar) {
-        profileAvatar.src = avatarUrl ?? defaultImg;
-      }
-      if (dropdownAvatar) {
-        dropdownAvatar.src = avatarUrl ?? defaultImg;
+      if (avatarUrl) {
+        if (profileAvatar) {
+          profileAvatar.src = avatarUrl;
+        }
+        if (dropdownAvatar) {
+          dropdownAvatar.src = avatarUrl;
+        }
+      } else {
+        // No avatar, replace with first character
+        if (profileAvatar) {
+          const parent = profileAvatar.parentElement;
+          if (parent) {
+            const avatarDiv = document.createElement("div");
+            avatarDiv.className = "rounded-full w-10 h-10 border-2 border-primary/30 group-hover:border-primary transition-all duration-300 bg-primary/20 flex items-center justify-center text-primary font-bold";
+            avatarDiv.textContent = username.charAt(0).toUpperCase();
+            parent.replaceChild(avatarDiv, profileAvatar);
+          }
+        }
+        if (dropdownAvatar) {
+          const parent = dropdownAvatar.parentElement;
+          if (parent) {
+            const avatarDiv = document.createElement("div");
+            avatarDiv.className = "w-12 h-12 rounded-full border-2 border-primary/40 bg-primary/20 flex items-center justify-center text-primary font-bold text-lg";
+            avatarDiv.textContent = username.charAt(0).toUpperCase();
+            parent.replaceChild(avatarDiv, dropdownAvatar);
+          }
+        }
       }
     })
     .catch((err) => {
       logger.error("Failed to load avatar:", err);
-      // Default images are already set, no need to do anything
     });
 
   return container;

@@ -21,9 +21,6 @@ try {
   const deletedPong = db.prepare("DELETE FROM pong_matches").run();
   console.log(`   ✓ Deleted ${deletedPong.changes} pong matches`);
 
-  const deletedCheckers = db.prepare("DELETE FROM checkers_matches").run();
-  console.log(`   ✓ Deleted ${deletedCheckers.changes} checkers matches`);
-
   const deletedTournamentMatches = db
     .prepare("DELETE FROM tournament_matches")
     .run();
@@ -46,13 +43,11 @@ try {
   const resetStats = db
     .prepare(
       `
-    UPDATE users SET 
+    UPDATE users SET
       pong_matches_played = 0,
       pong_matches_won = 0,
       scores_count = 0,
-      tournament_wins = 0,
-      checkers_matches_played = 0,
-      checkers_matches_won = 0
+      tournament_wins = 0
   `
     )
     .run();
@@ -67,13 +62,11 @@ try {
   const usersWithStats = db
     .prepare(
       `
-    SELECT COUNT(*) as count FROM users WHERE 
-      pong_matches_played > 0 OR 
-      pong_matches_won > 0 OR 
-      scores_count > 0 OR 
-      tournament_wins > 0 OR
-      checkers_matches_played > 0 OR
-      checkers_matches_won > 0
+    SELECT COUNT(*) as count FROM users WHERE
+      pong_matches_played > 0 OR
+      pong_matches_won > 0 OR
+      scores_count > 0 OR
+      tournament_wins > 0
   `
     )
     .get();
@@ -83,11 +76,6 @@ try {
     .prepare("SELECT COUNT(*) as count FROM pong_matches")
     .get();
   console.log(`   Remaining pong matches: ${pongCount.count}`);
-
-  const checkersCount = db
-    .prepare("SELECT COUNT(*) as count FROM checkers_matches")
-    .get();
-  console.log(`   Remaining checkers matches: ${checkersCount.count}`);
 
   const tournamentsCount = db
     .prepare("SELECT COUNT(*) as count FROM tournaments")

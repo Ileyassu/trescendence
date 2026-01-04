@@ -136,10 +136,10 @@ export function RecentlyAdded() {
 
         // User info
         const info = document.createElement("div");
-        info.className = "flex-1";
+        info.className = "flex-1 min-w-0";
 
         const name = document.createElement("p");
-        name.className = "text-white text-sm font-medium";
+        name.className = "text-white text-sm font-medium truncate";
         name.textContent = follower.username;
 
         const role = document.createElement("p");
@@ -151,7 +151,7 @@ export function RecentlyAdded() {
 
         // Online status indicator
         const status = document.createElement("div");
-        status.className = "w-2 h-2 rounded-full bg-green-500";
+        status.className = "w-2 h-2 rounded-full bg-green-500 flex-shrink-0";
         status.title = "Online";
 
         userItem.appendChild(avatarWrapper);

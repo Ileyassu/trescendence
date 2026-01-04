@@ -9,6 +9,7 @@ import {
   getFollowing,
   isFollowing as checkIsFollowingAPI,
   getCachedUser,
+  loadUserAvatar,
   type Follower,
 } from "@/utils/api";
 
@@ -197,20 +198,43 @@ export function Header() {
                 "w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold";
               avatar.textContent = user.username.charAt(0).toUpperCase();
 
+              // Load actual avatar
+              loadUserAvatar(user).then((avatarUrl) => {
+                if (avatarUrl) {
+                  const img = document.createElement("img");
+                  img.src = avatarUrl;
+                  img.alt = user.username;
+                  img.className = "w-full h-full object-cover";
+                  img.onerror = () => {
+                    // Keep fallback character if image fails
+                    avatar.innerHTML = "";
+                    avatar.className =
+                      "w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold";
+                    avatar.textContent = user.username.charAt(0).toUpperCase();
+                  };
+                  avatar.innerHTML = "";
+                  avatar.className =
+                    "w-10 h-10 rounded-full overflow-hidden";
+                  avatar.appendChild(img);
+                }
+              }).catch((error) => {
+                logger.warn("Failed to load avatar for", user.username, error);
+              });
+
               // User info
               const info = document.createElement("div");
-              info.className = "flex-1";
+              info.className = "flex-1 min-w-0";
 
               const name = document.createElement("p");
-              name.className = "text-white text-sm font-medium";
+              name.className = "text-white text-sm font-medium truncate";
               name.textContent = user.username;
 
-              const id = document.createElement("p");
-              id.className = "text-secondary-text text-xs";
-              id.textContent = `ID: ${user.id}`;
+              const bio = document.createElement("p");
+              bio.className = "text-secondary-text text-xs truncate";
+              bio.textContent = user.bio || "No bio available";
 
               info.appendChild(name);
-              info.appendChild(id);
+              info.appendChild(bio);
 
               // Follow button - show different state if already following
               const followBtn = document.createElement("button");

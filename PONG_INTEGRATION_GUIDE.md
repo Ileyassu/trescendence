@@ -26,7 +26,6 @@
   - Chat system with WebSocket
   - Notification system with WebSocket
   - **Pong Match Management** (Database only, no game logic)
-  - Checkers game support
   - Rate limiting and security headers
 - **Database**: SQLite (better-sqlite3)
 - **Key Files**:

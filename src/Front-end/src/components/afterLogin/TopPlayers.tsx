@@ -1,13 +1,16 @@
 import { getTopPlayers, loadUserAvatar, type TopPlayer } from "@/utils/api";
 import { logger } from "@/utils/logger";
 import { createChat } from "@/utils/chatApi";
+import { createElement, Trophy } from "lucide";
 
 export function TopPlayers() {
   const widget = (
-    <div class="bg-gray-900/40 backdrop-blur-xl border border-gray-700/50 rounded-xl p-6 shadow-lg">
-      <h3 class="text-white text-lg font-semibold mb-4">Top Players</h3>
+    <div class="bg-gray-900/40 backdrop-blur-xl border border-gray-700/50 rounded-2xl p-5 shadow-2xl">
+      <h2 class="text-white text-xl font-bold mb-4">
+        Top Champions
+      </h2>
       <div id="top-players-container" class="space-y-3">
-        <div class="text-secondary-text text-sm text-center py-4">
+        <div class="text-center text-secondary-text py-4">
           Loading top players...
         </div>
       </div>
@@ -34,7 +37,7 @@ export function TopPlayers() {
 
       container.innerHTML = "";
 
-      for (let index = 0; index < players.length; index++) {
+      for (let index = 0; index < players.length && index < 3; index++) {
         const player = players[index];
         const playerItem = await createPlayerItem(player, index + 1);
         container.appendChild(playerItem);
@@ -53,68 +56,82 @@ export function TopPlayers() {
     player: TopPlayer,
     rank: number
   ): Promise<HTMLElement> {
-    const playerItem = document.createElement("div");
-    playerItem.className =
-      "flex items-center gap-3 hover:bg-white/5 p-2 rounded-lg transition-colors";
+    const playerCard = document.createElement("div");
+    playerCard.className =
+      "flex items-center gap-3 p-3 rounded-xl bg-gray-800/40 border border-gray-700/30 hover:bg-gray-800/60 hover:border-primary/30 transition-all cursor-pointer";
 
-    // Rank with medal emoji for top 3
-    const rankEl = document.createElement("span");
-    rankEl.className = "text-secondary-text text-sm font-medium w-6";
-    if (rank === 1) rankEl.textContent = "🥇";
-    else if (rank === 2) rankEl.textContent = "🥈";
-    else if (rank === 3) rankEl.textContent = "🥉";
-    else rankEl.textContent = `${rank}.`;
+    // Rank with medal
+    const rankWrapper = document.createElement("div");
+    rankWrapper.className = "flex flex-col items-center gap-0.5";
 
-    // Avatar with gradient border
-    const avatarWrapper = document.createElement("div");
-    avatarWrapper.className = "relative cursor-pointer";
-    avatarWrapper.onclick = () => {
-      window.location.href = `/profile?id=${player.id}`;
-    };
+    const trophyColor =
+      rank === 1
+        ? "#FFD700"
+        : rank === 2
+        ? "#C0C0C0"
+        : "#CD7F32";
+    const trophy = createElement(Trophy, {
+      size: 24,
+      strokeWidth: 2,
+      color: trophyColor,
+      fill: trophyColor,
+    });
+    rankWrapper.appendChild(trophy);
 
+    const rankBadge = document.createElement("div");
+    rankBadge.className = "text-xs font-bold";
+    rankBadge.style.color = trophyColor;
+    rankBadge.textContent = `#${rank}`;
+    rankWrapper.appendChild(rankBadge);
+
+    // Avatar
     const avatarBorder = document.createElement("div");
-    avatarBorder.className =
-      "w-10 h-10 rounded-full bg-linear-to-br from-primary to-primary/30 p-[2px]";
+    avatarBorder.className = "w-12 h-12 rounded-full p-[2px] shadow-lg";
+    avatarBorder.style.background = `linear-gradient(135deg, ${trophyColor}, ${trophyColor})`;
 
-    const avatarImg = document.createElement("img");
-    avatarImg.className = "w-full h-full rounded-full object-cover";
-    avatarImg.alt = player.username;
+    const avatar = document.createElement("div");
+    avatar.className =
+      "w-full h-full rounded-full bg-linear-to-br from-primary to-primary/30 flex items-center justify-center text-lg font-bold text-white";
+    avatar.textContent = player.username.charAt(0).toUpperCase();
 
-    // Load user avatar
-    try {
-      const avatarUrl = await loadUserAvatar(player);
-      avatarImg.src = avatarUrl || "/media/avatar/avatar.png";
-    } catch {
-      avatarImg.src = "/media/avatar/avatar.png";
-    }
+    avatarBorder.appendChild(avatar);
 
-    avatarBorder.appendChild(avatarImg);
-    avatarWrapper.appendChild(avatarBorder);
+    // Load user avatar asynchronously
+    loadUserAvatar(player).then((avatarUrl) => {
+      if (avatarUrl) {
+        const img = document.createElement("img");
+        img.src = avatarUrl;
+        img.alt = player.username;
+        img.className = "w-full h-full object-cover rounded-full";
+        img.onerror = () => {
+          // Keep fallback character if image fails
+          avatar.innerHTML = "";
+          avatar.className =
+            "w-full h-full rounded-full bg-linear-to-br from-primary to-primary/30 flex items-center justify-center text-lg font-bold text-white";
+          avatar.textContent = player.username.charAt(0).toUpperCase();
+        };
+        avatar.innerHTML = "";
+        avatar.className = "w-full h-full rounded-full overflow-hidden";
+        avatar.appendChild(img);
+      }
+    }).catch((error) => {
+      logger.warn("Failed to load avatar for", player.username, error);
+    });
 
     // Player info
-    const info = document.createElement("div");
-    info.className = "flex-1 min-w-0 cursor-pointer";
-    info.onclick = () => {
-      window.location.href = `/profile?id=${player.id}`;
-    };
+    const infoWrapper = document.createElement("div");
+    infoWrapper.className = "flex-1 min-w-0";
 
-    const name = document.createElement("p");
-    name.className = "text-white text-sm font-medium truncate";
+    const name = document.createElement("div");
+    name.className = "text-white text-base font-bold truncate";
     name.textContent = player.username;
 
-    const stats = document.createElement("p");
-    stats.className = "text-secondary-text text-xs";
-    const trophies = player.tournament_wins || 0;
-    const wins = player.matches_won || 0;
-    stats.textContent = `🏆 ${trophies} | ✓ ${wins}`;
+    infoWrapper.appendChild(name);
 
-    info.appendChild(name);
-    info.appendChild(stats);
-
-    // Message button
+    // Chat button
     const button = document.createElement("button");
     button.className =
-      "bg-primary hover:bg-primary/80 text-white text-xs font-medium px-3 py-1.5 rounded-md transition-colors shrink-0";
+      "bg-primary hover:bg-primary/90 text-black text-xs font-bold px-3 py-1.5 rounded-lg transition-all flex-shrink-0";
     button.textContent = "Chat";
     button.onclick = async (e) => {
       e.preventDefault();
@@ -160,12 +177,19 @@ export function TopPlayers() {
       }
     };
 
-    playerItem.appendChild(rankEl);
-    playerItem.appendChild(avatarWrapper);
-    playerItem.appendChild(info);
-    playerItem.appendChild(button);
+    // Click on card to view profile (except button)
+    playerCard.onclick = (e) => {
+      if (e.target !== button && !button.contains(e.target as Node)) {
+        window.location.href = `/profile?id=${player.id}`;
+      }
+    };
 
-    return playerItem;
+    playerCard.appendChild(rankWrapper);
+    playerCard.appendChild(avatarBorder);
+    playerCard.appendChild(infoWrapper);
+    playerCard.appendChild(button);
+
+    return playerCard;
   }
 
   // Load players on mount

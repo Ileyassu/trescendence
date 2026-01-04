@@ -9,12 +9,10 @@ CREATE TABLE IF NOT EXISTS users (
 	instagram TEXT DEFAULT NULL,
 	two_factor_enabled BOOLEAN DEFAULT 0,
 	two_factor_secret TEXT DEFAULT NULL,
-	image_url TEXT NOT NULL,
+	image_url TEXT DEFAULT NULL,
 	pong_matches_played INTEGER DEFAULT 0,
 	pong_matches_won INTEGER DEFAULT 0,
 	scores_count INTEGER DEFAULT 0,
-	checkers_matches_played INTEGER DEFAULT 0,
-	checkers_matches_won INTEGER DEFAULT 0,
 	tournament_wins INTEGER DEFAULT 0
 );
 
@@ -43,19 +41,6 @@ CREATE TABLE IF NOT EXISTS pong_matches (
 	player1_score INTEGER DEFAULT 0,
 	player2_score INTEGER DEFAULT 0,
 	winner_id INTEGER,
-	time DATETIME DEFAULT CURRENT_TIMESTAMP,
-	FOREIGN KEY (player1_id) REFERENCES users(id),
-	FOREIGN KEY (player2_id) REFERENCES users(id),
-	FOREIGN KEY (winner_id) REFERENCES users(id)
-);
-
-CREATE TABLE IF NOT EXISTS checkers_matches (
-	id INTEGER PRIMARY KEY AUTOINCREMENT,
-	player1_id INTEGER NOT NULL,
-	player2_id INTEGER NOT NULL,
-	winner_id INTEGER,
-	variant TEXT DEFAULT 'american',
-	game_timer INTEGER DEFAULT 0,
 	time DATETIME DEFAULT CURRENT_TIMESTAMP,
 	FOREIGN KEY (player1_id) REFERENCES users(id),
 	FOREIGN KEY (player2_id) REFERENCES users(id),

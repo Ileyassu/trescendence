@@ -259,7 +259,7 @@ export function Profile() {
             {/* Followers List Card */}
             <div class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-6">
               <h2 class="text-xl font-bold text-white mb-4">Followers</h2>
-              <div id="followers-list" class="grid grid-cols-2 gap-3">
+              <div id="followers-list" class="flex flex-col gap-3 max-h-[258px] overflow-y-auto">
                 <div class="text-secondary-text text-sm p-4 text-center">
                   Loading followers...
                 </div>
@@ -269,7 +269,7 @@ export function Profile() {
             {/* Match History Card */}
             <div class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-6">
               <h2 class="text-xl font-bold text-white mb-4">Recent Matches</h2>
-              <div id="match-history-list" class="space-y-3">
+              <div id="match-history-list" class="space-y-3 max-h-[330px] overflow-y-auto">
                 <div class="text-secondary-text text-sm p-4 text-center">
                   Loading match history...
                 </div>
@@ -402,7 +402,18 @@ export function Profile() {
           "#profile-page-avatar"
         ) as HTMLImageElement;
         if (profileAvatar) {
-          profileAvatar.src = avatarUrl ?? defaultImg;
+          if (avatarUrl) {
+            profileAvatar.src = avatarUrl;
+          } else {
+            // No avatar, replace with first character
+            const parent = profileAvatar.parentElement;
+            if (parent) {
+              const avatarDiv = document.createElement("div");
+              avatarDiv.className = "w-32 h-32 rounded-full border-4 border-primary/30 bg-primary/20 flex items-center justify-center text-primary font-bold text-5xl";
+              avatarDiv.textContent = user.username.charAt(0).toUpperCase();
+              parent.replaceChild(avatarDiv, profileAvatar);
+            }
+          }
         }
       })
       .catch((err) => {
@@ -496,23 +507,57 @@ export function Profile() {
       if (followersList) {
         if (followers.length === 0) {
           followersList.innerHTML = `
-            <div class="col-span-2 text-secondary-text text-sm p-4 text-center">
+            <div class="text-secondary-text text-sm p-4 text-center">
               No followers yet
             </div>
           `;
         } else {
-          followersList.innerHTML = followers
-            .map(
-              (follower) => `
-            <div class="flex items-center gap-3 p-3 bg-black/30 rounded-lg hover:bg-black/40 transition-all">
-              <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                <span class="text-primary font-bold">${follower.username[0].toUpperCase()}</span>
-              </div>
-              <span class="text-white font-medium">${follower.username}</span>
-            </div>
-          `
-            )
-            .join("");
+          // Clear the list first
+          followersList.innerHTML = "";
+
+          // Create follower cards with proper avatar loading
+          followers.forEach(async (follower) => {
+            const card = document.createElement("div");
+            card.className = "flex items-center gap-3 p-3 bg-black/30 rounded-lg hover:bg-black/40 transition-all";
+
+            const avatarWrapper = document.createElement("div");
+            avatarWrapper.className = "w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center";
+
+            const avatarInitial = document.createElement("span");
+            avatarInitial.className = "text-primary font-bold";
+            avatarInitial.textContent = follower.username[0].toUpperCase();
+            avatarWrapper.appendChild(avatarInitial);
+
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "text-white font-medium truncate";
+            nameSpan.textContent = follower.username;
+
+            card.appendChild(avatarWrapper);
+            card.appendChild(nameSpan);
+            followersList.appendChild(card);
+
+            // Load avatar asynchronously
+            try {
+              const avatarUrl = await loadUserAvatar(follower);
+              if (avatarUrl) {
+                const img = document.createElement("img");
+                img.src = avatarUrl;
+                img.alt = follower.username;
+                img.className = "w-full h-full rounded-full object-cover";
+                img.onerror = () => {
+                  // Keep the initial if image fails
+                  avatarWrapper.innerHTML = "";
+                  avatarWrapper.appendChild(avatarInitial);
+                };
+                avatarWrapper.innerHTML = "";
+                avatarWrapper.className = "w-10 h-10 rounded-full overflow-hidden";
+                avatarWrapper.appendChild(img);
+              }
+            } catch (error) {
+              // Keep the initial on error
+              logger.warn("Failed to load avatar for follower", follower.username, error);
+            }
+          });
         }
       }
     } catch (error) {

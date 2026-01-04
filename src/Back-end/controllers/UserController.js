@@ -46,6 +46,14 @@ function generateUniqueUsername(baseUsername) {
     username = username.substring(0, 20);
   }
 
+  // Remove trailing underscores after truncation
+  username = username.replace(/_+$/g, "");
+
+  // Ensure minimum length after all sanitization
+  if (username.length < 3) {
+    username = "user";
+  }
+
   // Check if base username is available
   if (!UserService.getUserByUsername(username)) {
     return username;
@@ -55,23 +63,51 @@ function generateUniqueUsername(baseUsername) {
   let attempts = 0;
   while (attempts < 100) {
     const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const newUsername = `${username}_${randomNum}`;
 
-    // Make sure the new username doesn't exceed 20 characters
-    const finalUsername =
-      newUsername.length > 20 ? newUsername.substring(0, 20) : newUsername;
+    // Truncate base username to leave room for _#### (5 chars)
+    const maxBaseLength = 20 - 5; // 20 total - 5 for "_1234"
+    let truncatedBase = username.substring(0, maxBaseLength).replace(/_+$/g, "");
 
-    if (!UserService.getUserByUsername(finalUsername)) {
-      return finalUsername;
+    // Ensure truncatedBase is not too short
+    if (truncatedBase.length < 2) {
+      truncatedBase = "user";
+    }
+
+    const newUsername = `${truncatedBase}_${randomNum}`;
+
+    // Ensure the final username is valid
+    if (
+      newUsername.length >= 3 &&
+      newUsername.length <= 20 &&
+      /^[a-zA-Z0-9_]+$/.test(newUsername) &&
+      !UserService.getUserByUsername(newUsername)
+    ) {
+      return newUsername;
     }
     attempts++;
   }
 
-  // Fallback: append timestamp (truncate to fit)
-  const timestamp = Date.now().toString();
-  const maxBaseLength = 20 - timestamp.length - 1; // -1 for underscore
-  const truncatedBase = username.substring(0, maxBaseLength);
-  return `${truncatedBase}_${timestamp}`;
+  // Fallback: use shortened base + 3-digit random
+  const randomNum = Math.floor(100 + Math.random() * 900);
+  const maxBaseLength = 20 - 4; // 20 total - 4 for "_123"
+  let truncatedBase = username.substring(0, maxBaseLength).replace(/_+$/g, "");
+
+  // Ensure truncatedBase is not empty or too short
+  if (truncatedBase.length < 2) {
+    truncatedBase = "user";
+  }
+
+  const finalUsername = `${truncatedBase}_${randomNum}`;
+
+  // Final validation check
+  if (finalUsername.length < 3 || finalUsername.length > 20) {
+    console.error(
+      `${time()} ${red}${bold}[ERROR]${reset} Generated invalid username: "${finalUsername}" (length: ${finalUsername.length})`
+    );
+    return "user_" + Math.floor(100 + Math.random() * 900);
+  }
+
+  return finalUsername;
 }
 
 function getMain(request, reply) {
@@ -200,6 +236,10 @@ async function googleLogin(request, reply) {
     const uniqueUsername = generateUniqueUsername(sanitizedName);
     const randomPassword = Math.random().toString(36).slice(-8);
 
+    console.log(
+      `${time()} ${green}${bold}[DEBUG]${reset} Generated username for OAuth: "${uniqueUsername}" (length: ${uniqueUsername.length})`
+    );
+
     try {
       user = UserService.createUser(
         uniqueUsername,
@@ -325,6 +365,10 @@ async function intraLogin(request, reply) {
     // Generate unique username if conflict exists
     const uniqueUsername = generateUniqueUsername(sanitizedLogin);
     const randomPassword = Math.random().toString(36).slice(-8);
+
+    console.log(
+      `${time()} ${green}${bold}[DEBUG]${reset} Generated username for 42 OAuth: "${uniqueUsername}" (length: ${uniqueUsername.length})`
+    );
 
     try {
       user = UserService.createUser(
@@ -454,17 +498,11 @@ async function githubLogin(request, reply) {
 
     if (!user) {
       // User doesn't exist, create new one
-      // Use a simple timestamp-based username to avoid conflicts
-      const timestamp = Date.now().toString().slice(-8); // Last 8 digits
-      const baseUsername = sanitizedLogin
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, "")
-        .substring(0, 10);
-      const uniqueUsername = `${baseUsername}_${timestamp}`;
+      const uniqueUsername = generateUniqueUsername(sanitizedLogin);
       const randomPassword = Math.random().toString(36).slice(-8);
 
       console.log(
-        `[DEBUG] Creating new user with username: "${uniqueUsername}"`
+        `[DEBUG] Creating new GitHub OAuth user with username: "${uniqueUsername}" (length: ${uniqueUsername.length})`
       );
 
       try {
@@ -757,21 +795,18 @@ async function deleteUserImage(request, reply) {
   const { id } = request.params;
   const user = UserService.getUserById(id);
   if (!user) throw NotFoundError("User not found");
-  const defaultImagePath = UserService.path.join(
-    __dirname,
-    "../../../uploads/default_profile.png"
-  );
-  if (user.image_url === defaultImagePath)
-    throw ValidationError("Cannot delete default image");
+
+  if (!user.image_url)
+    throw ValidationError("User has no image to delete");
   if (user.image_url && UserService.fs.existsSync(user.image_url))
     UserService.fs.unlinkSync(user.image_url);
-  UserService.updateUserImage(id, defaultImagePath);
+  UserService.updateUserImage(id, null);
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}User image deleted - ID: ${id}${reset}`
   );
   return reply.code(204).send({
     message: "Image deleted successfully",
-    image_url: defaultImagePath,
+    image_url: null,
   });
 }
 

@@ -292,11 +292,9 @@ export async function getUserImage(id: number): Promise<Blob | null> {
   return response.blob();
 }
 
-export async function loadUserAvatar(user: User): Promise<string> {
-  const defaultAvatar = "/media/avatar/avatar.png";
-
+export async function loadUserAvatar(user: User): Promise<string | null> {
   if (!user || !user.id) {
-    return defaultAvatar;
+    return null;
   }
 
   // Check cache first
@@ -314,9 +312,8 @@ export async function loadUserAvatar(user: User): Promise<string> {
 
   // Check global rate limit before making request
   if (!canMakeGlobalRequest()) {
-    // Rate limited - cache and return default to prevent retry storm
-    setCachedImageUrl(user.id, defaultAvatar);
-    return defaultAvatar;
+    // Rate limited - return null to show first character fallback
+    return null;
   }
 
   // Create new request and store it to prevent duplicates
@@ -324,21 +321,18 @@ export async function loadUserAvatar(user: User): Promise<string> {
     try {
       const blob = await getUserImage(user.id);
 
-      // If null, user has no custom image - use default
+      // If null, user has no custom image - return null for first character fallback
       if (!blob) {
-        // Cache the default avatar for longer to prevent repeated 404 requests
-        setCachedImageUrl(user.id, defaultAvatar);
-        return defaultAvatar;
+        return null;
       }
 
       const userImg = URL.createObjectURL(blob);
       setCachedImageUrl(user.id, userImg);
       return userImg;
     } catch (err) {
-      // Cache default to prevent retry storm on errors
-      logger.warn("Failed to load user avatar, using default:", err);
-      setCachedImageUrl(user.id, defaultAvatar);
-      return defaultAvatar;
+      // Return null to show first character fallback on errors
+      logger.warn("Failed to load user avatar:", err);
+      return null;
     } finally {
       // Remove from pending after completion
       pendingRequests.delete(pendingKey);

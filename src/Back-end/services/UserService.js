@@ -12,7 +12,7 @@ const {
 function getAllUsers() {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, checkers_matches_played, checkers_matches_won, image_url FROM users"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, image_url FROM users"
     )
     .all();
 }
@@ -20,7 +20,7 @@ function getAllUsers() {
 function getUserById(id) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE id = ?"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE id = ?"
     )
     .get(id);
 }
@@ -28,7 +28,7 @@ function getUserById(id) {
 function getUserByUsername(username) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE username = ?"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE username = ?"
     )
     .get(username);
 }
@@ -36,13 +36,13 @@ function getUserByUsername(username) {
 function getUserByEmail(email) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE email = ?"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE email = ?"
     )
     .get(email);
 }
 
 function getUserByPartOfUsername(username) {
-  const users = db.prepare("SELECT id, username FROM users").all();
+  const users = db.prepare("SELECT id, username, bio FROM users").all();
   return users.filter((u) => u.username.includes(username));
 }
 
@@ -70,10 +70,6 @@ function createUser(userName, password, email, isOAuth = false) {
     if (!fs.existsSync(path.join(__dirname, "../../../uploads/"))) {
       fs.mkdirSync(path.join(__dirname, "../../../uploads/"));
     }
-    const defaultImageUrl = path.join(
-      __dirname,
-      "../../../uploads/default_profile.png"
-    );
     const passwordHash = hash.hashPassword(password);
     const stmt = db.prepare(
       "INSERT INTO users (username, email, password_hash, image_url, oauth_user) VALUES (?, ?, ?, ?, ?)"
@@ -82,7 +78,7 @@ function createUser(userName, password, email, isOAuth = false) {
       userName,
       email,
       passwordHash,
-      defaultImageUrl,
+      null,
       isOAuth ? 1 : 0
     );
 
@@ -396,13 +392,13 @@ function verifyUserPassword(userId, password) {
 function getTopPlayers(limit = 10) {
   return db
     .prepare(
-      `SELECT id, username, image_url, 
-              pong_matches_played as matches_played, 
-              pong_matches_won as matches_won, 
-              scores_count, 
+      `SELECT id, username, image_url,
+              pong_matches_played as matches_played,
+              pong_matches_won as matches_won,
+              scores_count,
               tournament_wins,
               (tournament_wins * 10 + pong_matches_won * 2 + scores_count) as total_score
-       FROM users 
+       FROM users
        WHERE pong_matches_played > 0 OR tournament_wins > 0
        ORDER BY total_score DESC, tournament_wins DESC, pong_matches_won DESC
        LIMIT ?`

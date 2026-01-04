@@ -1,5 +1,5 @@
 import { createElement, Zap } from "lucide";
-import { getAllUsers } from "@/utils/api";
+import { getAllUsers, loadUserAvatar } from "@/utils/api";
 import { logger } from "@/utils/logger";
 
 interface User {
@@ -19,6 +19,7 @@ interface PlayerData {
   wins: number;
   losses: number;
   winRate: number;
+  user: User;
 }
 
 export function LeaderboardTable() {
@@ -106,6 +107,7 @@ export function LeaderboardTable() {
           user.matches_played > 0
             ? (user.matches_won / user.matches_played) * 100
             : 0,
+        user: user,
       }));
 
       leaderboardData.forEach((player) => {
@@ -131,10 +133,34 @@ export function LeaderboardTable() {
         const avatar = document.createElement("div");
         avatar.className =
           "w-10 h-10 rounded-full bg-linear-to-br from-primary to-primary/30 flex items-center justify-center text-sm font-bold text-white";
-        avatar.textContent = player.name.charAt(0);
+        avatar.textContent = player.name.charAt(0).toUpperCase();
+
+        // Load user avatar asynchronously
+        loadUserAvatar(player.user).then((avatarUrl) => {
+          if (avatarUrl) {
+            const img = document.createElement("img");
+            img.src = avatarUrl;
+            img.alt = player.name;
+            img.className = "w-full h-full object-cover";
+            img.onerror = () => {
+              // Keep fallback character if image fails
+              avatar.innerHTML = "";
+              avatar.className =
+                "w-10 h-10 rounded-full bg-linear-to-br from-primary to-primary/30 flex items-center justify-center text-sm font-bold text-white";
+              avatar.textContent = player.name.charAt(0).toUpperCase();
+            };
+            avatar.innerHTML = "";
+            avatar.className =
+              "w-10 h-10 rounded-full flex items-center justify-center overflow-hidden";
+            avatar.appendChild(img);
+          }
+        }).catch((error) => {
+          // Keep fallback character on error
+          logger.warn("Failed to load avatar for", player.name, error);
+        });
 
         const nameSpan = document.createElement("span");
-        nameSpan.className = "text-white font-medium";
+        nameSpan.className = "text-white font-medium truncate";
         nameSpan.textContent = player.name;
 
         playerDiv.appendChild(avatar);
