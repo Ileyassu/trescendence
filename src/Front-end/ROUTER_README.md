@@ -25,7 +25,7 @@ Imagine you're in a library:
 
 **Traditional Website:**
 ```
-User clicks link → Browser requests new page from server → 
+User clicks link → Browser requests new page from server →
 Server sends entire HTML → Browser reloads → Shows new page
 ```
 ❌ Slow (full page reload)
@@ -34,7 +34,7 @@ Server sends entire HTML → Browser reloads → Shows new page
 
 **Single Page App with Router:**
 ```
-User clicks link → Router intercepts → 
+User clicks link → Router intercepts →
 Changes content with JavaScript → Shows new page
 ```
 ✅ Fast (no reload)
@@ -101,7 +101,7 @@ router.start();
 └─────────────────────────────────────────────────────────────┘
 
                               ↓
-                              
+
 ┌─────────────────────────────────────────────────────────────┐
 │                    ROUTER (JavaScript)                      │
 ├─────────────────────────────────────────────────────────────┤
@@ -214,15 +214,15 @@ const routes = new Map([
 ```typescript
 constructor(containerId: string) {
   const el = document.getElementById(containerId);
-  
+
   if (!el) {
     throw new Error(
       `Router Error: Could not find element with id="${containerId}".`
     );
   }
-  
+
   this.container = el;
-  
+
   window.addEventListener('popstate', () => {
     this.loadPage(window.location.pathname);
   });
@@ -365,9 +365,9 @@ window.history.pushState({}, '', '/about');
 private loadPage(path: string) {
   const normalizedPath = this.normalizePath(path);
   const component = this.routes.get(normalizedPath);
-  
+
   this.container.innerHTML = '';
-  
+
   if (component) {
     this.container.append(component());
   } else {
@@ -411,11 +411,11 @@ start() {
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
     const anchor = target.closest('a') as HTMLAnchorElement | null;
-    
+
     if (!anchor) return;
-    
+
     const href = anchor.getAttribute('href');
-    
+
     if (
       !href ||
       anchor.target ||
@@ -428,7 +428,7 @@ start() {
     ) {
       return;
     }
-    
+
     e.preventDefault();
     this.navigate(href);
   });
@@ -447,19 +447,19 @@ start() {
 ```javascript
 // Step 1: Listen for ALL clicks
 document.addEventListener('click', (e) => {
-  
+
   // Step 2: Find if we clicked an <a> tag (or inside one)
   const anchor = target.closest('a');
   // closest() looks up the DOM tree
   // Example: <a><span>Click</span></a>
   //          User clicks <span> → closest finds the <a>
-  
+
   // Step 3: Ignore if not a link
   if (!anchor) return;
-  
+
   // Step 4: Get the href
   const href = anchor.getAttribute('href');
-  
+
   // Step 5: Should we intercept this link?
   // Let these work normally:
   if (
@@ -472,7 +472,7 @@ document.addEventListener('click', (e) => {
   ) {
     return; // Let browser handle it normally
   }
-  
+
   // Step 6: This is an internal SPA link!
   e.preventDefault(); // Don't reload the page
   this.navigate(href); // Use our router instead
@@ -502,11 +502,11 @@ private normalizePath(path: string): string {
   if (!path.startsWith('/')) {
     path = '/' + path;
   }
-  
+
   if (path !== '/' && path.endsWith('/')) {
     path = path.slice(0, -1);
   }
-  
+
   return path;
 }
 ```
@@ -630,23 +630,23 @@ if (user.isAdmin) {
 function CounterPage() {
   const div = document.createElement('div');
   let count = 0;
-  
+
   const button = document.createElement('button');
   const display = document.createElement('p');
-  
+
   function update() {
     display.textContent = `Count: ${count}`;
   }
-  
+
   button.textContent = 'Increment';
   button.onclick = () => {
     count++;
     update();
   };
-  
+
   div.append(display, button);
   update();
-  
+
   return div;
 }
 
@@ -670,9 +670,9 @@ function createLayout(content) {
       </nav>
     </header>
     <main></main>
-    <footer>© 2025 My Site</footer>
+    <footer>© 2026 My Site</footer>
   `;
-  
+
   div.querySelector('main').append(content);
   return div;
 }

@@ -35,7 +35,7 @@ export function Sidebar() {
 
       {/* Footer */}
       <div class="p-6 pt-4 border-t border-primary/10">
-        <p class="text-secondary-text text-xs">© 2025 VOID SPACE</p>
+        <p class="text-secondary-text text-xs">© 2026 VOID SPACE</p>
         <p class="text-secondary-text text-xs mt-1">Made By 26TOXIC26 & Nero</p>
       </div>
     </aside>

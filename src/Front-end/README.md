@@ -528,4 +528,4 @@ This project is part of the 42 School curriculum.
 
 ---
 
-_© 2025 VOID SPACE - ft_transcendence_
+_© 2026 VOID SPACE - ft_transcendence_
