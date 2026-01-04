@@ -11,21 +11,6 @@ export function WelcomeCard() {
       ></div>
       <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-linear-to-r from-primary/10 to-transparent rounded-full blur-2xl"></div>
 
-      {/* Floating Particles */}
-      <div class="absolute top-12 left-12 w-1 h-1 bg-cyan-400/60 rounded-full animate-pulse"></div>
-      <div
-        class="absolute top-20 right-16 w-1.5 h-1.5 bg-pink-400/60 rounded-full animate-pulse"
-        style="animation-delay: 0.5s;"
-      ></div>
-      <div
-        class="absolute bottom-24 left-20 w-1 h-1 bg-purple-400/60 rounded-full animate-pulse"
-        style="animation-delay: 1.5s;"
-      ></div>
-      <div
-        class="absolute bottom-16 right-24 w-0.5 h-0.5 bg-blue-400/60 rounded-full animate-pulse"
-        style="animation-delay: 2s;"
-      ></div>
-
       {/* Slider Container */}
       <div class="relative overflow-hidden h-[520px]">
         <div
@@ -38,21 +23,6 @@ export function WelcomeCard() {
             {/* Subtle Background Effects */}
             <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
             <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-cyan-500/5 rounded-full blur-3xl"></div>
-
-            {/* Floating Particles */}
-            <div class="absolute top-16 left-12 w-1 h-1 bg-primary/40 rounded-full animate-pulse"></div>
-            <div
-              class="absolute top-24 right-20 w-1.5 h-1.5 bg-cyan-400/40 rounded-full animate-pulse"
-              style="animation-delay: 0.5s;"
-            ></div>
-            <div
-              class="absolute bottom-20 left-16 w-1 h-1 bg-pink-400/40 rounded-full animate-pulse"
-              style="animation-delay: 1s;"
-            ></div>
-            <div
-              class="absolute bottom-32 right-24 w-1 h-1 bg-purple-400/40 rounded-full animate-pulse"
-              style="animation-delay: 1.5s;"
-            ></div>
 
             {/* Center Content */}
             <div class="flex flex-col items-center justify-center h-full relative z-10">
@@ -76,19 +46,21 @@ export function WelcomeCard() {
                   />
 
                   {/* Start Now Button */}
-                  <button class="group/btn relative overflow-hidden bg-linear-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-black font-bold text-sm uppercase tracking-widest px-10 py-3 rounded-full transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl hover:shadow-primary/40 border-2 border-primary/30 hover:border-white/20">
-                    <span class="relative z-10 flex items-center gap-2">
-                      <svg
-                        class="w-3 h-3 group-hover/btn:translate-x-1 transition-transform duration-300"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" />
-                      </svg>
-                      Start Now
-                    </span>
-                    <div class="absolute inset-0 bg-white/10 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700 skew-x-12"></div>
-                  </button>
+                  <a href="/game">
+                    <button class="group/btn relative overflow-hidden bg-linear-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-black font-bold text-sm uppercase tracking-widest px-10 py-3 rounded-full transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl hover:shadow-primary/40 border-2 border-primary/30 hover:border-white/20">
+                      <span class="relative z-10 flex items-center gap-2">
+                        <svg
+                          class="w-3 h-3 group-hover/btn:translate-x-1 transition-transform duration-300"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" />
+                        </svg>
+                        Start Now
+                      </span>
+                      <div class="absolute inset-0 bg-white/10 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700 skew-x-12"></div>
+                    </button>
+                  </a>
                 </div>
               </div>
             </div>
@@ -178,25 +150,6 @@ export function WelcomeCard() {
                         <div class="absolute -left-8 top-1/2 -translate-y-1/2 w-8 h-1 bg-linear-to-r from-transparent via-primary/50 to-primary/80 blur-sm"></div>
                         <div class="absolute -left-16 top-1/2 -translate-y-1/2 w-10 h-0.5 bg-linear-to-r from-transparent to-primary/30 blur-sm"></div>
                       </div>
-
-                      {/* Floating Particles */}
-                      <div class="absolute top-1/4 left-1/4 w-1.5 h-1.5 bg-cyan-400/70 rounded-full animate-pulse"></div>
-                      <div
-                        class="absolute bottom-1/3 right-1/3 w-2 h-2 bg-pink-400/70 rounded-full animate-pulse"
-                        style="animation-delay: 0.5s;"
-                      ></div>
-                      <div
-                        class="absolute top-1/3 right-1/4 w-1 h-1 bg-purple-400/70 rounded-full animate-pulse"
-                        style="animation-delay: 1s;"
-                      ></div>
-                      <div
-                        class="absolute bottom-1/4 left-1/3 w-1.5 h-1.5 bg-blue-400/70 rounded-full animate-pulse"
-                        style="animation-delay: 1.5s;"
-                      ></div>
-                      <div
-                        class="absolute top-2/3 left-2/3 w-1 h-1 bg-primary/70 rounded-full animate-pulse"
-                        style="animation-delay: 2s;"
-                      ></div>
                     </div>
 
                     {/* Right Paddle with Glow */}
@@ -209,12 +162,14 @@ export function WelcomeCard() {
 
                 {/* Bottom CTA */}
                 <div class="absolute bottom-0 left-0 right-0 flex justify-center pb-6">
-                  <button class="group relative bg-primary hover:bg-primary/90 text-black font-bold px-10 py-3.5 rounded-lg transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-primary/40 flex items-center gap-2">
-                    <div class="w-0 h-0 border-l-[6px] border-l-current border-y-4 border-y-transparent"></div>
-                    <span class="text-sm uppercase tracking-wide">
-                      Play Now
-                    </span>
-                  </button>
+                  <a href="/game">
+                    <button class="group relative bg-primary hover:bg-primary/90 text-black font-bold px-10 py-3.5 rounded-lg transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-primary/40 flex items-center gap-2">
+                      <div class="w-0 h-0 border-l-[6px] border-l-current border-y-4 border-y-transparent"></div>
+                      <span class="text-sm uppercase tracking-wide">
+                        Play Now
+                      </span>
+                    </button>
+                  </a>
                 </div>
               </div>
             </div>

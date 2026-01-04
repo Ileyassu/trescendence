@@ -1,10 +1,10 @@
 // PongGameRoom.js - Converted from ES modules to CommonJS
-const PongService = require('../services/PongService');
-const time = require('../utils/time');
+const PongService = require("../services/PongService");
+const time = require("../utils/time");
 
-const green = '\x1b[32m';
-const reset = '\x1b[0m';
-const bold = '\x1b[1m';
+const green = "\x1b[32m";
+const reset = "\x1b[0m";
+const bold = "\x1b[1m";
 
 class PongGameRoom {
   constructor(playerLeft, playerRight) {
@@ -24,8 +24,8 @@ class PongGameRoom {
     this.state = {
       ballX: 0,
       ballY: 0,
-      leftY: 0,   // Position of Left Paddle
-      rightY: 0,   // Position of Right Paddle
+      leftY: 0, // Position of Left Paddle
+      rightY: 0, // Position of Right Paddle
     };
 
     // Create match record in database
@@ -40,9 +40,16 @@ class PongGameRoom {
 
   async createMatchRecord() {
     try {
-      const match = await PongService.createMatch(this.leftUserId, this.rightUserId);
+      const match = await PongService.createMatch(
+        this.leftUserId,
+        this.rightUserId
+      );
       this.matchId = match.id;
-      console.log(`${time()} ${green}${bold}[PONG]${reset} ${bold}Match created in DB: ${this.matchId}, Players: ${this.leftUserId} vs ${this.rightUserId}${reset}`);
+      console.log(
+        `${time()} ${green}${bold}[PONG]${reset} ${bold}Match created in DB: ${
+          this.matchId
+        }, Players: ${this.leftUserId} vs ${this.rightUserId}${reset}`
+      );
     } catch (error) {
       console.error(`${time()} [ERROR] Failed to create match record:`, error);
     }
@@ -50,7 +57,7 @@ class PongGameRoom {
 
   send(socket, message) {
     if (socket.readyState === 1) {
-        socket.send(JSON.stringify(message));
+      socket.send(JSON.stringify(message));
     }
   }
 
@@ -77,8 +84,9 @@ class PongGameRoom {
     const paddleThickness = 0.01;
     const halfofz = 0.6;
 
-    const zCollision = (this.state.ballY >= paddley - halfofz) &&
-                       (this.state.ballY <= paddley + halfofz);
+    const zCollision =
+      this.state.ballY >= paddley - halfofz &&
+      this.state.ballY <= paddley + halfofz;
     if (!zCollision) return;
 
     const ballX = this.state.ballX;
@@ -123,20 +131,26 @@ class PongGameRoom {
       if (this.state.ballX < -6) {
         // Right player scored
         this.scoreRight++;
-        console.log(`${time()} ${green}${bold}[PONG]${reset} GOAL RIGHT: ${this.scoreRight}`);
+        console.log(
+          `${time()} ${green}${bold}[PONG]${reset} GOAL RIGHT: ${
+            this.scoreRight
+          }`
+        );
         this.broadcast({
           type: "pointScored",
           player: "right",
-          newScore: this.scoreRight
+          newScore: this.scoreRight,
         });
       } else {
         // Left player scored
         this.scoreLeft++;
-        console.log(`${time()} ${green}${bold}[PONG]${reset} GOAL LEFT: ${this.scoreLeft}`);
+        console.log(
+          `${time()} ${green}${bold}[PONG]${reset} GOAL LEFT: ${this.scoreLeft}`
+        );
         this.broadcast({
           type: "pointScored",
           player: "left",
-          newScore: this.scoreLeft
+          newScore: this.scoreLeft,
         });
       }
 
@@ -162,7 +176,7 @@ class PongGameRoom {
       // Broadcast game state to both players
       this.broadcast({
         type: "gameState",
-        state: this.state
+        state: this.state,
       });
     }, 1000 / 60); // 60 FPS
   }
@@ -189,7 +203,13 @@ class PongGameRoom {
           this.scoreLeft,
           this.scoreRight
         );
-        console.log(`${time()} ${green}${bold}[PONG]${reset} ${bold}Match ${this.matchId} completed and saved. Winner: ${winner}, Score: ${this.scoreLeft}-${this.scoreRight}${reset}`);
+        console.log(
+          `${time()} ${green}${bold}[PONG]${reset} ${bold}Match ${
+            this.matchId
+          } completed and saved. Winner: ${winner}, Score: ${this.scoreLeft}-${
+            this.scoreRight
+          }${reset}`
+        );
       } catch (error) {
         console.error(`${time()} [ERROR] Failed to update match score:`, error);
       }
