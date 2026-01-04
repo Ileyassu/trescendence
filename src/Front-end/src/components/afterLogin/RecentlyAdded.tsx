@@ -104,11 +104,12 @@ export function RecentlyAdded() {
         const avatarWrapper = document.createElement("div");
         avatarWrapper.className = "relative";
 
-        // Avatar image (will be loaded via API)
-        const avatarImg = document.createElement("img");
-        avatarImg.className =
-          "w-12 h-12 rounded-full border-2 border-primary/30 object-cover";
-        avatarImg.alt = follower.username;
+        // Create initial fallback with first character
+        const avatarInitial = document.createElement("div");
+        avatarInitial.className =
+          "w-12 h-12 rounded-full border-2 border-primary/30 bg-primary/20 flex items-center justify-center text-primary font-bold";
+        avatarInitial.textContent = follower.username.charAt(0).toUpperCase();
+        avatarWrapper.appendChild(avatarInitial);
 
         // Fetch user's profile image
         const token = localStorage.getItem("token");
@@ -120,19 +121,27 @@ export function RecentlyAdded() {
             if (blob) {
               const reader = new FileReader();
               reader.onloadend = () => {
+                // Replace with actual image
+                const avatarImg = document.createElement("img");
+                avatarImg.className =
+                  "w-12 h-12 rounded-full border-2 border-primary/30 object-cover";
+                avatarImg.alt = follower.username;
                 avatarImg.src = reader.result as string;
+                avatarImg.onerror = () => {
+                  // Restore fallback if image fails to load
+                  avatarWrapper.innerHTML = "";
+                  avatarWrapper.appendChild(avatarInitial);
+                };
+                avatarWrapper.innerHTML = "";
+                avatarWrapper.appendChild(avatarImg);
               };
               reader.readAsDataURL(blob);
-            } else {
-              // Fallback to placeholder
-              avatarImg.src = "/media/avatar/avatar.png";
             }
+            // If no blob, keep the initial character fallback
           })
           .catch(() => {
-            avatarImg.src = "/media/avatar/avatar.png";
+            // Keep the initial character fallback on error
           });
-
-        avatarWrapper.appendChild(avatarImg);
 
         // User info
         const info = document.createElement("div");

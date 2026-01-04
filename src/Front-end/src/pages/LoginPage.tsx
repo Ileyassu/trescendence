@@ -30,7 +30,7 @@ export function LoginPage() {
   });
 
   const pageContainer = (
-    <div class="relative overflow-hidden">
+    <div class="relative overflow-hidden min-h-screen pb-20">
       <HeroBackground />
     </div>
   ) as HTMLElement;

@@ -12,6 +12,7 @@ import { PongGame } from "./pages/PongGame";
 import { Tournaments } from "./pages/Tournaments";
 import { Chat } from "./pages/Chat";
 import { OAuthCallback } from "./components/social Login Icons/AuthCallback";
+import { AboutUsPage } from "./pages/AboutUsPage";
 import { cleanupBlobUrls } from "./utils/api";
 import {
   checkAndInitChatService,
@@ -32,6 +33,7 @@ router.addRoute("/leaderboard", Leaderboard);
 router.addRoute("/tournaments", Tournaments);
 router.addRoute("/game", PongGame);
 router.addRoute("/chat", Chat);
+router.addRoute("/aboutUs", AboutUsPage);
 router.addRoute("/auth/callback", OAuthCallback);
 
 // Expose router globally for programmatic navigation

@@ -322,7 +322,7 @@ export function Tournaments() {
           `
               : ""
           }
-          
+
           ${
             canJoin
               ? `
@@ -332,7 +332,7 @@ export function Tournaments() {
           `
               : ""
           }
-          
+
           ${
             canLeave
               ? `
@@ -342,7 +342,7 @@ export function Tournaments() {
           `
               : ""
           }
-          
+
           ${
             canStart
               ? `
@@ -352,7 +352,7 @@ export function Tournaments() {
           `
               : ""
           }
-          
+
           ${
             canCancel
               ? `
@@ -362,7 +362,7 @@ export function Tournaments() {
           `
               : ""
           }
-          
+
           <button class="details-btn px-4 py-2 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-lg font-semibold text-sm transition-all" data-id="${
             tournament.id
           }">
@@ -843,9 +843,11 @@ export function Tournaments() {
                     <span class="text-secondary-text text-sm w-6">#${
                       i + 1
                     }</span>
-                    <img src="${
-                      p.image_url || "/media/avatar/avatar.png"
-                    }" class="w-8 h-8 rounded-full" onerror="this.src='/media/avatar/avatar.png'" />
+                    ${
+                      p.image_url
+                        ? `<img src="${p.image_url}" class="w-8 h-8 rounded-full object-cover" onerror="this.outerHTML='<div class=\\"w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm\\">${p.username.charAt(0).toUpperCase()}</div>'" />`
+                        : `<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm">${p.username.charAt(0).toUpperCase()}</div>`
+                    }
                     <span class="text-white font-medium">${p.username}</span>
                     ${
                       p.eliminated

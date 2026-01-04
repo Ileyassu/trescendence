@@ -29,7 +29,7 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
     <div class="relative max-w-md w-full mx-4 animate-bounce-in">
       <!-- Glowing background -->
       <div class="absolute inset-0 bg-gradient-to-r from-primary/30 to-purple-600/30 rounded-2xl blur-xl"></div>
-      
+
       <div class="relative bg-black/95 border-2 border-primary/50 rounded-2xl p-8 shadow-2xl">
         <!-- Trophy icon -->
         <div class="flex justify-center mb-6">
@@ -37,7 +37,7 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
             <span class="text-4xl">🏆</span>
           </div>
         </div>
-        
+
         <!-- Title -->
         <h2 class="text-2xl font-bold text-white text-center mb-2">Tournament Match!</h2>
         <p class="text-primary text-center font-semibold mb-1">${
@@ -48,48 +48,52 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
             ? `<p class="text-secondary-text text-center text-sm mb-6">Round ${invite.round}</p>`
             : '<div class="mb-6"></div>'
         }
-        
+
         <!-- Inviter info -->
         <div class="flex items-center justify-center gap-4 mb-6 p-4 bg-white/5 rounded-xl">
-          <img 
-            src="${invite.inviterImage || "/media/avatar/avatar.png"}" 
-            alt="${invite.inviterName}"
-            class="w-14 h-14 rounded-full border-2 border-primary/50 object-cover"
-            onerror="this.src='/media/avatar/avatar.png'"
-          />
+          ${
+            invite.inviterImage
+              ? `<img
+                  src="${invite.inviterImage}"
+                  alt="${invite.inviterName}"
+                  class="w-14 h-14 rounded-full border-2 border-primary/50 object-cover"
+                  onerror="this.outerHTML='<div class=\\"w-14 h-14 rounded-full border-2 border-primary/50 bg-primary/20 flex items-center justify-center text-primary font-bold text-xl\\">${invite.inviterName.charAt(0).toUpperCase()}</div>'"
+                />`
+              : `<div class="w-14 h-14 rounded-full border-2 border-primary/50 bg-primary/20 flex items-center justify-center text-primary font-bold text-xl">${invite.inviterName.charAt(0).toUpperCase()}</div>`
+          }
           <div>
             <p class="text-secondary-text text-sm">Challenge from</p>
             <p class="text-white font-bold text-lg">${invite.inviterName}</p>
           </div>
         </div>
-        
+
         <p class="text-secondary-text text-center text-sm mb-6">
           Your opponent is waiting! Accept to start the match.
         </p>
-        
+
         <!-- Buttons -->
         <div class="flex gap-3">
-          <button 
+          <button
             id="accept-tournament-match"
             class="flex-1 px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-green-500/30 flex items-center justify-center gap-2"
           >
             <span>🎮</span> Accept & Play
           </button>
-          <button 
+          <button
             id="decline-tournament-match"
             class="flex-1 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl transition-all border border-white/20"
           >
             Decline
           </button>
         </div>
-        
+
         <!-- Timer -->
         <div class="mt-4 text-center">
           <p class="text-secondary-text text-xs">Auto-decline in <span id="countdown-timer" class="text-primary font-bold">30</span>s</p>
         </div>
       </div>
     </div>
-    
+
     <style>
       @keyframes bounce-in {
         0% { transform: scale(0.5); opacity: 0; }
