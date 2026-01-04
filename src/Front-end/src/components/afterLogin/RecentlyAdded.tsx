@@ -1,4 +1,4 @@
-import { getFollowers, Follower, getUserById } from "@/utils/api";
+import { getFollowers, Follower, getUserById, getFollowing } from "@/utils/api";
 import { getCachedUser } from "@/utils/api";
 import { logger } from "@/utils/logger";
 import { API_URL } from "@/config";
@@ -60,14 +60,13 @@ export function RecentlyAdded() {
     logger.log("RecentlyAdded: Loading friends for user", user.id);
 
     try {
-      // Load the list of people I'm following from localStorage
-      const followingData = localStorage.getItem(`following_${user.id}`);
-      const followingIds: number[] = followingData ? JSON.parse(followingData) : [];
+      // Load the list of people I'm following from the API
+      const followingList = await getFollowing();
 
-      logger.log("RecentlyAdded: Following IDs", followingIds);
+      logger.log("RecentlyAdded: Following list from API", followingList);
 
       // If no one is being followed, show empty state
-      if (followingIds.length === 0) {
+      if (followingList.length === 0) {
         container.innerHTML = "";
         const emptyMessage = document.createElement("div");
         emptyMessage.className = "text-center text-secondary-text text-sm py-4";
@@ -76,26 +75,8 @@ export function RecentlyAdded() {
         return;
       }
 
-      // Fetch user details for each person I'm following
-      const followingUsers: Follower[] = [];
-      const token = localStorage.getItem("token");
-      
-      for (const userId of followingIds.slice(0, 4)) { // Show max 4
-        try {
-          const response = await fetch(`${API_URL}/users/${userId}`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          if (response.ok) {
-            const userData = await response.json();
-            followingUsers.push({
-              id: userData.id,
-              username: userData.username
-            });
-          }
-        } catch (error) {
-          logger.error(`Failed to fetch user ${userId}:`, error);
-        }
-      }
+      // Use the following list directly from API (already has id and username)
+      const followingUsers: Follower[] = followingList.slice(0, 4); // Show max 4
 
       logger.log("RecentlyAdded: Following users", followingUsers);
 
@@ -186,11 +167,13 @@ export function RecentlyAdded() {
       });
 
       // Show "Show More" button if there are more than 4 people I'm following
-      if (followingIds.length > 4) {
+      if (followingList.length > 4) {
         const showMoreBtn = document.createElement("button");
         showMoreBtn.className =
           "w-full mt-2 py-2 px-4 bg-primary/20 hover:bg-primary/30 text-primary border border-primary/50 rounded-lg text-sm font-medium transition-colors";
-        showMoreBtn.textContent = `Show More (${followingIds.length - 4} more)`;
+        showMoreBtn.textContent = `Show More (${
+          followingList.length - 4
+        } more)`;
 
         showMoreBtn.addEventListener("click", () => {
           // Create modal backdrop
@@ -212,7 +195,7 @@ export function RecentlyAdded() {
 
           const title = document.createElement("h3");
           title.className = "text-white text-xl font-semibold";
-          title.textContent = `People You Follow (${followingIds.length})`;
+          title.textContent = `People You Follow (${followingList.length})`;
 
           const closeBtn = document.createElement("button");
           closeBtn.className =
@@ -223,29 +206,14 @@ export function RecentlyAdded() {
           header.appendChild(title);
           header.appendChild(closeBtn);
 
-          // Following list - Load all users
+          // Following list - Use data directly from API
           const followersList = document.createElement("div");
           followersList.className = "space-y-2";
 
-          // Load all following users for modal
-          (async () => {
-            for (const userId of followingIds) {
-              try {
-                const response = await fetch(`${API_URL}/users/${userId}`, {
-                  headers: { Authorization: `Bearer ${token}` }
-                });
-                if (response.ok) {
-                  const userData = await response.json();
-                  followersList.appendChild(createFollowerItem({
-                    id: userData.id,
-                    username: userData.username
-                  }));
-                }
-              } catch (error) {
-                logger.error(`Failed to fetch user ${userId}:`, error);
-              }
-            }
-          })();
+          // Add all following users to modal (already have data from API)
+          for (const follower of followingList) {
+            followersList.appendChild(createFollowerItem(follower));
+          }
 
           modalContent.appendChild(header);
           modalContent.appendChild(followersList);

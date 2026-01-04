@@ -9,6 +9,7 @@ export interface User {
   image_url?: string;
   bio?: string;
   two_factor_enabled?: boolean;
+  oauth_user?: boolean; // Track if user signed up via OAuth
   is_online?: boolean;
   created_at?: string;
   matches_played?: number;

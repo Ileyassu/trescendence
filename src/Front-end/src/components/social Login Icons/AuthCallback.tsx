@@ -10,6 +10,9 @@ export function OAuthCallback() {
     localStorage.setItem("token", token);
     localStorage.setItem("userId", userId);
 
+    // Clear any temporary 2FA data from previous attempts
+    localStorage.removeItem("tempUserId");
+
     // Redirect to dashboard
     window.location.href = "/dashboard";
   } else {

@@ -605,8 +605,29 @@ export function PongGame() {
       const gameData = JSON.parse(pendingChallenge);
       sessionStorage.removeItem("pendingGameChallenge");
 
-      if (gameData.startImmediately && gameData.mode) {
-        // Start the game immediately with remote mode
+      logger.log("Pending challenge data:", gameData);
+
+      if (
+        gameData.challengeId &&
+        gameData.challengerId &&
+        gameData.challengedId
+      ) {
+        // This is a private challenge game from chat
+        logger.log("Starting challenge game with:", {
+          challengeId: gameData.challengeId,
+          challengerId: gameData.challengerId,
+          challengedId: gameData.challengedId,
+        });
+
+        setTimeout(() => {
+          startChallengeGame(
+            gameData.challengeId,
+            gameData.challengerId,
+            gameData.challengedId
+          );
+        }, 500);
+      } else if (gameData.startImmediately && gameData.mode) {
+        // Legacy: Start the game immediately with remote mode
         setTimeout(() => {
           startGame("remote");
         }, 500);
@@ -614,6 +635,45 @@ export function PongGame() {
     } catch (error) {
       logger.error("Failed to parse pending challenge:", error);
     }
+  }
+
+  // Start a challenge game (private match from chat)
+  async function startChallengeGame(
+    challengeId: string,
+    challengerId: number,
+    challengedId: number
+  ) {
+    currentMode = "challenge";
+    modeMenu.classList.add("hidden");
+    gameContainer.classList.remove("hidden");
+
+    // Initialize Babylon.js scene
+    gameScene = new GameScene(canvas);
+
+    const user = getCachedUser();
+
+    gameTitle.textContent = "Challenge Match";
+    gameStatus.textContent = "Connecting to challenge match...";
+
+    currentGame = new RemoteClient(gameScene.scene, user?.username || "Player");
+
+    (currentGame as RemoteClient).connectChallenge(
+      challengeId,
+      challengerId,
+      challengedId,
+      async (winner) => {
+        gameStatus.textContent = `Game Over! ${
+          winner === "left" ? "Left" : "Right"
+        } Player Wins!`;
+        logger.log(`Challenge game ended. Winner: ${winner}`);
+      },
+      () => {
+        gameStatus.textContent = "Waiting for opponent to join...";
+      },
+      () => {
+        gameStatus.textContent = "Game started!";
+      }
+    );
   }
 
   btnStartLocal.addEventListener("click", () => {

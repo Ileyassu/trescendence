@@ -76,7 +76,6 @@ export function TrendingAreas() {
               <span class="text-purple-400 text-xs">Matchmaking</span>
             </div>
           </button>
-
         </div>
 
         {/* How to Play Section */}

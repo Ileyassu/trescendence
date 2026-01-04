@@ -103,12 +103,17 @@ export function Chat() {
       "message_content" in msg ? msg.message_content : msg.content;
     const timestamp =
       "time" in msg ? msg.time : msg.timestamp || new Date().toISOString();
+    const senderId = "sender_id" in msg ? msg.sender_id : msg.senderId;
 
     // Check if this is a challenge message
     if (content && content.includes("CHALLENGE:")) {
-      const gameType = content.includes("CHALLENGE: pong") ? "pong" : "checkers";
-      const gameIcon = gameType === "pong" ? "🎮" : "♟️";
-      const gameLabel = gameType === "pong" ? "Pong" : "Checkers";
+      const gameType = "pong";
+      const gameIcon = "🎮";
+      const gameLabel = "Pong";
+
+      // Create a unique challenge ID based on sender and chat only (no timestamp)
+      // This ensures both sender and receiver use the exact same challengeId
+      const challengeId = `challenge_${senderId}_${currentChatId}`;
 
       return (
         <div class={`flex ${isOwn ? "justify-end" : "justify-start"} mb-4`}>
@@ -123,7 +128,10 @@ export function Chat() {
               {gameIcon} {isOwn ? "You challenged" : "Challenge"} - {gameLabel}
             </p>
             <button
-              id={`challenge-${gameType}-${timestamp}`}
+              id={`challenge-${gameType}-${isOwn ? "Awaiting" : "accept"}`}
+              data-challenge-id={challengeId}
+              data-challenger-id={String(senderId)}
+              data-game-type={gameType}
               class="w-full px-3 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg font-semibold transition-all text-sm"
             >
               {isOwn ? "Awaiting response..." : "Accept Challenge"}
@@ -266,7 +274,10 @@ export function Chat() {
                 </div>
 
                 {/* Chat Area (hidden by default) */}
-                <div id="chat-area" class="flex-1 flex flex-col hidden overflow-hidden">
+                <div
+                  id="chat-area"
+                  class="flex-1 flex flex-col hidden overflow-hidden"
+                >
                   {/* Chat Header */}
                   <div class="p-6 border-b border-white/10 flex items-center gap-4 flex-shrink-0">
                     <div id="chat-avatar">
@@ -296,13 +307,19 @@ export function Chat() {
                   {/* Message Input */}
                   <div class="p-6 border-t border-white/10">
                     <div class="flex gap-3">
-                        <button
+                      <button
                         id="challenge-btn"
                         class="px-4 py-3 bg-green-500 hover:bg-blue-400 text-white font-semibold rounded-xl transition-all duration-300 flex items-center gap-2 group"
                         style="background: linear-gradient(to right, rgba(175, 37, 210, 1), rgba(34, 170, 197, 1)); transition: all 0.3s ease;"
+                      >
+                        <span
+                          id="challenge-emoji"
+                          class="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-300"
                         >
-                        <span id="challenge-emoji" class="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-300">⚔️</span> CHALLENGE
-                        </button>
+                          ⚔️
+                        </span>{" "}
+                        CHALLENGE
+                      </button>
                       <input
                         id="message-input"
                         type="text"
@@ -398,57 +415,25 @@ export function Chat() {
       messages = await getChatMessages(chatId);
       logger.log("Messages loaded:", messages.length);
 
-      // Clear and render messages
+      // Clear and render messages, filtering out CHALLENGE_ACCEPTED messages
       messagesContainer.innerHTML = "";
       messages.forEach((msg) => {
+        // Skip CHALLENGE_ACCEPTED messages - they should never be displayed
+        if (
+          msg.message_content &&
+          msg.message_content.includes("CHALLENGE_ACCEPTED:")
+        ) {
+          return;
+        }
+
         const isOwn = msg.sender_id === user!.id;
         const messageEl = renderMessage(msg, isOwn);
         messagesContainer.appendChild(messageEl);
-      });
 
-      // Set up challenge button listeners
-      messagesContainer.querySelectorAll("[id^='challenge-']").forEach((btn) => {
-        btn.addEventListener("click", async (e) => {
-          const button = e.target as HTMLButtonElement;
-          const buttonId = button.id;
-          const [, gameType] = buttonId.split("-");
-
-          if (buttonId.includes("Awaiting")) {
-            // Own challenge - do nothing
-            return;
-          }
-
-          // Accept challenge - send acceptance notification
-          if (chatService && currentChatId) {
-            chatService.sendMessage(currentChatId, `CHALLENGE_ACCEPTED:${gameType}`);
-          }
-
-          // Update receiver's button
-          button.textContent = "Play Now!";
-          button.classList.add("bg-green-500/50", "hover:bg-green-500/70");
-          button.classList.remove("bg-white/20", "hover:bg-white/30");
-
-          button.addEventListener("click", () => {
-            // Store game info and start immediately
-            if (currentOtherUserId) {
-              const gameData = {
-                mode: gameType,
-                opponent: currentOtherUserId,
-                startImmediately: true,
-                timestamp: Date.now(),
-              };
-              
-              // Store game data and navigate
-              sessionStorage.setItem("pendingGameChallenge", JSON.stringify(gameData));
-              
-              if (gameType === "pong") {
-                window.location.href = "/game";
-              } else if (gameType === "checkers") {
-                window.location.href = "/game?mode=checkers";
-              }
-            }
-          }, { once: true });
-        });
+        // Set up click handler if this is a challenge message
+        if (msg.message_content && msg.message_content.includes("CHALLENGE:")) {
+          setupChallengeButtonHandler(messageEl);
+        }
       });
 
       // Scroll to bottom
@@ -604,20 +589,32 @@ export function Chat() {
         return;
       }
 
+      // Get last message for each chat to sort by recency
+      const chatsWithMessages = await Promise.all(
+        chats.map(async (chat) => {
+          const chatMessages = await getChatMessages(chat.id);
+          const lastMessage =
+            chatMessages.length > 0
+              ? chatMessages[chatMessages.length - 1]
+              : null;
+          return { chat, lastMessage };
+        })
+      );
+
+      // Sort by most recent message (newest first)
+      chatsWithMessages.sort((a, b) => {
+        const timeA = a.lastMessage?.time || 0;
+        const timeB = b.lastMessage?.time || 0;
+        return new Date(timeB).getTime() - new Date(timeA).getTime();
+      });
+
       // Render each chat
       chatList.innerHTML = "";
-      for (const chat of chats) {
+      for (const { chat, lastMessage } of chatsWithMessages) {
         const otherUserId =
           chat.user1_id === user!.id ? chat.user2_id : chat.user1_id;
         const otherUser = await getUserById(otherUserId);
         const avatarUrl = await loadUserAvatar(otherUser);
-
-        // Get last message for preview
-        const chatMessages = await getChatMessages(chat.id);
-        const lastMessage =
-          chatMessages.length > 0
-            ? chatMessages[chatMessages.length - 1]
-            : null;
 
         const chatItem = document.createElement("div");
         chatItem.className =
@@ -721,50 +718,101 @@ export function Chat() {
       return;
     }
 
-    // Create modal to select game type
-    const modal = document.createElement("div");
-    modal.className = "fixed inset-0 bg-black/50 backdrop-blur-md flex items-center justify-center z-[10000]";
-    modal.innerHTML = `
-      <div class="bg-primary-dark border border-primary/20 rounded-xl p-8 max-w-sm">
-        <h3 class="text-white text-xl font-bold mb-6">Select Game</h3>
-        <div class="space-y-3">
-          <button id="challenge-pong" class="w-full px-4 py-3 bg-primary hover:bg-primary-light rounded-lg text-white font-semibold transition-all">
-            🎮 Pong
-          </button>
-          <button id="challenge-checkers" class="w-full px-4 py-3 bg-secondary hover:bg-secondary-light rounded-lg text-white font-semibold transition-all">
-            ♟️ Checkers
-          </button>
-          <button id="challenge-cancel" class="w-full px-4 py-3 bg-red-500/20 hover:bg-red-500/30 rounded-lg text-red-300 font-semibold transition-all">
-            Cancel
-          </button>
-        </div>
-      </div>
-    `;
+    // Send Pong challenge directly (no modal needed since only one game)
+    if (chatService && currentChatId) {
+      const challengeMessage = "🎮 CHALLENGE:pong - Wanna play Pong?";
+      chatService.sendMessage(currentChatId, challengeMessage);
 
-    document.body.appendChild(modal);
+      // Add the message to UI immediately for the sender
+      const messagesContainer = container.querySelector(
+        "#messages-container"
+      ) as HTMLElement;
+      if (messagesContainer) {
+        const tempMessage: ChatMessage = {
+          chatId: currentChatId,
+          senderId: user!.id,
+          content: challengeMessage,
+          timestamp: new Date().toISOString(),
+        };
+        const messageEl = renderMessage(tempMessage, true);
+        messagesContainer.appendChild(messageEl);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
-    const pongBtn = modal.querySelector("#challenge-pong");
-    const checkersBtn = modal.querySelector("#challenge-checkers");
-    const cancelBtn = modal.querySelector("#challenge-cancel");
-
-    pongBtn?.addEventListener("click", () => {
-      if (chatService && currentChatId) {
-        chatService.sendMessage(currentChatId, "🎮 CHALLENGE:pong - Wanna play Pong?");
-        showToast("Pong challenge sent!", "success");
-        modal.remove();
+        // Set up click handler for the new challenge button
+        setupChallengeButtonHandler(messageEl);
       }
-    });
 
-    checkersBtn?.addEventListener("click", () => {
-      if (chatService && currentChatId) {
-        chatService.sendMessage(currentChatId, "♟️ CHALLENGE:checkers - Wanna play Checkers?");
-        showToast("Checkers challenge sent!", "success");
-        modal.remove();
+      showToast("Pong challenge sent!", "success");
+    }
+  }
+
+  // Helper function to set up challenge button click handlers
+  function setupChallengeButtonHandler(messageEl: HTMLElement) {
+    const btn = messageEl.querySelector("[id^='challenge-']");
+    if (!btn) return;
+
+    btn.addEventListener("click", async (e) => {
+      const button = e.target as HTMLButtonElement;
+      const buttonId = button.id;
+
+      // Get data attributes
+      const challengeId = button.getAttribute("data-challenge-id");
+      const challengerId = parseInt(
+        button.getAttribute("data-challenger-id") || "0"
+      );
+      const gameType = button.getAttribute("data-game-type") || "pong";
+
+      if (buttonId.includes("Awaiting")) {
+        // Own challenge - clicking it will let the challenger join the game
+        if (challengeId && currentOtherUserId) {
+          const gameData = {
+            mode: gameType,
+            challengeId,
+            challengerId: user!.id, // I am the challenger
+            challengedId: currentOtherUserId,
+            isChallenger: true,
+            timestamp: Date.now(),
+          };
+
+          sessionStorage.setItem(
+            "pendingGameChallenge",
+            JSON.stringify(gameData)
+          );
+          window.location.href = "/game";
+        }
+        return;
       }
-    });
 
-    cancelBtn?.addEventListener("click", () => {
-      modal.remove();
+      // Accept challenge - notify the challenger and go to game immediately
+      if (chatService && currentChatId) {
+        chatService.sendMessage(
+          currentChatId,
+          `CHALLENGE_ACCEPTED:${gameType}:${challengeId}`
+        );
+      }
+
+      // Navigate to game immediately
+      if (challengeId && challengerId && user) {
+        const gameData = {
+          mode: gameType,
+          challengeId,
+          challengerId: challengerId, // The person who sent the challenge
+          challengedId: user.id, // I am the challenged one
+          isChallenger: false,
+          timestamp: Date.now(),
+        };
+
+        sessionStorage.setItem(
+          "pendingGameChallenge",
+          JSON.stringify(gameData)
+        );
+        showToast("Challenge accepted! Starting game...", "success");
+
+        // Small delay to ensure message is sent
+        setTimeout(() => {
+          window.location.href = "/game";
+        }, 300);
+      }
     });
   }
 
@@ -822,35 +870,122 @@ export function Chat() {
         message.chatId
       );
 
-      // Only add if it's for the current chat AND from another user
-      if (message.chatId === currentChatId && message.senderId !== user.id) {
-        logger.log("Adding received message to UI");
-        const messageContent = "message_content" in message ? (message.message_content as string) : (message.content as string);
-        
-        // Check if this is a challenge acceptance message
-        if (messageContent && typeof messageContent === "string" && messageContent.includes("CHALLENGE_ACCEPTED:")) {
-          logger.log("Challenge accepted!");
-          const gameType = messageContent.includes("CHALLENGE_ACCEPTED:pong") ? "pong" : "checkers";
-          
+      // Check if this is for the current chat
+      if (message.chatId !== currentChatId) {
+        if (message.senderId !== user.id) {
+          logger.log("No chat loaded - auto-loading chat", message.chatId);
+          loadMessages(message.chatId);
+        }
+        return;
+      }
+
+      const messageContent =
+        "message_content" in message
+          ? (message.message_content as string)
+          : (message.content as string);
+
+      // Filter out CHALLENGE_ACCEPTED messages - they should never be displayed
+      if (
+        messageContent &&
+        typeof messageContent === "string" &&
+        messageContent.includes("CHALLENGE_ACCEPTED:")
+      ) {
+        // Only process if from another user (to update the challenger's button)
+        if (message.senderId !== user.id) {
+          logger.log("Challenge accepted! Message:", messageContent);
+          // Parse: CHALLENGE_ACCEPTED:gameType:challengeId
+          // Get everything after the second colon as the challengeId
+          const firstColon = messageContent.indexOf(":");
+          const secondColon = messageContent.indexOf(":", firstColon + 1);
+          const gameType =
+            messageContent.substring(firstColon + 1, secondColon).trim() ||
+            "pong";
+          const challengeId =
+            secondColon !== -1
+              ? messageContent.substring(secondColon + 1).trim()
+              : "";
+
+          logger.log(
+            "Parsed - gameType:",
+            gameType,
+            "challengeId:",
+            challengeId
+          );
+
           // Find and update the corresponding challenge button on sender's side
           const messagesContainer = container.querySelector(
             "#messages-container"
           ) as HTMLElement;
           if (messagesContainer) {
-            const buttons = messagesContainer.querySelectorAll("[id^='challenge-']");
+            const buttons =
+              messagesContainer.querySelectorAll("[id^='challenge-']");
+            logger.log("Found buttons:", buttons.length);
             buttons.forEach((btn) => {
-              const buttonId = (btn as HTMLElement).id;
-              if (buttonId.includes(gameType) && buttonId.includes("Awaiting")) {
-                const button = btn as HTMLButtonElement;
+              const button = btn as HTMLButtonElement;
+              const buttonChallengeId =
+                button.getAttribute("data-challenge-id");
+              const buttonId = button.id;
+
+              logger.log(
+                "Checking button - id:",
+                buttonId,
+                "challengeId:",
+                buttonChallengeId
+              );
+
+              // Match by challengeId if available, otherwise by gameType + Awaiting
+              if (
+                (challengeId && buttonChallengeId === challengeId) ||
+                (!challengeId &&
+                  buttonId.includes(gameType) &&
+                  buttonId.includes("Awaiting"))
+              ) {
+                logger.log("Matched! Updating button");
                 button.textContent = "Play Now!";
-                button.classList.add("bg-green-500/50", "hover:bg-green-500/70");
+                button.id = `challenge-${gameType}-playnow`;
+                button.classList.add(
+                  "bg-green-500/50",
+                  "hover:bg-green-500/70"
+                );
                 button.classList.remove("bg-white/20", "hover:bg-white/30");
+
+                // Show toast to challenger
+                showToast(
+                  "Challenge accepted! Click 'Play Now!' to start the game.",
+                  "success"
+                );
+
+                // Add click handler to navigate to game
+                button.onclick = () => {
+                  if (currentOtherUserId) {
+                    const gameData = {
+                      mode: gameType,
+                      challengeId: buttonChallengeId,
+                      challengerId: user.id, // I am the challenger
+                      challengedId: currentOtherUserId,
+                      isChallenger: true,
+                      timestamp: Date.now(),
+                    };
+
+                    sessionStorage.setItem(
+                      "pendingGameChallenge",
+                      JSON.stringify(gameData)
+                    );
+                    window.location.href = "/game";
+                  }
+                };
               }
             });
           }
-          return; // Don't display acceptance message
         }
-        
+        // Always return early for CHALLENGE_ACCEPTED messages (don't display them)
+        return;
+      }
+
+      // Only add messages from other users
+      if (message.senderId !== user.id) {
+        logger.log("Adding received message to UI");
+
         const messagesContainer = container.querySelector(
           "#messages-container"
         ) as HTMLElement;
@@ -858,10 +993,12 @@ export function Chat() {
           const messageEl = renderMessage(message, false);
           messagesContainer.appendChild(messageEl);
           messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+          // Set up click handler if this is a challenge message
+          if (messageContent && messageContent.includes("CHALLENGE:")) {
+            setupChallengeButtonHandler(messageEl);
+          }
         }
-      } else if (message.senderId !== user.id && currentChatId === null) {
-        logger.log("No chat loaded - auto-loading chat", message.chatId);
-        loadMessages(message.chatId);
       }
     },
     onConnect: () => {

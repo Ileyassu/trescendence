@@ -9,34 +9,29 @@ export function TwoFactorPage() {
 
   // Check if user should be on this page and get tempUserId from URL or localStorage
   (async () => {
-    const token = localStorage.getItem("token");
     const urlParams = new URLSearchParams(window.location.search);
     const tempUserIdFromUrl = urlParams.get("tempUserId");
-    
+
     // Store tempUserId if it comes from OAuth redirect
     if (tempUserIdFromUrl) {
+      // Clear any existing auth tokens - this is a new 2FA login attempt
+      localStorage.removeItem("token");
+      localStorage.removeItem("userId");
+      localStorage.removeItem("cachedUser");
+      localStorage.removeItem("user");
       localStorage.setItem("tempUserId", tempUserIdFromUrl);
     }
-    
-    const tempUserId = localStorage.getItem("tempUserId");
 
-    if (token) {
-      // Already authenticated, redirect to dashboard
-      try {
-        const { checkAuth } = await import("@/checkAuth");
-        const isAuthenticated = await checkAuth();
-        if (isAuthenticated) {
-          window.location.href = "/dashboard";
-          return;
-        }
-      } catch (error) {
-        logger.error("Auth check failed:", error);
-      }
-    }
+    const tempUserId = localStorage.getItem("tempUserId");
 
     // If no temp user ID, user shouldn't be here
     if (!tempUserId) {
       logger.warn("No temp user ID found, redirecting to login");
+      // Clear any stale tokens
+      localStorage.removeItem("token");
+      localStorage.removeItem("userId");
+      localStorage.removeItem("cachedUser");
+      localStorage.removeItem("user");
       window.location.href = "/login";
       return;
     }

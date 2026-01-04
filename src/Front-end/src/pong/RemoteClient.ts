@@ -160,6 +160,66 @@ export class RemoteClient {
     };
   }
 
+  // Connect to a private challenge game (from chat invite)
+  connectChallenge(
+    challengeId: string,
+    challengerId: number,
+    challengedId: number,
+    onGameOver: (winner: "left" | "right") => void,
+    onWaiting?: () => void,
+    onGameStart?: () => void
+  ) {
+    this.onGameOver = onGameOver;
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      throw new Error("Not authenticated");
+    }
+
+    this.ws = new WebSocket(`wss://localhost:3000/ws/pong?token=${token}`);
+
+    this.ws.onopen = () => {
+      console.log("✅ Connected to Pong server for challenge match");
+      console.log("📤 Sending challenge join:", {
+        challengeId,
+        challengerId,
+        challengedId,
+      });
+      this.send({
+        type: "join_challenge",
+        challengeId,
+        challengerId,
+        challengedId,
+      });
+    };
+
+    this.ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      // Handle waiting message for challenge
+      if (data.type === "waiting") {
+        console.log("⏳ Waiting for opponent in challenge match");
+        onWaiting?.();
+      } else if (data.type === "assignPaddle") {
+        // Game is starting
+        onGameStart?.();
+        this.handleMessage(event);
+      } else if (data.type === "error") {
+        console.error("❌ Challenge error:", data.message);
+      } else {
+        this.handleMessage(event);
+      }
+    };
+
+    this.ws.onerror = (error) => {
+      console.error("❌ WebSocket error:", error);
+    };
+
+    this.ws.onclose = () => {
+      console.log("🔌 Disconnected from Pong server");
+    };
+  }
+
   private handleMessage(event: MessageEvent) {
     const data = JSON.parse(event.data);
 

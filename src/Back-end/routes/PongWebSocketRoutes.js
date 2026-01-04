@@ -54,6 +54,22 @@ async function pongWebSocketRoutes(fastify) {
           if (matchId !== undefined) {
             roomManager.handleTournamentJoin(socket, matchId, isPlayer1);
           }
+        } else if (data.type === "join_challenge") {
+          // Player wants to join a private challenge game from chat
+          const { challengeId, challengerId, challengedId } = data;
+          console.log(
+            `${time()} [PONG] Player ${userId} joining challenge: ${challengeId}, challenger: ${challengerId}, challenged: ${challengedId}`
+          );
+          if (challengeId && challengerId && challengedId) {
+            roomManager.handleChallengeJoin(
+              socket,
+              challengeId,
+              challengerId,
+              challengedId
+            );
+          } else {
+            console.error(`${time()} [PONG] Invalid challenge data:`, data);
+          }
         } else if (data.type === "move") {
           // Player moved their paddle
           const room = roomManager.getRoom(socket);

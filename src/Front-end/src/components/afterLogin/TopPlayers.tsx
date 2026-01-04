@@ -114,9 +114,10 @@ export function TopPlayers() {
     // Message button
     const button = document.createElement("button");
     button.className =
-      "bg-primary hover:bg-primary/80 text-white text-xs font-medium px-3 py-1.5 rounded-md transition-colors";
+      "bg-primary hover:bg-primary/80 text-white text-xs font-medium px-3 py-1.5 rounded-md transition-colors shrink-0";
     button.textContent = "Chat";
     button.onclick = async (e) => {
+      e.preventDefault();
       e.stopPropagation();
 
       // Disable button during request
@@ -131,8 +132,20 @@ export function TopPlayers() {
           return;
         }
 
+        // Don't allow chatting with yourself
+        if (currentUser.id === player.id) {
+          logger.warn("Cannot chat with yourself");
+          button.disabled = false;
+          button.classList.remove("opacity-50", "cursor-not-allowed");
+          return;
+        }
+
+        logger.log(`Creating chat between user ${currentUser.id} and player ${player.id}`);
+
         // Create or get chat with this player
         const chatId = await createChat(currentUser.id, player.id);
+        
+        logger.log(`Chat created/found with ID: ${chatId}`);
 
         // Navigate to chat page with the chat ID
         localStorage.setItem("selectedChatId", chatId.toString());

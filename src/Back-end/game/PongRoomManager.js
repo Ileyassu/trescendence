@@ -8,6 +8,8 @@ class PongRoomManager {
     this.activeRooms = new Map();
     // Map for tournament match rooms: matchId -> { player1Socket, player2Socket, room }
     this.tournamentRooms = new Map();
+    // Map for private challenge rooms: challengeId -> { player1Socket, player2Socket, room, player1Id, player2Id }
+    this.challengeRooms = new Map();
   }
 
   handleJoin(socket) {
@@ -79,6 +81,74 @@ class PongRoomManager {
     }
   }
 
+  // Join a private challenge game (from chat invite)
+  handleChallengeJoin(socket, challengeId, challengerId, challengedId) {
+    const playerId = socket.userId;
+    let challengeRoom = this.challengeRooms.get(challengeId);
+
+    if (!challengeRoom) {
+      // Create the challenge room entry
+      challengeRoom = {
+        challengeId,
+        player1Socket: null, // challenger
+        player2Socket: null, // challenged
+        room: null,
+        player1Id: challengerId,
+        player2Id: challengedId,
+      };
+      this.challengeRooms.set(challengeId, challengeRoom);
+    }
+
+    // Assign socket to correct position based on user ID
+    if (playerId === challengerId) {
+      challengeRoom.player1Socket = socket;
+      console.log(
+        `👤 Challenge ${challengeId}: Challenger (${playerId}) joined`
+      );
+    } else if (playerId === challengedId) {
+      challengeRoom.player2Socket = socket;
+      console.log(
+        `👤 Challenge ${challengeId}: Challenged player (${playerId}) joined`
+      );
+    } else {
+      // User is not part of this challenge
+      socket.send(
+        JSON.stringify({
+          type: "error",
+          code: "UNAUTHORIZED",
+          message: "You are not part of this challenge",
+        })
+      );
+      return;
+    }
+
+    // Check if both players are ready
+    if (challengeRoom.player1Socket && challengeRoom.player2Socket) {
+      console.log(`⚡ Challenge ${challengeId} ready! Starting game...`);
+
+      // Create the game room with challenger on left, challenged on right
+      const room = new PongGameRoom(
+        challengeRoom.player1Socket,
+        challengeRoom.player2Socket
+      );
+      room.challengeId = challengeId;
+      room.isChallenge = true;
+      challengeRoom.room = room;
+
+      // Track active rooms
+      this.activeRooms.set(challengeRoom.player1Socket, room);
+      this.activeRooms.set(challengeRoom.player2Socket, room);
+    } else {
+      // Notify the joined player they're waiting
+      socket.send(
+        JSON.stringify({
+          type: "waiting",
+          message: "Waiting for opponent to join the challenge...",
+        })
+      );
+    }
+  }
+
   // Helper to find the room
   getRoom(socket) {
     return this.activeRooms.get(socket);
@@ -98,6 +168,11 @@ class PongRoomManager {
       if (room.isTournament && room.matchId) {
         this.tournamentRooms.delete(room.matchId);
       }
+
+      // If it was a challenge match, clean up the challenge room entry
+      if (room.isChallenge && room.challengeId) {
+        this.challengeRooms.delete(room.challengeId);
+      }
     }
 
     if (this.waitingPlayer === socket) {
@@ -114,6 +189,18 @@ class PongRoomManager {
       if (matchRoom.player2Socket === socket) {
         matchRoom.player2Socket = null;
         if (!matchRoom.room) this.tournamentRooms.delete(matchId);
+      }
+    }
+
+    // Also check challenge rooms waiting state
+    for (const [challengeId, challengeRoom] of this.challengeRooms.entries()) {
+      if (challengeRoom.player1Socket === socket) {
+        challengeRoom.player1Socket = null;
+        if (!challengeRoom.room) this.challengeRooms.delete(challengeId);
+      }
+      if (challengeRoom.player2Socket === socket) {
+        challengeRoom.player2Socket = null;
+        if (!challengeRoom.room) this.challengeRooms.delete(challengeId);
       }
     }
   }

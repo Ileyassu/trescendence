@@ -204,7 +204,8 @@ async function googleLogin(request, reply) {
       user = UserService.createUser(
         uniqueUsername,
         randomPassword,
-        sanitizedEmail
+        sanitizedEmail,
+        true // Mark as OAuth user
       );
       console.log(
         `${time()} ${green}${bold}[INFO]${reset} ${bold}New OAuth user created - Username: ${uniqueUsername} (original: ${sanitizedName})${reset}`
@@ -215,7 +216,8 @@ async function googleLogin(request, reply) {
       user = UserService.createUser(
         fallbackUsername,
         randomPassword,
-        sanitizedEmail
+        sanitizedEmail,
+        true // Mark as OAuth user
       );
     }
 
@@ -328,7 +330,8 @@ async function intraLogin(request, reply) {
       user = UserService.createUser(
         uniqueUsername,
         randomPassword,
-        sanitizedEmail
+        sanitizedEmail,
+        true // Mark as OAuth user
       );
       console.log(
         `${time()} ${green}${bold}[INFO]${reset} ${bold}New OAuth user created - Username: ${uniqueUsername} (original: ${sanitizedLogin})${reset}`
@@ -338,7 +341,8 @@ async function intraLogin(request, reply) {
       user = UserService.createUser(
         fallbackUsername,
         randomPassword,
-        sanitizedEmail
+        sanitizedEmail,
+        true // Mark as OAuth user
       );
     }
 
@@ -467,7 +471,8 @@ async function githubLogin(request, reply) {
         user = UserService.createUser(
           uniqueUsername,
           randomPassword,
-          sanitizedEmail
+          sanitizedEmail,
+          true // Mark as OAuth user
         );
         console.log(
           `${time()} ${green}${bold}[INFO]${reset} ${bold}New OAuth user created - Username: ${uniqueUsername}${reset}`
@@ -496,7 +501,8 @@ async function githubLogin(request, reply) {
           user = UserService.createUser(
             fallbackUsername,
             randomPassword,
-            sanitizedEmail
+            sanitizedEmail,
+            true // Mark as OAuth user
           );
         }
       }
@@ -1067,14 +1073,24 @@ async function disableTwoFactorAuth(request, reply) {
   if (request.user.id !== parseInt(id))
     throw ForbiddenError("You can only disable 2FA for your own account");
 
-  if (!password) throw ValidationError("Password required to disable 2FA");
-
   const user = UserService.getUserById(id);
   if (!user) throw NotFoundError("User not found");
 
-  // Verify password before disabling 2FA
-  if (!UserService.verifyUserPassword(id, password))
-    throw AuthenticationError("Invalid password");
+  // Check if user is OAuth user
+  if (user.oauth_user) {
+    // OAuth users don't have passwords, so skip password verification
+    // They're already authenticated via JWT token
+    console.log(
+      `${time()} ${green}${bold}[INFO]${reset} ${bold}OAuth user disabling 2FA - User ID: ${id}${reset}`
+    );
+  } else {
+    // Regular users must provide password
+    if (!password) throw ValidationError("Password required to disable 2FA");
+
+    // Verify password before disabling 2FA
+    if (!UserService.verifyUserPassword(id, password))
+      throw AuthenticationError("Invalid password");
+  }
 
   UserService.disableTwoFactorAuth(id);
   console.log(

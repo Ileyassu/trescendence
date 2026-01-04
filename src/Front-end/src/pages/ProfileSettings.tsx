@@ -1,6 +1,14 @@
 import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
-import { createElement, Github, Linkedin, Instagram, Shield, AlertTriangle, X } from "lucide";
+import {
+  createElement,
+  Github,
+  Linkedin,
+  Instagram,
+  Shield,
+  AlertTriangle,
+  X,
+} from "lucide";
 import { logger } from "@/utils/logger";
 import { TwoFactorSetup } from "@/components/afterLogin/TwoFactorSetup";
 import {
@@ -48,7 +56,8 @@ function showToast(
 // Create Disable 2FA Modal
 function createDisable2FAModal(
   onConfirm: (password: string) => void,
-  onCancel: () => void
+  onCancel: () => void,
+  isOAuthUser: boolean = false
 ): HTMLElement {
   const modal = (
     <div class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[10000] animate-fade-in">
@@ -79,24 +88,38 @@ function createDisable2FAModal(
         <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-6">
           <p class="text-red-300 text-sm">
             ⚠️ Disabling Two-Factor Authentication will make your account less
-            secure. Anyone with your password will be able to access your
-            account.
+            secure. Anyone with your{" "}
+            {isOAuthUser ? "OAuth credentials" : "password"} will be able to
+            access your account.
           </p>
         </div>
 
-        {/* Password Input */}
-        <div class="mb-6">
-          <label class="block text-sm font-medium text-secondary-text mb-2">
-            Enter your password to confirm
-          </label>
-          <input
-            type="password"
-            id="disable-2fa-password"
-            placeholder="Enter password"
-            class="w-full px-4 py-3 bg-black/40 border border-white/10 rounded-lg text-white placeholder-secondary-text focus:outline-none focus:border-red-500/50 transition-colors"
-          />
-          <p id="password-error" class="text-red-400 text-sm mt-2 hidden"></p>
-        </div>
+        {/* Password Input - Only show for non-OAuth users */}
+        {!isOAuthUser && (
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-secondary-text mb-2">
+              Enter your password to confirm
+            </label>
+            <input
+              type="password"
+              id="disable-2fa-password"
+              placeholder="Enter password"
+              class="w-full px-4 py-3 bg-black/40 border border-white/10 rounded-lg text-white placeholder-secondary-text focus:outline-none focus:border-red-500/50 transition-colors"
+            />
+            <p id="password-error" class="text-red-400 text-sm mt-2 hidden"></p>
+          </div>
+        )}
+
+        {/* OAuth User Info */}
+        {isOAuthUser && (
+          <div class="mb-6">
+            <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
+              <p class="text-blue-300 text-sm">
+                ℹ️ You signed in with a social account. No password required.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div class="flex gap-3">
@@ -144,11 +167,22 @@ function createDisable2FAModal(
   const closeBtn = modal.querySelector("#close-disable-modal");
 
   const handleConfirm = () => {
-    const password = passwordInput.value.trim();
+    // For OAuth users, no password needed
+    if (isOAuthUser) {
+      onConfirm(""); // Empty password for OAuth users
+      return;
+    }
+
+    // For regular users, validate password
+    const password = passwordInput?.value?.trim() || "";
     if (!password) {
-      passwordError.textContent = "Password is required";
-      passwordError.classList.remove("hidden");
-      passwordInput.classList.add("border-red-500");
+      if (passwordError) {
+        passwordError.textContent = "Password is required";
+        passwordError.classList.remove("hidden");
+      }
+      if (passwordInput) {
+        passwordInput.classList.add("border-red-500");
+      }
       return;
     }
     onConfirm(password);
@@ -406,7 +440,10 @@ export function ProfileSettings() {
                                 Add an extra layer of security to your account
                               </p>
                               <div class="flex items-center gap-2">
-                                <label for="twofa-toggle" class="relative inline-block cursor-pointer">
+                                <label
+                                  for="twofa-toggle"
+                                  class="relative inline-block cursor-pointer"
+                                >
                                   <input
                                     type="checkbox"
                                     id="twofa-toggle"
@@ -814,7 +851,7 @@ export function ProfileSettings() {
         }
         return currentUser.two_factor_enabled;
       }
-      
+
       // Fallback to localStorage if API fails
       const is2FAEnabled =
         localStorage.getItem(`2fa_enabled_${user?.id}`) === "true";
@@ -879,6 +916,10 @@ export function ProfileSettings() {
         }
       } else {
         // Disable 2FA - Show custom modal
+        // Fetch fresh user data to get oauth_user status
+        const freshUser = await getCurrentUser();
+        const isOAuthUser = freshUser?.oauth_user || false;
+
         const disableModal = createDisable2FAModal(
           async (password) => {
             try {
@@ -889,6 +930,13 @@ export function ProfileSettings() {
                 throw new Error("User ID not found. Please log in again.");
               }
 
+              // Prepare request body - only include password for non-OAuth users
+              // OAuth users send empty object, password was passed from modal (empty for OAuth)
+              const requestBody: any = {};
+              if (password) {
+                requestBody.password = password;
+              }
+
               const response = await fetch(
                 `${API_URL}/users/${userId}/2fa/disable`,
                 {
@@ -897,7 +945,7 @@ export function ProfileSettings() {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${token}`,
                   },
-                  body: JSON.stringify({ password }),
+                  body: JSON.stringify(requestBody),
                 }
               );
 
@@ -908,7 +956,7 @@ export function ProfileSettings() {
 
               // Success - remove modal
               disableModal.remove();
-              
+
               localStorage.removeItem(`2fa_enabled_${user?.id}`);
               if (twoFactorStatus) {
                 twoFactorStatus.textContent = "Disabled";
@@ -918,14 +966,17 @@ export function ProfileSettings() {
               showToast("Two-Factor Authentication disabled", "info");
             } catch (error: any) {
               logger.error("Failed to disable 2FA:", error);
-              
+
               // Show error in modal
-              const passwordError = disableModal.querySelector("#password-error") as HTMLElement;
+              const passwordError = disableModal.querySelector(
+                "#password-error"
+              ) as HTMLElement;
               if (passwordError) {
-                passwordError.textContent = error.message || "Failed to disable 2FA";
+                passwordError.textContent =
+                  error.message || "Failed to disable 2FA";
                 passwordError.classList.remove("hidden");
               }
-              
+
               // Also revert toggle
               target.checked = true;
             }
@@ -933,7 +984,8 @@ export function ProfileSettings() {
           () => {
             // Cancel - revert toggle
             target.checked = true;
-          }
+          },
+          isOAuthUser // Pass OAuth user status from fresh data
         );
         document.body.appendChild(disableModal);
       }

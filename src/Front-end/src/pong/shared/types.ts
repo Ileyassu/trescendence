@@ -10,4 +10,10 @@ export interface GameScore {
   newScore: number;
 }
 
-export type GameMode = "menu" | "local" | "ai" | "remote" | "tournament";
+export type GameMode =
+  | "menu"
+  | "local"
+  | "ai"
+  | "remote"
+  | "tournament"
+  | "challenge";

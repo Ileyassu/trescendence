@@ -34,4 +34,13 @@ try {
   console.log("Tournament wins column added successfully.");
 }
 
+// Migration: Add oauth_user column if it doesn't exist
+try {
+  db.prepare("SELECT oauth_user FROM users LIMIT 1").get();
+} catch (error) {
+  console.log("Adding oauth_user column to users table...");
+  db.exec(`ALTER TABLE users ADD COLUMN oauth_user BOOLEAN DEFAULT 0;`);
+  console.log("OAuth user column added successfully.");
+}
+
 module.exports = db;

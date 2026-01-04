@@ -20,7 +20,7 @@ function getAllUsers() {
 function getUserById(id) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, image_url FROM users WHERE id = ?"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE id = ?"
     )
     .get(id);
 }
@@ -28,7 +28,7 @@ function getUserById(id) {
 function getUserByUsername(username) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, image_url FROM users WHERE username = ?"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE username = ?"
     )
     .get(username);
 }
@@ -36,7 +36,7 @@ function getUserByUsername(username) {
 function getUserByEmail(email) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, image_url FROM users WHERE email = ?"
+      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, checkers_matches_played, checkers_matches_won, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE email = ?"
     )
     .get(email);
 }
@@ -46,7 +46,7 @@ function getUserByPartOfUsername(username) {
   return users.filter((u) => u.username.includes(username));
 }
 
-function createUser(userName, password, email) {
+function createUser(userName, password, email, isOAuth = false) {
   try {
     // Validate username: 3-20 chars, alphanumeric only
     const usernameValidation = validateUsername(userName);
@@ -76,9 +76,15 @@ function createUser(userName, password, email) {
     );
     const passwordHash = hash.hashPassword(password);
     const stmt = db.prepare(
-      "INSERT INTO users (username, email, password_hash, image_url) VALUES (?, ?, ?, ?)"
+      "INSERT INTO users (username, email, password_hash, image_url, oauth_user) VALUES (?, ?, ?, ?, ?)"
     );
-    const info = stmt.run(userName, email, passwordHash, defaultImageUrl);
+    const info = stmt.run(
+      userName,
+      email,
+      passwordHash,
+      defaultImageUrl,
+      isOAuth ? 1 : 0
+    );
 
     return getUserById(info.lastInsertRowid);
   } catch (err) {
