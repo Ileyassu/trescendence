@@ -1,6 +1,7 @@
 # Authentication System Documentation
 
 ## Table of Contents
+
 1. [Overview](#overview)
 2. [Architecture](#architecture)
 3. [Authentication Methods](#authentication-methods)
@@ -17,6 +18,7 @@
 ## Overview
 
 The ft_transcendence application uses a multi-layered authentication system that supports:
+
 - Traditional username/password authentication
 - OAuth2 social login (Google, 42 Intra, GitHub)
 - Two-Factor Authentication (2FA) with TOTP
@@ -24,6 +26,7 @@ The ft_transcendence application uses a multi-layered authentication system that
 - Rate limiting and security headers
 
 **Backend Stack:**
+
 - Fastify.js web framework
 - @fastify/jwt for token management
 - @fastify/oauth2 for OAuth providers
@@ -31,6 +34,7 @@ The ft_transcendence application uses a multi-layered authentication system that
 - qrcode for 2FA QR code generation
 
 **Frontend Stack:**
+
 - TypeScript/TSX
 - localStorage for token persistence
 - Custom routing with authentication guards
@@ -87,6 +91,7 @@ The ft_transcendence application uses a multi-layered authentication system that
 ### 1. Username/Password Authentication
 
 **Process:**
+
 1. User submits username and password to `/auth/login`
 2. Backend validates credentials against SQLite database
 3. Password is hashed using bcrypt before comparison
@@ -94,6 +99,7 @@ The ft_transcendence application uses a multi-layered authentication system that
 5. Otherwise, returns JWT token immediately
 
 **Security Features:**
+
 - Passwords hashed with bcrypt (10 rounds)
 - Rate limiting: 20 requests per minute
 - Input validation and sanitization
@@ -102,11 +108,13 @@ The ft_transcendence application uses a multi-layered authentication system that
 ### 2. OAuth2 Social Login
 
 Supports three providers:
+
 - **Google OAuth2**
 - **42 Intra OAuth2**
 - **GitHub OAuth2**
 
 **Common OAuth2 Flow:**
+
 1. User clicks social login button
 2. Frontend redirects to backend OAuth endpoint
 3. Backend redirects to provider's authorization page
@@ -123,6 +131,7 @@ Supports three providers:
 Optional TOTP-based 2FA using authenticator apps (Google Authenticator, Authy, etc.)
 
 **Features:**
+
 - QR code generation for easy setup
 - Backup codes generation (future enhancement)
 - Time-based OTP with 2-step window for clock drift tolerance
@@ -190,6 +199,7 @@ fastify.register(oauth2, {
 ### Google OAuth2 Flow
 
 **1. User Initiates Login:**
+
 ```typescript
 // Frontend: LoginForm.tsx
 <FotitoLogin
@@ -199,13 +209,16 @@ fastify.register(oauth2, {
 ```
 
 **2. Callback Handler:**
+
 ```javascript
 // Backend: UserController.js - googleLogin()
 async function googleLogin(request, reply) {
   // Get access token from authorization code
-  const token = await request.server.googleOAuth2
-    .getAccessTokenFromAuthorizationCodeFlow(request);
-  
+  const token =
+    await request.server.googleOAuth2.getAccessTokenFromAuthorizationCodeFlow(
+      request
+    );
+
   // Fetch user profile from Google
   const res = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
     headers: {
@@ -213,20 +226,24 @@ async function googleLogin(request, reply) {
     },
   });
   const profile = await res.json();
-  
+
   // Sanitize data to prevent XSS
   const sanitizedName = sanitizeOAuthData(profile.name);
   const sanitizedEmail = sanitizeOAuthData(profile.email).toLowerCase();
-  
+
   // Check if user exists by email
   let user = UserService.getUserByEmail(sanitizedEmail);
-  
+
   if (!user) {
     // Create new user with unique username
     const uniqueUsername = generateUniqueUsername(sanitizedName);
     const randomPassword = Math.random().toString(36).slice(-8);
-    user = UserService.createUser(uniqueUsername, randomPassword, sanitizedEmail);
-    
+    user = UserService.createUser(
+      uniqueUsername,
+      randomPassword,
+      sanitizedEmail
+    );
+
     // Download and save profile picture
     const image = await fetch(profile.picture);
     if (image.ok) {
@@ -238,20 +255,20 @@ async function googleLogin(request, reply) {
       UserService.updateUserImage(user.id, filePath);
     }
   }
-  
+
   // Generate JWT token
   const jwtToken = request.server.jwt.sign(
     { id: user.id, username: user.username, role: "user" },
     { expiresIn: "7d" }
   );
-  
+
   // Check if 2FA is enabled
   if (user.two_factor_enabled) {
     return reply.redirect(
       `http://localhost:5173/verify-2fa?tempUserId=${user.id}`
     );
   }
-  
+
   // Redirect to frontend with token in URL fragment
   return reply.redirect(
     `http://localhost:5173/auth/callback#token=${jwtToken}&userId=${user.id}`
@@ -264,16 +281,19 @@ async function googleLogin(request, reply) {
 Similar to Google OAuth2 with different API endpoints:
 
 **API Endpoint:**
+
 ```
 https://api.intra.42.fr/v2/me
 ```
 
 **Profile Fields Used:**
+
 - `profile.login` → username
 - `profile.email` → email
 - `profile.image.link` → profile picture
 
 **Key Differences:**
+
 - Uses custom authorization/token hosts
 - Different profile structure
 - Username from `login` field instead of `name`
@@ -281,6 +301,7 @@ https://api.intra.42.fr/v2/me
 ### GitHub OAuth2 Flow
 
 **API Endpoint:**
+
 ```
 https://api.github.com/user
 ```
@@ -295,40 +316,39 @@ OAuth users may have duplicate or invalid usernames. The system handles this wit
 function generateUniqueUsername(baseUsername) {
   // Sanitize: lowercase, replace non-alphanumeric with underscores
   let username = baseUsername.toLowerCase().replace(/[^a-z0-9_]/g, "_");
-  
+
   // Remove leading/trailing underscores
   username = username.replace(/^_+|_+$/g, "").replace(/_+/g, "_");
-  
+
   // Pad if too short
   if (username.length < 3) {
     username = username + "_user";
   }
-  
+
   // Truncate if too long (max 20 characters)
   if (username.length > 20) {
     username = username.substring(0, 20);
   }
-  
+
   // Check if base username is available
   if (!UserService.getUserByUsername(username)) {
     return username;
   }
-  
+
   // Append random 4-digit number if taken
   let attempts = 0;
   while (attempts < 100) {
     const randomNum = Math.floor(1000 + Math.random() * 9000);
     const newUsername = `${username}_${randomNum}`;
-    const finalUsername = newUsername.length > 20 
-      ? newUsername.substring(0, 20) 
-      : newUsername;
-    
+    const finalUsername =
+      newUsername.length > 20 ? newUsername.substring(0, 20) : newUsername;
+
     if (!UserService.getUserByUsername(finalUsername)) {
       return finalUsername;
     }
     attempts++;
   }
-  
+
   // Fallback: append timestamp
   const timestamp = Date.now().toString();
   const maxBaseLength = 20 - timestamp.length - 1;
@@ -349,11 +369,12 @@ function generateUniqueUsername(baseUsername) {
 ### 2FA Setup Flow
 
 **1. Generate Secret (Setup):**
+
 ```javascript
 // Backend: 2fa.js
 function generate2FASecret(username) {
   const secret = speakeasy.generateSecret({
-    name: `Ft_Transcendence (${username})`
+    name: `Ft_Transcendence (${username})`,
   });
   return secret;
 }
@@ -364,26 +385,27 @@ async function generate2FAQRCode(secret) {
 ```
 
 **2. Setup Endpoint:**
+
 ```javascript
 // UserController.js - setupTwoFactorAuth()
 async function setupTwoFactorAuth(request, reply) {
   const { id } = request.params;
-  
+
   // Security: User can only setup their own 2FA
   if (request.user.id !== parseInt(id)) {
     throw ForbiddenError("You can only setup 2FA for your own account");
   }
-  
+
   const user = UserService.getUserById(id);
   if (!user) throw NotFoundError("User not found");
-  
+
   if (user.two_factor_enabled) {
     return reply.code(200).send({
       message: "2FA is already enabled for this account",
       already_enabled: true,
     });
   }
-  
+
   // Generate secret and QR code WITHOUT enabling yet
   const setupData = await UserService.setupTwoFactorAuth(id);
   return reply.code(200).send(setupData);
@@ -391,22 +413,23 @@ async function setupTwoFactorAuth(request, reply) {
 ```
 
 **3. Enable 2FA (with code verification):**
+
 ```javascript
 async function enableTwoFactorAuth(request, reply) {
   const { id } = request.params;
   const { code } = request.body;
-  
+
   if (!code) throw ValidationError("Verification code required");
-  
+
   const user = UserService.getUserById(id);
   if (!user.two_factor_secret) {
     throw ValidationError("Please setup 2FA first");
   }
-  
+
   // Verify the code before enabling
   const isValid = Fa2.verify2FAToken(user.two_factor_secret, code);
   if (!isValid) throw AuthenticationError("Invalid verification code");
-  
+
   // Enable 2FA
   const result = await UserService.enableTwoFactorAuth(id);
   return reply.code(201).send(result);
@@ -416,12 +439,13 @@ async function enableTwoFactorAuth(request, reply) {
 ### 2FA Verification Flow
 
 **Token Verification:**
+
 ```javascript
 // 2fa.js
 function verify2FAToken(secret, token) {
   return speakeasy.totp.verify({
     secret: secret,
-    encoding: 'base32',
+    encoding: "base32",
     token: token,
     window: 2, // Allow 2 time steps (60 seconds) for clock drift
   });
@@ -429,28 +453,29 @@ function verify2FAToken(secret, token) {
 ```
 
 **Login with 2FA:**
+
 ```javascript
 async function verifyTwoFactorAuth(request, reply) {
   const { id } = request.params;
   const { token: twoFactorToken } = request.body;
-  
+
   if (!twoFactorToken) throw ValidationError("2FA token required");
-  
+
   const user = UserService.getUserById(id);
   if (!user.two_factor_enabled || !user.two_factor_secret) {
     throw ValidationError("2FA is not enabled for this account");
   }
-  
+
   // Verify TOTP token
   const isVerified = Fa2.verify2FAToken(user.two_factor_secret, twoFactorToken);
-  
+
   if (isVerified) {
     // Generate JWT token
     const jwtToken = request.server.jwt.sign(
       { id: user.id, username: user.username, role: "user" },
       { expiresIn: "7d" }
     );
-    
+
     return reply.send({
       code: "VERIFIED",
       message: "Token is valid",
@@ -458,7 +483,7 @@ async function verifyTwoFactorAuth(request, reply) {
       success: true,
     });
   }
-  
+
   throw AuthenticationError("Invalid 2FA token");
 }
 ```
@@ -466,6 +491,7 @@ async function verifyTwoFactorAuth(request, reply) {
 ### 2FA Disable Flow
 
 **Security Requirements:**
+
 - User must provide password
 - User can only disable their own 2FA
 
@@ -473,19 +499,19 @@ async function verifyTwoFactorAuth(request, reply) {
 async function disableTwoFactorAuth(request, reply) {
   const { id } = request.params;
   const { password } = request.body;
-  
+
   // Security check
   if (request.user.id !== parseInt(id)) {
     throw ForbiddenError("You can only disable 2FA for your own account");
   }
-  
+
   if (!password) throw ValidationError("Password required to disable 2FA");
-  
+
   // Verify password before disabling
   if (!UserService.verifyUserPassword(id, password)) {
     throw AuthenticationError("Invalid password");
   }
-  
+
   UserService.disableTwoFactorAuth(id);
   return reply.code(200).send({ message: "2FA disabled successfully" });
 }
@@ -512,6 +538,7 @@ fastify.decorate("authenticate", async (req, reply) => {
 ### Token Structure
 
 **Payload:**
+
 ```javascript
 {
   id: user.id,           // User ID (integer)
@@ -536,6 +563,7 @@ const jwtToken = request.server.jwt.sign(
 ### Token Verification (Middleware)
 
 **Protected Routes:**
+
 ```javascript
 // UserRoutes.js
 fastify.get(
@@ -546,6 +574,7 @@ fastify.get(
 ```
 
 **Frontend Token Usage:**
+
 ```typescript
 // Frontend: api.ts
 const response = await fetch(`${API_URL}/users/${userId}`, {
@@ -571,6 +600,7 @@ const token = localStorage.getItem("token");
 ```
 
 **Security Considerations:**
+
 - Tokens stored in localStorage are accessible to JavaScript (XSS risk)
 - HTTPS is enforced to prevent token interception
 - Short expiration time (7 days) limits exposure window
@@ -583,6 +613,7 @@ const token = localStorage.getItem("token");
 ### Public Endpoints (No Authentication Required)
 
 #### 1. Register New User
+
 ```
 POST /auth/register
 ```
@@ -590,6 +621,7 @@ POST /auth/register
 **Rate Limit:** 20 requests/minute
 
 **Request Body:**
+
 ```json
 {
   "username": "johndoe",
@@ -599,6 +631,7 @@ POST /auth/register
 ```
 
 **Response (201):**
+
 ```json
 {
   "success": true
@@ -606,12 +639,14 @@ POST /auth/register
 ```
 
 **Errors:**
+
 - `409 Conflict` - Username or email already exists
 - `400 Bad Request` - Invalid input (validation error)
 
 ---
 
 #### 2. Login User
+
 ```
 POST /auth/login
 ```
@@ -619,6 +654,7 @@ POST /auth/login
 **Rate Limit:** 20 requests/minute
 
 **Request Body:**
+
 ```json
 {
   "username": "johndoe",
@@ -627,6 +663,7 @@ POST /auth/login
 ```
 
 **Response (200) - No 2FA:**
+
 ```json
 {
   "id": 1,
@@ -638,6 +675,7 @@ POST /auth/login
 ```
 
 **Response (200) - 2FA Enabled:**
+
 ```json
 {
   "id": 1,
@@ -647,11 +685,13 @@ POST /auth/login
 ```
 
 **Errors:**
+
 - `401 Unauthorized` - Invalid username or password
 
 ---
 
 #### 3. Verify 2FA
+
 ```
 POST /users/:id/2fa/verify
 ```
@@ -659,6 +699,7 @@ POST /users/:id/2fa/verify
 **Rate Limit:** 10 requests/minute
 
 **Request Body:**
+
 ```json
 {
   "token": "123456"
@@ -666,6 +707,7 @@ POST /users/:id/2fa/verify
 ```
 
 **Response (200):**
+
 ```json
 {
   "code": "VERIFIED",
@@ -676,6 +718,7 @@ POST /users/:id/2fa/verify
 ```
 
 **Errors:**
+
 - `401 Unauthorized` - Invalid 2FA token
 - `400 Bad Request` - 2FA not enabled
 
@@ -684,6 +727,7 @@ POST /users/:id/2fa/verify
 ### OAuth2 Endpoints
 
 #### 4. Google OAuth2 Start
+
 ```
 GET /login/auth/google
 ```
@@ -693,23 +737,27 @@ GET /login/auth/google
 ---
 
 #### 5. Google OAuth2 Callback
+
 ```
 GET /login/auth/google/callback?code=AUTHORIZATION_CODE
 ```
 
 **Rate Limit:** 10 requests/minute
 
-**Action:** 
+**Action:**
+
 - Exchanges code for token
 - Creates/updates user
 - Redirects to frontend with JWT token
 
 **Redirect URL (Success):**
+
 ```
 http://localhost:5173/auth/callback#token=JWT_TOKEN&userId=USER_ID
 ```
 
 **Redirect URL (2FA Required):**
+
 ```
 http://localhost:5173/verify-2fa?tempUserId=USER_ID
 ```
@@ -717,6 +765,7 @@ http://localhost:5173/verify-2fa?tempUserId=USER_ID
 ---
 
 #### 6. 42 Intra OAuth2 Start
+
 ```
 GET /login/auth/42
 ```
@@ -726,6 +775,7 @@ GET /login/auth/42
 ---
 
 #### 7. 42 Intra OAuth2 Callback
+
 ```
 GET /login/auth/42/callback?code=AUTHORIZATION_CODE
 ```
@@ -737,6 +787,7 @@ GET /login/auth/42/callback?code=AUTHORIZATION_CODE
 ---
 
 #### 8. GitHub OAuth2 Start
+
 ```
 GET /login/auth/github
 ```
@@ -746,6 +797,7 @@ GET /login/auth/github
 ---
 
 #### 9. GitHub OAuth2 Callback
+
 ```
 GET /login/auth/github/callback?code=AUTHORIZATION_CODE
 ```
@@ -759,16 +811,19 @@ GET /login/auth/github/callback?code=AUTHORIZATION_CODE
 ### Protected Endpoints (Authentication Required)
 
 #### 10. Get All Users
+
 ```
 GET /users
 ```
 
 **Headers:**
+
 ```
 Authorization: Bearer JWT_TOKEN
 ```
 
 **Response (200):**
+
 ```json
 [
   {
@@ -784,16 +839,19 @@ Authorization: Bearer JWT_TOKEN
 ---
 
 #### 11. Get User By ID
+
 ```
 GET /users/:id
 ```
 
 **Headers:**
+
 ```
 Authorization: Bearer JWT_TOKEN
 ```
 
 **Response (200):**
+
 ```json
 {
   "id": 1,
@@ -806,17 +864,20 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Errors:**
+
 - `404 Not Found` - User not found
 - `401 Unauthorized` - Invalid or missing token
 
 ---
 
 #### 12. Setup 2FA (Generate QR Code)
+
 ```
 GET /users/:id/2fa/setup
 ```
 
 **Headers:**
+
 ```
 Authorization: Bearer JWT_TOKEN
 ```
@@ -826,6 +887,7 @@ Authorization: Bearer JWT_TOKEN
 **Security:** User can only setup their own 2FA
 
 **Response (200):**
+
 ```json
 {
   "secret": "JBSWY3DPEHPK3PXP",
@@ -835,17 +897,20 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Errors:**
+
 - `403 Forbidden` - User trying to setup 2FA for another account
 - `200 OK` - 2FA already enabled (returns `already_enabled: true`)
 
 ---
 
 #### 13. Enable 2FA
+
 ```
 POST /users/:id/2fa/enable
 ```
 
 **Headers:**
+
 ```
 Authorization: Bearer JWT_TOKEN
 ```
@@ -853,6 +918,7 @@ Authorization: Bearer JWT_TOKEN
 **Rate Limit:** 20 requests/5 minutes
 
 **Request Body:**
+
 ```json
 {
   "code": "123456"
@@ -860,6 +926,7 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Response (201):**
+
 ```json
 {
   "message": "2FA enabled successfully",
@@ -868,6 +935,7 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Errors:**
+
 - `403 Forbidden` - User trying to enable 2FA for another account
 - `401 Unauthorized` - Invalid verification code
 - `400 Bad Request` - 2FA already enabled or not setup yet
@@ -875,11 +943,13 @@ Authorization: Bearer JWT_TOKEN
 ---
 
 #### 14. Disable 2FA
+
 ```
 POST /users/:id/2fa/disable
 ```
 
 **Headers:**
+
 ```
 Authorization: Bearer JWT_TOKEN
 ```
@@ -887,6 +957,7 @@ Authorization: Bearer JWT_TOKEN
 **Rate Limit:** 10 requests/5 minutes
 
 **Request Body:**
+
 ```json
 {
   "password": "securePassword123"
@@ -894,6 +965,7 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Response (200):**
+
 ```json
 {
   "message": "2FA disabled successfully"
@@ -901,17 +973,20 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Errors:**
+
 - `403 Forbidden` - User trying to disable 2FA for another account
 - `401 Unauthorized` - Invalid password
 
 ---
 
 #### 15. Update Password
+
 ```
 PUT /users/:id/update-password
 ```
 
 **Headers:**
+
 ```
 Authorization: Bearer JWT_TOKEN
 ```
@@ -919,6 +994,7 @@ Authorization: Bearer JWT_TOKEN
 **Rate Limit:** 5 requests/minute
 
 **Request Body:**
+
 ```json
 {
   "oldPassword": "oldPassword123",
@@ -927,6 +1003,7 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Response (200):**
+
 ```json
 {
   "message": "Password updated successfully",
@@ -937,11 +1014,13 @@ Authorization: Bearer JWT_TOKEN
 ---
 
 #### 16. Update Username
+
 ```
 PUT /users/:id/update-username
 ```
 
 **Headers:**
+
 ```
 Authorization: Bearer JWT_TOKEN
 ```
@@ -949,6 +1028,7 @@ Authorization: Bearer JWT_TOKEN
 **Rate Limit:** 5 requests/minute
 
 **Request Body:**
+
 ```json
 {
   "newUsername": "newusername"
@@ -956,6 +1036,7 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Response (200):**
+
 ```json
 {
   "message": "Username updated successfully",
@@ -964,16 +1045,19 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Errors:**
+
 - `409 Conflict` - Username already taken
 
 ---
 
 #### 17. Update Email
+
 ```
 PUT /users/:id/update-email
 ```
 
 **Headers:**
+
 ```
 Authorization: Bearer JWT_TOKEN
 ```
@@ -981,6 +1065,7 @@ Authorization: Bearer JWT_TOKEN
 **Rate Limit:** 5 requests/minute
 
 **Request Body:**
+
 ```json
 {
   "newEmail": "newemail@example.com"
@@ -988,6 +1073,7 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Response (200):**
+
 ```json
 {
   "message": "Email updated successfully",
@@ -996,6 +1082,7 @@ Authorization: Bearer JWT_TOKEN
 ```
 
 **Errors:**
+
 - `409 Conflict` - Email already taken
 
 ---
@@ -1010,7 +1097,7 @@ Authorization: Bearer JWT_TOKEN
 export async function checkAuth(): Promise<boolean> {
   const token = localStorage.getItem("token");
   const userId = localStorage.getItem("userId");
-  
+
   if (!token || !userId) {
     clearAuth();
     return false;
@@ -1075,6 +1162,7 @@ export function OAuthCallback() {
 ```
 
 **Why URL Fragment?**
+
 - URL fragments (#token=...) are NOT sent to the server
 - Prevents token exposure in server logs
 - More secure than query parameters (?token=...)
@@ -1087,8 +1175,10 @@ export function OAuthCallback() {
 const handleSubmit = async (e: Event) => {
   e.preventDefault();
 
-  const username = (document.getElementById("username") as HTMLInputElement).value;
-  const password = (document.getElementById("Password") as HTMLInputElement).value;
+  const username = (document.getElementById("username") as HTMLInputElement)
+    .value;
+  const password = (document.getElementById("Password") as HTMLInputElement)
+    .value;
 
   if (!username || !password) {
     showError("Please fill in all fields");
@@ -1101,7 +1191,10 @@ const handleSubmit = async (e: Event) => {
     let errorMessage = "Login failed";
 
     if (error.message) {
-      if (error.message.includes("Invalid") || error.message.includes("incorrect")) {
+      if (
+        error.message.includes("Invalid") ||
+        error.message.includes("incorrect")
+      ) {
         errorMessage = "Invalid username or password";
       } else if (error.message.includes("not found")) {
         errorMessage = "Account not found. Please sign up first.";
@@ -1116,6 +1209,7 @@ const handleSubmit = async (e: Event) => {
 ```
 
 **Social Login Buttons:**
+
 ```tsx
 <FotitoLogin
   path="/media/assets/social-icons/google-icon.svg"
@@ -1144,7 +1238,7 @@ router.on("/dashboard", async () => {
     window.location.href = "/login";
     return;
   }
-  
+
   // Render dashboard
   const { DashboardPage } = await import("@/pages/DashboardPage");
   app.innerHTML = "";
@@ -1159,7 +1253,7 @@ router.on("/dashboard", async () => {
 ```typescript
 export async function apiCall(endpoint: string, options: RequestInit = {}) {
   const token = localStorage.getItem("token");
-  
+
   const response = await fetch(`${API_URL}${endpoint}`, {
     ...options,
     headers: {
@@ -1168,12 +1262,12 @@ export async function apiCall(endpoint: string, options: RequestInit = {}) {
       ...options.headers,
     },
   });
-  
+
   if (!response.ok) {
     const error = await response.json();
     throw new Error(error.message || "API call failed");
   }
-  
+
   return response.json();
 }
 ```
@@ -1185,6 +1279,7 @@ export async function apiCall(endpoint: string, options: RequestInit = {}) {
 ### 1. HTTPS Enforcement
 
 **Backend Configuration:**
+
 ```javascript
 const fastify = require("fastify")({
   logger: false,
@@ -1196,6 +1291,7 @@ const fastify = require("fastify")({
 ```
 
 **Headers:**
+
 ```javascript
 reply.header(
   "Strict-Transport-Security",
@@ -1214,6 +1310,7 @@ fastify.register(cors, {
 ```
 
 **Restrictions:**
+
 - Only localhost:5173 allowed (frontend)
 - Specific HTTP methods whitelisted
 - Specific headers whitelisted
@@ -1236,6 +1333,7 @@ reply.header(
 ```
 
 **Protection Against:**
+
 - XSS attacks
 - Clickjacking
 - Data injection
@@ -1244,6 +1342,7 @@ reply.header(
 ### 4. Rate Limiting
 
 **Global Rate Limit:**
+
 ```javascript
 fastify.register(rateLimit, {
   max: 500,
@@ -1251,28 +1350,37 @@ fastify.register(rateLimit, {
   skipOnError: true,
   allowList: (req) => {
     // Exempt certain endpoints
-    return req.url.includes("/image") || 
-           req.url.includes("/followers");
+    return req.url.includes("/image") || req.url.includes("/followers");
   },
 });
 ```
 
 **Endpoint-Specific Limits:**
+
 ```javascript
 // Login: 20 requests/minute
-fastify.post("/auth/login", {
-  config: { rateLimit: { max: 20, timeWindow: "1 minute" } }
-}, controller.loginUser);
+fastify.post(
+  "/auth/login",
+  {
+    config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
+  },
+  controller.loginUser
+);
 
 // 2FA Setup: 20 requests/5 minutes
-fastify.get("/users/:id/2fa/setup", {
-  config: { rateLimit: { max: 20, timeWindow: "5 minutes" } }
-}, controller.setupTwoFactorAuth);
+fastify.get(
+  "/users/:id/2fa/setup",
+  {
+    config: { rateLimit: { max: 20, timeWindow: "5 minutes" } },
+  },
+  controller.setupTwoFactorAuth
+);
 ```
 
 ### 5. Input Validation & Sanitization
 
 **Username/Email Validation:**
+
 ```javascript
 const { validateUserId, sanitizeText } = require("../utils/validation");
 
@@ -1284,6 +1392,7 @@ function sanitizeOAuthData(text) {
 ```
 
 **User ID Validation:**
+
 ```javascript
 const validation = validateUserId(id, "User ID");
 if (!validation.valid) throw ValidationError(validation.error);
@@ -1292,11 +1401,13 @@ if (!validation.valid) throw ValidationError(validation.error);
 ### 6. Password Security
 
 **Hashing:**
+
 - bcrypt algorithm
 - 10 salt rounds
 - Passwords never stored in plaintext
 
 **Requirements:**
+
 - Minimum length enforced (validation in UserService)
 - Old password required for updates
 - Password required to disable 2FA
@@ -1304,11 +1415,12 @@ if (!validation.valid) throw ValidationError(validation.error);
 ### 7. 2FA Security
 
 **Clock Drift Tolerance:**
+
 ```javascript
 function verify2FAToken(secret, token) {
   return speakeasy.totp.verify({
     secret: secret,
-    encoding: 'base32',
+    encoding: "base32",
     token: token,
     window: 2, // Allow 2 time steps (60 seconds) tolerance
   });
@@ -1316,6 +1428,7 @@ function verify2FAToken(secret, token) {
 ```
 
 **Authorization Checks:**
+
 ```javascript
 // Users can only modify their own 2FA settings
 if (request.user.id !== parseInt(id)) {
@@ -1328,11 +1441,13 @@ if (request.user.id !== parseInt(id)) {
 **State Parameter:** Prevents CSRF attacks (handled by @fastify/oauth2)
 
 **Token Transmission:**
+
 - Access tokens never exposed to client
 - Only JWT tokens sent to frontend
 - Tokens sent via URL fragment (not query params)
 
 **Profile Data Sanitization:**
+
 ```javascript
 const sanitizedName = sanitizeOAuthData(profile.name);
 const sanitizedEmail = sanitizeOAuthData(profile.email).toLowerCase();
@@ -1341,6 +1456,7 @@ const sanitizedEmail = sanitizeOAuthData(profile.email).toLowerCase();
 ### 9. JWT Security
 
 **Secret Management:**
+
 ```javascript
 if (!process.env.JWT_SECRET) {
   console.error("FATAL ERROR: JWT_SECRET is not defined!");
@@ -1349,10 +1465,12 @@ if (!process.env.JWT_SECRET) {
 ```
 
 **Short Expiration:**
+
 - 7-day expiration limits exposure window
 - Forces periodic re-authentication
 
 **Signature Verification:**
+
 ```javascript
 fastify.decorate("authenticate", async (req, reply) => {
   await req.jwtVerify(); // Verifies signature and expiration
@@ -1420,12 +1538,14 @@ WS_URL=wss://localhost:3000
 ### Security Best Practices
 
 1. **Never commit .env file to version control**
+
    ```bash
    # Add to .gitignore
    .env
    ```
 
 2. **Use strong, random JWT_SECRET**
+
    ```bash
    # Generate secure random secret
    openssl rand -base64 32
@@ -1463,6 +1583,7 @@ CREATE TABLE users (
 ```
 
 **2FA Fields:**
+
 - `two_factor_enabled`: Boolean flag indicating if 2FA is active
 - `two_factor_secret`: Base32-encoded secret for TOTP generation
 
@@ -1473,6 +1594,7 @@ CREATE TABLE users (
 ### Manual Testing Steps
 
 **1. Test Username/Password Login:**
+
 ```bash
 curl -X POST https://localhost:3000/auth/login \
   -H "Content-Type: application/json" \
@@ -1481,6 +1603,7 @@ curl -X POST https://localhost:3000/auth/login \
 ```
 
 **2. Test Protected Endpoint:**
+
 ```bash
 curl -X GET https://localhost:3000/users/1 \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
@@ -1488,11 +1611,13 @@ curl -X GET https://localhost:3000/users/1 \
 ```
 
 **3. Test OAuth2 Flow:**
+
 - Navigate to `https://localhost:3000/login/auth/google`
 - Complete Google authorization
 - Verify redirect to frontend with token
 
 **4. Test 2FA Setup:**
+
 ```bash
 # Generate QR code
 curl -X GET https://localhost:3000/users/1/2fa/setup \
@@ -1508,6 +1633,7 @@ curl -X POST https://localhost:3000/users/1/2fa/enable \
 ```
 
 **5. Test 2FA Login:**
+
 ```bash
 # Step 1: Login (returns two_factor_required: true)
 curl -X POST https://localhost:3000/auth/login \
@@ -1525,6 +1651,7 @@ curl -X POST https://localhost:3000/users/1/2fa/verify \
 ### Common Issues & Solutions
 
 #### Issue: JWT_SECRET not defined
+
 ```
 FATAL ERROR: JWT_SECRET is not defined in environment variables!
 ```
@@ -1534,11 +1661,13 @@ FATAL ERROR: JWT_SECRET is not defined in environment variables!
 ---
 
 #### Issue: OAuth2 redirect URI mismatch
+
 ```
 Error: redirect_uri_mismatch
 ```
 
 **Solution:** Ensure redirect URI in OAuth provider settings matches exactly:
+
 - Google: `https://localhost:3000/login/auth/google/callback`
 - 42 Intra: `https://localhost:3000/login/auth/42/callback`
 - GitHub: `https://localhost:3000/login/auth/github/callback`
@@ -1546,11 +1675,13 @@ Error: redirect_uri_mismatch
 ---
 
 #### Issue: 2FA token always invalid
+
 ```
 401 Unauthorized: Invalid 2FA token
 ```
 
 **Possible Causes:**
+
 1. **Clock drift:** Server and authenticator app clocks out of sync
    - **Solution:** Sync server time with NTP
 2. **Wrong secret:** Secret not properly saved or retrieved
@@ -1561,6 +1692,7 @@ Error: redirect_uri_mismatch
 ---
 
 #### Issue: CORS errors in browser console
+
 ```
 Access to fetch has been blocked by CORS policy
 ```
@@ -1578,9 +1710,10 @@ The ft_transcendence authentication system provides a robust, multi-layered secu
 ✅ **Protection against common attacks** (XSS, CSRF, injection)  
 ✅ **Rate limiting** to prevent brute force attacks  
 ✅ **Flexible OAuth2 integration** with major providers  
-✅ **Optional 2FA** for enhanced security  
+✅ **Optional 2FA** for enhanced security
 
 **Key Files to Reference:**
+
 - Backend: [server.js](src/Back-end/server.js)
 - Routes: [UserRoutes.js](src/Back-end/routes/UserRoutes.js)
 - Controllers: [UserController.js](src/Back-end/controllers/UserController.js)
