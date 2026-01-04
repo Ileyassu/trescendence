@@ -140,11 +140,13 @@ export function TopPlayers() {
           return;
         }
 
-        logger.log(`Creating chat between user ${currentUser.id} and player ${player.id}`);
+        logger.log(
+          `Creating chat between user ${currentUser.id} and player ${player.id}`
+        );
 
         // Create or get chat with this player
         const chatId = await createChat(currentUser.id, player.id);
-        
+
         logger.log(`Chat created/found with ID: ${chatId}`);
 
         // Navigate to chat page with the chat ID

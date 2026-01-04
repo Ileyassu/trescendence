@@ -16,15 +16,17 @@ export class RemoteClient {
     this.scene = scene;
 
     // Create game objects (will be controlled by server)
+    // Left paddle is on the LEFT side (negative X)
     this.leftPaddle = new Paddle(
       scene,
-      new Vector3(5.5, 0.1, 0),
+      new Vector3(-5.5, 0.1, 0),
       playerName,
       "#06b6d4"
     );
+    // Right paddle is on the RIGHT side (positive X)
     this.rightPaddle = new Paddle(
       scene,
-      new Vector3(-5.5, 0.1, 0),
+      new Vector3(5.5, 0.1, 0),
       "Opponent",
       "#ec4899"
     );

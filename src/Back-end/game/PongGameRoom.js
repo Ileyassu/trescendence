@@ -154,8 +154,9 @@ class PongGameRoom {
   startGameLoop() {
     this.interval = setInterval(() => {
       // Update ball and paddle physics
-      this.checkPaddleCollision(5.5, this.state.leftY);
-      this.checkPaddleCollision(-5.5, this.state.rightY);
+      // Left paddle is at X=-5.5, Right paddle is at X=5.5
+      this.checkPaddleCollision(-5.5, this.state.leftY);
+      this.checkPaddleCollision(5.5, this.state.rightY);
       this.updateBall();
 
       // Broadcast game state to both players
