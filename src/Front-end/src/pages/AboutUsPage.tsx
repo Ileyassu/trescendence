@@ -96,11 +96,11 @@ export function AboutUsPage() {
                 <p class="text-white font-bold text-base group-hover:text-cyan-400 transition-colors">SPYTHON</p>
               </a>
               <a href="#" class="group relative bg-gradient-to-br from-orange-500/20 to-transparent hover:from-orange-500/40 hover:to-orange-500/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-orange-500/30 hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/50 hover:scale-105 transform">
-                <img src="/media/avatar/team/fariss.png" alt="Fariss" class="w-20 h-20 mx-auto mb-3 rounded-full border-2 border-orange-500/50 group-hover:border-orange-500 object-cover transition-all duration-300" />
+                <img src="/media/avatar/team/alaaouar.jpeg" alt="Fariss" class="w-20 h-20 mx-auto mb-3 rounded-full border-2 border-orange-500/50 group-hover:border-orange-500 object-cover transition-all duration-300" />
                 <p class="text-white font-bold text-base group-hover:text-orange-400 transition-colors">Fariss</p>
               </a>
               <a href="#" class="group relative bg-gradient-to-br from-blue-500/20 to-transparent hover:from-blue-500/40 hover:to-blue-500/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-blue-500/30 hover:border-blue-500 hover:shadow-lg hover:shadow-blue-500/50 hover:scale-105 transform">
-                <img src="/media/avatar/team/imad.png" alt="Imad" class="w-20 h-20 mx-auto mb-3 rounded-full border-2 border-blue-500/50 group-hover:border-blue-500 object-cover transition-all duration-300" />
+                <img src="/media/avatar/team/iel-koub.jpeg" alt="Imad" class="w-20 h-20 mx-auto mb-3 rounded-full border-2 border-blue-500/50 group-hover:border-blue-500 object-cover transition-all duration-300" />
                 <p class="text-white font-bold text-base group-hover:text-blue-400 transition-colors">Imad</p>
               </a>
             </div>

@@ -48,6 +48,7 @@ The project emphasizes **clean architecture**, **security**, and **user experien
 ## ✨ Features
 
 ### 🎮 Game Features
+
 - **Classic Pong gameplay** with smooth 3D graphics (Babylon.js)
 - **Real-time multiplayer** with WebSocket synchronization
 - **Multiple game modes**: 1v1 matches, tournaments
@@ -57,21 +58,23 @@ The project emphasizes **clean architecture**, **security**, and **user experien
 - **Live spectator mode** (watch ongoing matches)
 
 ### 👥 Social Features
+
 - **User profiles** with avatars and statistics
-- **Friends system** with friend requests
+- **Friends system**
 - **Follower/Following** relationships
 - **Leaderboard** with rankings and scores
 - **User search** to find and connect with players
-- **Online status** indicators (online, offline, in-game)
 
 ### 💬 Communication
+
 - **Real-time chat** with WebSocket
 - **Direct messages** between users
 - **Typing indicators** and read receipts
 - **Chat history** with pagination
-- **System notifications** for game invites, friend requests, etc.
+- **System notifications** for game invites, etc.
 
 ### 🔐 Authentication & Security
+
 - **Local authentication** with email/password
 - **OAuth integration** (Google, GitHub, 42 Intra)
 - **Two-Factor Authentication (2FA)** with TOTP
@@ -80,6 +83,7 @@ The project emphasizes **clean architecture**, **security**, and **user experien
 - **Input validation** and sanitization
 
 ### 🎨 User Interface
+
 - **Dark space theme** with modern design
 - **Responsive layout** (works on desktop and mobile)
 - **Smooth animations** and transitions
@@ -91,33 +95,36 @@ The project emphasizes **clean architecture**, **security**, and **user experien
 ## 🛠 Technology Stack
 
 ### Frontend
-| Technology | Version | Purpose |
-|-----------|---------|---------|
-| **TypeScript** | ~5.9.3 | Type-safe development |
-| **Vite** | ^7.1.7 | Build tool & dev server |
-| **Tailwind CSS** | ^4.1.16 | Utility-first styling |
-| **Babylon.js** | ^7.41.1 | 3D game engine |
-| **Lucide** | ^0.552.0 | Icon library |
-| **Custom JSX Runtime** | - | Framework-free DOM manipulation |
-| **Custom Router** | - | Client-side SPA routing |
+
+| Technology             | Version  | Purpose                         |
+| ---------------------- | -------- | ------------------------------- |
+| **TypeScript**         | ~5.9.3   | Type-safe development           |
+| **Vite**               | ^7.1.7   | Build tool & dev server         |
+| **Tailwind CSS**       | ^4.1.16  | Utility-first styling           |
+| **Babylon.js**         | ^7.41.1  | 3D game engine                  |
+| **Lucide**             | ^0.552.0 | Icon library                    |
+| **Custom JSX Runtime** | -        | Framework-free DOM manipulation |
+| **Custom Router**      | -        | Client-side SPA routing         |
 
 ### Backend
-| Technology | Version | Purpose |
-|-----------|---------|---------|
-| **Node.js** | 22 | JavaScript runtime |
-| **Fastify** | Latest | High-performance web framework |
-| **SQLite** | 3 | Lightweight database |
-| **JWT** | Latest | Authentication tokens |
-| **WebSocket** | Latest | Real-time communication |
-| **bcrypt** | Latest | Password hashing |
-| **Multer** | Latest | File upload handling |
+
+| Technology    | Version | Purpose                        |
+| ------------- | ------- | ------------------------------ |
+| **Node.js**   | 22      | JavaScript runtime             |
+| **Fastify**   | Latest  | High-performance web framework |
+| **SQLite**    | 3       | Lightweight database           |
+| **JWT**       | Latest  | Authentication tokens          |
+| **WebSocket** | Latest  | Real-time communication        |
+| **bcrypt**    | Latest  | Password hashing               |
+| **Multer**    | Latest  | File upload handling           |
 
 ### DevOps
-| Technology | Purpose |
-|-----------|---------|
-| **Docker** | Containerization |
+
+| Technology         | Purpose                       |
+| ------------------ | ----------------------------- |
+| **Docker**         | Containerization              |
 | **Docker Compose** | Multi-container orchestration |
-| **Make** | Build automation |
+| **Make**           | Build automation              |
 
 ---
 
@@ -244,45 +251,49 @@ ft_transcendence/
 ### Installation & Setup
 
 1. **Clone the repository**
+
    ```bash
    git clone <repository-url>
    cd ft_transcendence
    ```
 
 2. **Set up environment variables**
-   
+
    Create a `.env` file in `src/Back-end/`:
+
    ```bash
    # JWT Configuration
    JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
-   
+
    # Google OAuth2
    GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
    GOOGLE_CLIENT_SECRET=your-google-client-secret
-   
+
    # 42 Intra OAuth2
    INTRA_CLIENT_ID=your-42-intra-client-id
    INTRA_CLIENT_SECRET=your-42-intra-client-secret
-   
+
    # GitHub OAuth2
    GITHUB_CLIENT_ID=your-github-client-id
    GITHUB_CLIENT_SECRET=your-github-client-secret
    ```
 
 3. **Build and run with Docker**
+
    ```bash
    # Using Make (recommended)
    make re
-   
+
    # Or using Docker Compose directly
    cd src
    docker-compose up --build
    ```
 
 4. **Access the application**
+
    - **Frontend**: https://localhost:5173
    - **Backend API**: https://localhost:3000
-   
+
    > ⚠️ **Note**: You'll see a security warning about the self-signed SSL certificate. This is expected in development. Click "Advanced" → "Proceed to localhost".
 
 ### Development Commands
@@ -307,6 +318,7 @@ docker-compose logs -f backend
 ## 📚 Documentation
 
 ### Core Documentation
+
 - **[Frontend README](src/Front-end/README.md)** - Frontend architecture, components, and setup
 - **[Frontend Architecture](src/Front-end/FRONTEND_ARCHITECTURE.md)** - Deep dive into Vite, TSX, and routing
 - **[Backend API](src/Back-end/Back-end.md)** - Complete API reference with endpoints
@@ -314,12 +326,14 @@ docker-compose logs -f backend
 - **[Router Documentation](src/Front-end/ROUTER_README.md)** - Client-side routing explained
 
 ### Feature Documentation
+
 - **[Authentication System](AUTHENTICATION_DOCUMENTATION.md)** - JWT, OAuth, 2FA implementation
 - **[Chat System](CHAT_SYSTEM_DOCUMENTATION.md)** - Real-time messaging architecture
 - **[Notification System](NOTIFICATION_SYSTEM_DOCUMENTATION.md)** - Notification delivery
 - **[Pong Game Integration](PONG_INTEGRATION_COMPLETE.md)** - 3D game implementation
 
 ### Testing & Guides
+
 - **[Authentication Testing](AUTH_TEST_GUIDE.md)** - How to test auth features
 - **[Notification Integration](NOTIFICATION_INTEGRATION_GUIDE.md)** - Setup guide
 
@@ -330,37 +344,40 @@ docker-compose logs -f backend
 This project fully complies with the ft_transcendence subject requirements:
 
 ### Mandatory Requirements
-| Requirement | Status | Implementation |
-|-------------|--------|----------------|
-| **No frontend frameworks** | ✅ | Custom JSX runtime + custom router (no React/Vue/Angular) |
-| **TypeScript for frontend** | ✅ | 100% TypeScript with strict mode |
-| **Single Page Application** | ✅ | Custom router with History API |
-| **Browser back/forward** | ✅ | `popstate` event handling |
-| **Latest stable browsers** | ✅ | Tested on Chrome, Firefox, Safari, Edge |
-| **No errors/warnings** | ✅ | Clean console, proper error handling |
-| **Standard user management** | ✅ | Registration, login, profiles, avatars |
-| **Matchmaking system** | ✅ | Queue-based matchmaking |
-| **Remote players** | ✅ | WebSocket-based real-time multiplayer |
-| **Tournament system** | ✅ | Bracket generation, match scheduling |
-| **User stats dashboard** | ✅ | Profile page with detailed statistics |
-| **Live chat** | ✅ | WebSocket-based real-time chat |
-| **HTTPS/WSS connection** | ✅ | SSL certificates configured |
+
+| Requirement                  | Status | Implementation                                            |
+| ---------------------------- | ------ | --------------------------------------------------------- |
+| **No frontend frameworks**   | ✅     | Custom JSX runtime + custom router (no React/Vue/Angular) |
+| **TypeScript for frontend**  | ✅     | 100% TypeScript with strict mode                          |
+| **Single Page Application**  | ✅     | Custom router with History API                            |
+| **Browser back/forward**     | ✅     | `popstate` event handling                                 |
+| **Latest stable browsers**   | ✅     | Tested on Chrome, Firefox, Safari, Edge                   |
+| **No errors/warnings**       | ✅     | Clean console, proper error handling                      |
+| **Standard user management** | ✅     | Registration, login, profiles, avatars                    |
+| **Matchmaking system**       | ✅     | Queue-based matchmaking                                   |
+| **Remote players**           | ✅     | WebSocket-based real-time multiplayer                     |
+| **Tournament system**        | ✅     | Bracket generation, match scheduling                      |
+| **User stats dashboard**     | ✅     | Profile page with detailed statistics                     |
+| **Live chat**                | ✅     | WebSocket-based real-time chat                            |
+| **HTTPS/WSS connection**     | ✅     | SSL certificates configured                               |
 
 ### Major Modules Implemented
-| Module | Status | Details |
-|--------|--------|---------|
-| **Backend Framework** | ✅ | Fastify (Node.js) |
-| **Database** | ✅ | SQLite with comprehensive schema |
-| **Standard User Management** | ✅ | Full auth system with OAuth |
-| **Remote Authentication** | ✅ | OAuth (Google, GitHub, 42) |
-| **3D Game Techniques** | ✅ | Babylon.js for Pong |
-| **Live Chat** | ✅ | Real-time messaging via WebSocket |
+
+| Module                       | Status | Details                           |
+| ---------------------------- | ------ | --------------------------------- |
+| **Backend Framework**        | ✅     | Fastify (Node.js)                 |
+| **Database**                 | ✅     | SQLite with comprehensive schema  |
+| **Standard User Management** | ✅     | Full auth system with OAuth       |
+| **Remote Authentication**    | ✅     | OAuth (Google, GitHub, 42)        |
+| **3D Game Techniques**       | ✅     | Babylon.js for Pong               |
+| **Live Chat**                | ✅     | Real-time messaging via WebSocket |
 
 ### Minor Modules Implemented
-| Module | Status | Details |
-|--------|--------|---------|
-| **Frontend Toolkit** | ✅ | Tailwind CSS |
-| **2FA & JWT** | ✅ | TOTP-based 2FA, JWT tokens |
+
+| Module               | Status | Details                    |
+| -------------------- | ------ | -------------------------- |
+| **Frontend Toolkit** | ✅     | Tailwind CSS               |
+| **2FA & JWT**        | ✅     | TOTP-based 2FA, JWT tokens |
 
 ---
 
@@ -398,6 +415,6 @@ This project is part of the **42 School curriculum** and is intended for educati
 
 **🚀 Built with passion at 42 School**
 
-*© 2025 VOID SPACE - ft_transcendence*
+_© 2025 VOID SPACE - ft_transcendence_
 
 </div>
