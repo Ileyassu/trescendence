@@ -215,7 +215,12 @@ class PongGameRoom {
       }
     }
 
-    this.broadcast({ type: "gameOver", winner: winner });
+    this.broadcast({ 
+      type: "gameOver", 
+      winner: winner,
+      leftScore: this.scoreLeft,
+      rightScore: this.scoreRight
+    });
   }
 }
 

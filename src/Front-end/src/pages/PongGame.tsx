@@ -9,6 +9,7 @@ import { AIGame } from "@/pong/modes/AIGame";
 import { RemoteClient } from "@/pong/RemoteClient";
 import { GameMode } from "@/pong/shared/types";
 import { updateMatchResult } from "@/utils/tournamentApi";
+import { showGameResultModal } from "@/components/GameResultModal";
 
 export function PongGame() {
   let currentMode: GameMode = "menu";
@@ -386,6 +387,18 @@ export function PongGame() {
               gameStatus.textContent += " | Failed to save stats";
             }
           }
+
+          // Show result modal
+          const userIsPlayer1 = true; // In local mode, we consider the logged-in user as player1
+          const userWon = leftScore > rightScore;
+          showGameResultModal({
+            player1Name: player1,
+            player2Name: player2,
+            player1Score: leftScore,
+            player2Score: rightScore,
+            isWinner: userWon,
+            gameMode: "Local Multiplayer"
+          });
         }
       );
       (currentGame as LocalGame).start();
@@ -432,6 +445,16 @@ export function PongGame() {
               gameStatus.textContent += " | Failed to save stats";
             }
           }
+
+          // Show result modal
+          showGameResultModal({
+            player1Name: user?.username || "Player",
+            player2Name: "AI",
+            player1Score: playerScore,
+            player2Score: aiScore,
+            isWinner: playerScore > aiScore,
+            gameMode: "vs AI"
+          });
         }
       );
       (currentGame as AIGame).start();
@@ -445,11 +468,30 @@ export function PongGame() {
         gameScene.scene,
         user?.username || "Player"
       );
-      (currentGame as RemoteClient).connect((winner) => {
-        gameStatus.textContent = `Game Over! ${
-          winner === "left" ? "Left" : "Right"
-        } Player Wins!`;
-        logger.log(`Remote game ended. Winner: ${winner}`);
+      (currentGame as RemoteClient).connect((gameData) => {
+        logger.log(`Remote game ended. Winner: ${gameData.winner}, Score: ${gameData.leftScore}-${gameData.rightScore}, My paddle: ${gameData.myPaddle}`);
+
+        // Determine user's result based on their paddle assignment
+        const myPaddle = gameData.myPaddle;
+        
+        // Calculate scores from user's perspective
+        const myScore = myPaddle === "left" ? gameData.leftScore : gameData.rightScore;
+        const opponentScore = myPaddle === "left" ? gameData.rightScore : gameData.leftScore;
+        
+        // User won if their score is higher (7 points to win)
+        const userWon = myScore > opponentScore;
+
+        const winnerText = userWon ? "You Win!" : "You Lose!";
+        gameStatus.textContent = `Game Over! ${winnerText} (${myScore} - ${opponentScore})`;
+
+        showGameResultModal({
+          player1Name: "You",
+          player2Name: "Opponent",
+          player1Score: myScore,
+          player2Score: opponentScore,
+          isWinner: userWon,
+          gameMode: "Online Multiplayer"
+        });
       });
 
       gameStatus.textContent = "Connected! Waiting for opponent...";
@@ -476,19 +518,20 @@ export function PongGame() {
       (currentGame as RemoteClient).connectTournament(
         matchInfo.matchId,
         matchInfo.isPlayer1,
-        async (winner) => {
+        async (gameData) => {
+          // Calculate scores from user's perspective
+          const myPaddle = gameData.myPaddle;
+          const myScore = myPaddle === "left" ? gameData.leftScore : gameData.rightScore;
+          const opponentScore = myPaddle === "left" ? gameData.rightScore : gameData.leftScore;
           
-          const userWon =
-            (matchInfo.isPlayer1 && winner === "left") ||
-            (!matchInfo.isPlayer1 && winner === "right");
-          const player1Score = winner === "left" ? 5 : 0;
-          const player2Score = winner === "right" ? 5 : 0;
+          // User won if their score is higher
+          const userWon = myScore > opponentScore;
 
           gameStatus.textContent = `🏆 Tournament Match Complete! ${
             userWon ? "You won!" : "You lost!"
           }`;
           logger.log(
-            `Tournament match ended. Winner: ${winner}, User won: ${userWon}`
+            `Tournament match ended. Winner: ${gameData.winner}, My paddle: ${myPaddle}, User won: ${userWon}, Score: ${myScore}-${opponentScore}`
           );
 
           
@@ -496,8 +539,8 @@ export function PongGame() {
             try {
               await updateMatchResult(
                 matchInfo.matchId,
-                player1Score,
-                player2Score
+                gameData.leftScore,
+                gameData.rightScore
               );
               gameStatus.textContent += " | Result recorded!";
               logger.log(
@@ -512,10 +555,15 @@ export function PongGame() {
           
           sessionStorage.removeItem("tournamentMatch");
 
-          
-          setTimeout(() => {
-            gameStatus.innerHTML += `<br><br><a href="/tournaments" class="text-primary hover:underline">← Return to Tournaments</a>`;
-          }, 1000);
+          // Show result modal
+          showGameResultModal({
+            player1Name: user?.username || "You",
+            player2Name: matchInfo.opponentName || "Opponent",
+            player1Score: myScore,
+            player2Score: opponentScore,
+            isWinner: userWon,
+            gameMode: "🏆 Tournament Match"
+          });
         },
         
         () => {
@@ -661,11 +709,29 @@ export function PongGame() {
       challengeId,
       challengerId,
       challengedId,
-      async (winner) => {
-        gameStatus.textContent = `Game Over! ${
-          winner === "left" ? "Left" : "Right"
-        } Player Wins!`;
-        logger.log(`Challenge game ended. Winner: ${winner}`);
+      async (gameData) => {
+        // Calculate scores from user's perspective
+        const myPaddle = gameData.myPaddle;
+        const myScore = myPaddle === "left" ? gameData.leftScore : gameData.rightScore;
+        const opponentScore = myPaddle === "left" ? gameData.rightScore : gameData.leftScore;
+        
+        // User won if their score is higher
+        const userWon = myScore > opponentScore;
+        
+        const winnerText = userWon ? "You Win!" : "You Lose!";
+        gameStatus.textContent = `Game Over! ${winnerText} (${myScore} - ${opponentScore})`;
+        logger.log(`Challenge game ended. Winner: ${gameData.winner}, My paddle: ${myPaddle}, User won: ${userWon}, Score: ${myScore}-${opponentScore}`);
+
+        // Show result modal
+        const user = getCachedUser();
+        showGameResultModal({
+          player1Name: user?.username || "You",
+          player2Name: "Opponent",
+          player1Score: myScore,
+          player2Score: opponentScore,
+          isWinner: userWon,
+          gameMode: "Challenge Match"
+        });
       },
       () => {
         gameStatus.textContent = "Waiting for opponent to join...";

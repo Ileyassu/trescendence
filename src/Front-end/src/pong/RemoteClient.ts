@@ -3,6 +3,13 @@ import { Paddle } from "./shared/Paddle";
 import { Ball } from "./shared/Ball";
 import { GameState } from "./shared/types";
 
+export interface GameOverData {
+  winner: "left" | "right";
+  leftScore: number;
+  rightScore: number;
+  myPaddle: "left" | "right" | null;
+}
+
 export class RemoteClient {
   private scene: Scene;
   private leftPaddle: Paddle;
@@ -10,7 +17,7 @@ export class RemoteClient {
   private ball: Ball;
   private ws: WebSocket | null = null;
   private myPaddle: "left" | "right" | null = null;
-  private onGameOver: ((winner: "left" | "right") => void) | null = null;
+  private onGameOver: ((data: GameOverData) => void) | null = null;
 
   constructor(scene: Scene, playerName: string) {
     this.scene = scene;
@@ -39,20 +46,6 @@ export class RemoteClient {
   private setupControls() {
     const canvas = this.scene.getEngine().getRenderingCanvas();
     if (!canvas) return;
-
-    canvas.addEventListener("mousemove", (e) => {
-      if (!this.myPaddle) return;
-
-      const rect = canvas.getBoundingClientRect();
-      const mouseY = e.clientY - rect.top;
-
-      
-      const centerY = canvas.height / 2;
-      let mouseZ = -((mouseY - centerY) / centerY) * 3;
-      mouseZ = Math.max(-3, Math.min(3, mouseZ));
-
-      this.sendPaddleMove(mouseZ);
-    });
 
     
     const inputMap: { [key: string]: boolean } = {};
@@ -87,7 +80,7 @@ export class RemoteClient {
     });
   }
 
-  connect(onGameOver: (winner: "left" | "right") => void) {
+  connect(onGameOver: (data: GameOverData) => void) {
     this.onGameOver = onGameOver;
 
     const token = localStorage.getItem("token");
@@ -119,7 +112,7 @@ export class RemoteClient {
   connectTournament(
     matchId: number,
     isPlayer1: boolean,
-    onGameOver: (winner: "left" | "right") => void,
+    onGameOver: (data: GameOverData) => void,
     onWaiting?: () => void,
     onGameStart?: () => void
   ) {
@@ -167,7 +160,7 @@ export class RemoteClient {
     challengeId: string,
     challengerId: number,
     challengedId: number,
-    onGameOver: (winner: "left" | "right") => void,
+    onGameOver: (data: GameOverData) => void,
     onWaiting?: () => void,
     onGameStart?: () => void
   ) {
@@ -242,7 +235,12 @@ export class RemoteClient {
         data.player === "left" ? this.leftPaddle : this.rightPaddle;
       paddle.updateScore(data.newScore);
     } else if (data.type === "gameOver") {
-      this.onGameOver?.(data.winner);
+      this.onGameOver?.({
+        winner: data.winner,
+        leftScore: data.leftScore ?? 0,
+        rightScore: data.rightScore ?? 0,
+        myPaddle: this.myPaddle
+      });
     } else if (data.type === "error") {
       console.error("❌ Game error:", data.code);
     }
