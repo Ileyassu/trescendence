@@ -55,7 +55,6 @@ The project emphasizes **clean architecture**, **security**, and **user experien
 - **Tournament system** with automatic bracket generation
 - **Matchmaking queue** for finding opponents
 - **Game history** tracking wins, losses, and statistics
-- **Live spectator mode** (watch ongoing matches)
 
 ### 👥 Social Features
 
@@ -69,7 +68,6 @@ The project emphasizes **clean architecture**, **security**, and **user experien
 
 - **Real-time chat** with WebSocket
 - **Direct messages** between users
-- **Typing indicators** and read receipts
 - **Chat history** with pagination
 - **System notifications** for game invites, etc.
 

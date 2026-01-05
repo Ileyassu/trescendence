@@ -19,6 +19,7 @@ import {
 } from "@/utils/chatApi";
 import type { Chat } from "@/utils/chatApi";
 import { getGlobalChatService } from "@/utils/globalChatService";
+import { escapeHtml } from "@/utils/escapeHtml";
 
 export function Chat() {
   const user = getCachedUser();
@@ -63,7 +64,7 @@ export function Chat() {
     toast.className = `fixed top-6 right-6 ${bgColor} backdrop-blur-lg text-white px-6 py-4 rounded-xl shadow-2xl z-[9999] flex items-center gap-3`;
     toast.innerHTML = `
       <span class="text-xl font-bold">${icon}</span>
-      <span class="font-medium">${message}</span>
+      <span class="font-medium">${escapeHtml(message)}</span>
     `;
 
     document.body.appendChild(toast);
@@ -401,11 +402,15 @@ export function Chat() {
       if (chatAvatar && otherUser) {
         const avatarUrl = await loadUserAvatar(otherUser);
         if (avatarUrl) {
-          chatAvatar.innerHTML = `<img src="${avatarUrl}" alt="${otherUser.username}" class="w-10 h-10 rounded-full object-cover" />`;
+          chatAvatar.innerHTML = `<img src="${escapeHtml(
+            avatarUrl
+          )}" alt="${escapeHtml(
+            otherUser.username
+          )}" class="w-10 h-10 rounded-full object-cover" />`;
         } else {
           chatAvatar.innerHTML = `
             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
-              ${otherUser.username[0].toUpperCase()}
+              ${escapeHtml(otherUser.username[0].toUpperCase())}
             </div>
           `;
         }
@@ -504,13 +509,17 @@ export function Chat() {
         <div class="flex items-center gap-3">
           ${
             avatarUrl
-              ? `<img src="${avatarUrl}" alt="${follower.username}" class="w-12 h-12 rounded-full object-cover" />`
+              ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(
+                  follower.username
+                )}" class="w-12 h-12 rounded-full object-cover" />`
               : `<div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
-                  ${follower.username[0].toUpperCase()}
+                  ${escapeHtml(follower.username[0].toUpperCase())}
                 </div>`
           }
           <div class="flex-1">
-            <p class="text-white font-semibold">${follower.username}</p>
+            <p class="text-white font-semibold">${escapeHtml(
+              follower.username
+            )}</p>
             <p class="text-secondary-text text-xs">Click to start chat</p>
           </div>
         </div>
@@ -625,17 +634,19 @@ export function Chat() {
           <div class="flex-shrink-0">
             ${
               avatarUrl
-                ? `<img src="${avatarUrl}" alt="${otherUser.username}" class="w-12 h-12 rounded-full object-cover" />`
+                ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(
+                    otherUser.username
+                  )}" class="w-12 h-12 rounded-full object-cover" />`
                 : `<div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
-                    ${otherUser.username[0].toUpperCase()}
+                    ${escapeHtml(otherUser.username[0].toUpperCase())}
                   </div>`
             }
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex justify-between items-baseline">
-              <p class="text-white font-medium truncate">${
+              <p class="text-white font-medium truncate">${escapeHtml(
                 otherUser.username
-              }</p>
+              )}</p>
               ${
                 lastMessage
                   ? `<span class="text-xs text-secondary-text ml-2">${formatTime(
@@ -647,7 +658,7 @@ export function Chat() {
             <p class="text-secondary-text text-sm truncate mt-0.5">
               ${
                 lastMessage
-                  ? lastMessage.message_content
+                  ? escapeHtml(lastMessage.message_content)
                   : "Start a conversation"
               }
             </p>
