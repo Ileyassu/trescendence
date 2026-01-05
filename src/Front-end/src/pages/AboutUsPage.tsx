@@ -83,23 +83,23 @@ export function AboutUsPage() {
               environment for all players.
             </p>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-              <a href="#" class="group relative bg-gradient-to-br from-red-600/20 to-transparent hover:from-red-600/40 hover:to-red-600/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-red-600/30 hover:border-red-600 hover:shadow-lg hover:shadow-red-600/50 hover:scale-105 transform">
+              <a href="https://github.com/26TOXIC26" target="_blank" rel="noopener noreferrer" class="group relative bg-gradient-to-br from-red-600/20 to-transparent hover:from-red-600/40 hover:to-red-600/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-red-600/30 hover:border-red-600 hover:shadow-lg hover:shadow-red-600/50 hover:scale-105 transform">
                 <img src="/media/avatar/team/26toxic26.png" alt="26TOXIC26" class="w-20 h-20 mx-auto mb-3 rounded-full border-2 border-red-600/50 group-hover:border-red-600 object-cover transition-all duration-300" />
                 <p class="text-white font-bold text-base group-hover:text-red-400 transition-colors">26TOXIC26</p>
               </a>
-              <a href="#" class="group relative bg-gradient-to-br from-white/20 to-transparent hover:from-white/40 hover:to-white/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-white/30 hover:border-white hover:shadow-lg hover:shadow-white/50 hover:scale-105 transform">
+              <a href="https://github.com/Ileyassu" target="_blank" rel="noopener noreferrer" class="group relative bg-gradient-to-br from-white/20 to-transparent hover:from-white/40 hover:to-white/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-white/30 hover:border-white hover:shadow-lg hover:shadow-white/50 hover:scale-105 transform">
                 <img src="/media/avatar/team/nero.png" alt="Nero" class="w-20 h-20 mx-auto mb-3 rounded-full border-2 border-white/50 group-hover:border-white object-cover transition-all duration-300" />
                 <p class="text-white font-bold text-base group-hover:text-gray-200 transition-colors">Nero</p>
               </a>
-              <a href="#" class="group relative bg-gradient-to-br from-cyan-500/20 to-transparent hover:from-cyan-500/40 hover:to-cyan-500/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-cyan-500/30 hover:border-cyan-500 hover:shadow-lg hover:shadow-cyan-500/50 hover:scale-105 transform">
+              <a href="https://github.com/sbython" target="_blank" rel="noopener noreferrer" class="group relative bg-gradient-to-br from-cyan-500/20 to-transparent hover:from-cyan-500/40 hover:to-cyan-500/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-cyan-500/30 hover:border-cyan-500 hover:shadow-lg hover:shadow-cyan-500/50 hover:scale-105 transform">
                 <img src="/media/avatar/team/spython.png" alt="SPYTHON" class="w-20 h-20 mx-auto mb-3 rounded-full border-2 border-cyan-500/50 group-hover:border-cyan-500 object-cover transition-all duration-300" />
                 <p class="text-white font-bold text-base group-hover:text-cyan-400 transition-colors">SPYTHON</p>
               </a>
-              <a href="#" class="group relative bg-gradient-to-br from-orange-500/20 to-transparent hover:from-orange-500/40 hover:to-orange-500/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-orange-500/30 hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/50 hover:scale-105 transform">
+              <a href="https://github.com/alaaouar" target="_blank" rel="noopener noreferrer" class="group relative bg-gradient-to-br from-orange-500/20 to-transparent hover:from-orange-500/40 hover:to-orange-500/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-orange-500/30 hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/50 hover:scale-105 transform">
                 <img src="/media/avatar/team/alaaouar.jpeg" alt="Fariss" class="w-20 h-20 mx-auto mb-3 rounded-full border-2 border-orange-500/50 group-hover:border-orange-500 object-cover transition-all duration-300" />
                 <p class="text-white font-bold text-base group-hover:text-orange-400 transition-colors">Fariss</p>
               </a>
-              <a href="#" class="group relative bg-gradient-to-br from-blue-500/20 to-transparent hover:from-blue-500/40 hover:to-blue-500/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-blue-500/30 hover:border-blue-500 hover:shadow-lg hover:shadow-blue-500/50 hover:scale-105 transform">
+              <a href="https://github.com/IEL-oustora" target="_blank" rel="noopener noreferrer" class="group relative bg-gradient-to-br from-blue-500/20 to-transparent hover:from-blue-500/40 hover:to-blue-500/10 transition-all duration-300 rounded-xl p-6 text-center border-2 border-blue-500/30 hover:border-blue-500 hover:shadow-lg hover:shadow-blue-500/50 hover:scale-105 transform">
                 <img src="/media/avatar/team/iel-koub.jpeg" alt="Imad" class="w-20 h-20 mx-auto mb-3 rounded-full border-2 border-blue-500/50 group-hover:border-blue-500 object-cover transition-all duration-300" />
                 <p class="text-white font-bold text-base group-hover:text-blue-400 transition-colors">Imad</p>
               </a>
@@ -112,7 +112,7 @@ export function AboutUsPage() {
     </div>
   ) as HTMLElement;
 
-  
+
   const joinUsSection = (
     <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 text-center">
       <h2 class="text-3xl font-semibold mb-4 text-primary">Join Us Today</h2>
