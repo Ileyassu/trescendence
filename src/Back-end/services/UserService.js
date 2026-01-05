@@ -20,7 +20,7 @@ function getAllUsers() {
 function getUserById(id) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE id = ?"
+      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE id = ?"
     )
     .get(id);
 }
@@ -28,7 +28,7 @@ function getUserById(id) {
 function getUserByUsername(username) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE username = ?"
+      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE username = ?"
     )
     .get(username);
 }
@@ -36,7 +36,7 @@ function getUserByUsername(username) {
 function getUserByEmail(email) {
   return db
     .prepare(
-      "SELECT id, username, email, bio, pong_matches_played as matches_played, pong_matches_won as matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE email = ?"
+      "SELECT id, username, email, bio, pong_matches_played, pong_matches_won, scores_count, tournament_wins, two_factor_enabled, two_factor_secret, oauth_user, image_url FROM users WHERE email = ?"
     )
     .get(email);
 }
