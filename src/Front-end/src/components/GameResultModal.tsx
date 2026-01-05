@@ -53,10 +53,14 @@ export function showGameResultModal(data: GameResultData): void {
                 : "text-gray-400"
             }`}
           >
-            {data.isWinner ? "Victory!" : "Defeat"}
+            {data.gameMode === "Local Multiplayer"
+              ? `${data.isWinner ? data.player1Name : data.player2Name} Wins!`
+              : data.isWinner ? "Victory!" : "Defeat"}
           </h2>
           <p class="text-secondary-text">
-            {data.reason === "opponent_disconnected"
+            {data.gameMode === "Local Multiplayer"
+              ? "Great game!"
+              : data.reason === "opponent_disconnected"
               ? data.isWinner
                 ? "Your opponent disconnected. You win!"
                 : "You disconnected from the match."
@@ -168,13 +172,14 @@ export function showGameResultModal(data: GameResultData): void {
 
   const iconResult = modal.querySelector("#icon-result");
   if (iconResult) {
-    if (data.isWinner) {
+    // Always show trophy for local multiplayer, otherwise show trophy/frown based on win/loss
+    if (data.gameMode === "Local Multiplayer" || data.isWinner) {
       iconResult.appendChild(
         createElement(Trophy, { size: 40, color: "#eab308" })
       );
     } else {
       iconResult.appendChild(
-        createElement(Frown, { size: 40, color: "#9ca3af" })
+        createElement(Trophy, { size: 40, color: "#9ca3af" })
       );
     }
   }

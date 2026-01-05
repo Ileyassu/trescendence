@@ -291,8 +291,19 @@ export function TrendingAreas() {
         player1,
         player2,
         async (leftScore, rightScore) => {
+          const winner = leftScore > rightScore ? player1 : player2;
           gameStatus.textContent = `Game Over! ${player1}: ${leftScore} - ${player2}: ${rightScore}`;
           logger.log(`Local game ended: ${leftScore}-${rightScore}`);
+          
+          // Show result modal
+          showGameResultModal({
+            player1Name: player1,
+            player2Name: player2,
+            player1Score: leftScore,
+            player2Score: rightScore,
+            isWinner: leftScore > rightScore,
+            gameMode: "Local Multiplayer",
+          });
         }
       );
       (currentGame as LocalGame).start();

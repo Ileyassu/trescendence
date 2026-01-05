@@ -1013,7 +1013,17 @@ export function Tournaments() {
         modal.remove();
         loadTournaments();
       } catch (error: any) {
-        alert(error.message || "Failed to create tournament");
+        logger.error("Failed to create tournament:", error);
+        const errorMsg = error.message || "Failed to create tournament";
+        
+        // Show error in modal instead of alert
+        const errorDiv = document.createElement("div");
+        errorDiv.className = "p-4 bg-red-500/20 border border-red-500 rounded-lg text-red-400 text-sm mt-4";
+        errorDiv.textContent = errorMsg;
+        form.appendChild(errorDiv);
+        
+        // Remove error after 5 seconds
+        setTimeout(() => errorDiv.remove(), 5000);
       }
     });
   }
