@@ -12,8 +12,22 @@ export function SignUpForm() {
     const errorDiv = document.getElementById("signup-error");
     if (errorDiv) {
       errorDiv.textContent = message;
+      errorDiv.className = "w-full bg-red-500/20 border border-red-500 text-red-200 px-3 py-1.5 rounded-lg text-xs text-center";
       errorDiv.style.display = "block";
-      
+
+      setTimeout(() => {
+        errorDiv.style.display = "none";
+      }, 5000);
+    }
+  };
+
+  const showSuccess = (message: string) => {
+    const errorDiv = document.getElementById("signup-error");
+    if (errorDiv) {
+      errorDiv.textContent = message;
+      errorDiv.className = "w-full bg-green-500/20 border border-green-500 text-green-200 px-3 py-1.5 rounded-lg text-xs text-center";
+      errorDiv.style.display = "block";
+
       setTimeout(() => {
         errorDiv.style.display = "none";
       }, 5000);
@@ -32,7 +46,7 @@ export function SignUpForm() {
       document.getElementById("Confirm Password") as HTMLInputElement
     ).value;
 
-    
+
     if (!username || !email || !password || !confirmPassword) {
       showError("Please fill in all fields");
       return;
@@ -52,18 +66,18 @@ export function SignUpForm() {
       const data = await register(username, email, password);
       if (data.success) {
         logger.log("Successful");
-        
-        showError("✓ Account created! Redirecting to login...");
+
+        showSuccess("✓ Account created! Redirecting to login...");
         setTimeout(() => {
           window.location.href = "/login";
         }, 1500);
       }
     } catch (error: any) {
-      
+
       let errorMessage = "Failed to create account";
 
       if (error.message) {
-        
+
         if (error.message.includes("Username already taken")) {
           errorMessage =
             "This username is already taken. Please choose another.";
@@ -86,7 +100,7 @@ export function SignUpForm() {
         class="flex flex-col gap-3 items-center justify-center relative w-full max-w-xs py-5 px-6 rounded-3xl"
         style="background: transparent; position: relative; z-index: 1;"
       >
-        <div style="position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, rgba(0, 217, 255, 0.8), rgba(0, 217, 255, 0.3), transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: -1;"></div>
+        <div style="position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, rgba(0, 217, 255, 1), rgba(0, 217, 255, 0.4), rgba(0, 217, 255, 0.2)); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: -1;"></div>
         <h1 class="text-white text-xl font-semibold">Sign Up</h1>
 
         {}
@@ -143,10 +157,10 @@ export function SignUpForm() {
           >
             Signup
           </button>
-          <p class="mt-1.5 mb-1.5 w-full text-center text-[10px]">
+          <p class="mt-1.5 mb-1.5 w-full text-center text-sm">
             or continue with
           </p>
-          <div class="flex justify-between gap-2 mb-2">
+          <div class="flex justify-around gap-2 mb-2">
             <FotitoLogin
               path="/media/assets/social-icons/google-icon.svg"
               link={`${API_URL}/login/auth/google`}

@@ -63,7 +63,7 @@ export function Dashboard() {
         <div class="absolute top-20 right-20 w-40 h-40 bg-linear-to-br from-cyan-500/30 via-blue-500/25 to-purple-500/20 rounded-full border-2 border-cyan-400/40 float-animation"></div>
 
         {}
-        <div class="absolute bottom-20 left-20 w-40 h-40 bg-linear-to-tr from-pink-500/30 via-purple-500/25 to-orange-500/20 rounded-full border-2 border-pink-400/40 float-animation" style="animation-delay: 0.5s;"></div>
+        <div class="absolute bottom-20 left-20 w-40 h-40 bg-linear-to-br from-cyan-500/30 via-blue-500/25 to-purple-500/20 rounded-full border-2 border-cyan-400/40 float-animation"></div>
 
         {}
         <div class="half-moon float-animation" style="bottom: 32px; right: 80px; animation-delay: 1s;"></div>
@@ -94,11 +94,11 @@ export function Dashboard() {
     </div>
   ) as HTMLElement;
   const loadUserData = async () => {
-    
+
     const { requireAuth } = await import("@/requiredAuth");
     const isAuthenticated = await requireAuth();
     if (!isAuthenticated) {
-      return; 
+      return;
     }
 
     try {
@@ -107,7 +107,7 @@ export function Dashboard() {
         logger.log(user);
         cacheUser(user);
 
-        
+
         const headerContainer = container.querySelector("header");
         if (headerContainer && headerContainer.parentElement) {
           const newHeader = Header();
@@ -124,7 +124,7 @@ export function Dashboard() {
     }
   };
   loadUserData();
-  
+
   const mainContent = container.querySelector("main > div.flex-1");
   if (mainContent) {
     mainContent.appendChild(WelcomeCard());
@@ -136,7 +136,7 @@ export function Dashboard() {
     mainContent.appendChild(TrendingAreas());
   }
 
-  
+
   const rightSidebar = container.querySelector("main > aside");
   if (rightSidebar) {
     rightSidebar.appendChild(RecentlyAdded());

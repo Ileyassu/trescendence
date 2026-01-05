@@ -138,7 +138,7 @@ function createDisable2FAModal(
     </div>
   ) as HTMLElement;
 
-  
+
   const alertIcon = modal.querySelector("#alert-icon");
   if (alertIcon) {
     const icon = createElement(AlertTriangle, {
@@ -155,7 +155,7 @@ function createDisable2FAModal(
     closeIcon.appendChild(icon);
   }
 
-  
+
   const passwordInput = modal.querySelector(
     "#disable-2fa-password"
   ) as HTMLInputElement;
@@ -165,13 +165,13 @@ function createDisable2FAModal(
   const closeBtn = modal.querySelector("#close-disable-modal");
 
   const handleConfirm = () => {
-    
+
     if (isOAuthUser) {
-      onConfirm(""); 
+      onConfirm("");
       return;
     }
 
-    
+
     const password = passwordInput?.value?.trim() || "";
     if (!password) {
       if (passwordError) {
@@ -195,20 +195,20 @@ function createDisable2FAModal(
   cancelBtn?.addEventListener("click", handleCancel);
   closeBtn?.addEventListener("click", handleCancel);
 
-  
+
   passwordInput?.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       handleConfirm();
     }
   });
 
-  
+
   passwordInput?.addEventListener("input", () => {
     passwordError.classList.add("hidden");
     passwordInput.classList.remove("border-red-500");
   });
 
-  
+
   modal.addEventListener("click", (e) => {
     if (e.target === modal) {
       handleCancel();
@@ -223,7 +223,7 @@ export function ProfileSettings() {
   const username = user?.username;
   const email = user?.email;
 
-  
+
   let profileImg = "/media/avatar/avatar.png";
 
   const container = (
@@ -328,9 +328,6 @@ export function ProfileSettings() {
                           {username}
                         </h3>
                         <p class="text-secondary-text text-sm">{email}</p>
-                        <p class="text-primary/60 text-xs mt-1">
-                          Click on avatar to upload new photo
-                        </p>
                       </div>
                     </div>
 
@@ -549,7 +546,7 @@ export function ProfileSettings() {
     </div>
   ) as HTMLElement;
 
-  
+
   if (user) {
     const usernameInput = container.querySelector(
       "#username"
@@ -569,7 +566,7 @@ export function ProfileSettings() {
   ) as HTMLButtonElement;
   const cancelBtn = container.querySelector("#cancel-btn") as HTMLButtonElement;
 
-  
+
   if (cancelBtn && user) {
     cancelBtn.addEventListener("click", () => {
       const usernameInput = container.querySelector(
@@ -638,28 +635,28 @@ export function ProfileSettings() {
         let updatesMade = false;
         const messages: string[] = [];
 
-        
+
         if (usernameInput && usernameInput !== user.username) {
           await updateUsername(user.id, usernameInput, currentPassword || "");
           updatesMade = true;
           messages.push("Username updated");
         }
 
-        
+
         if (emailInput && emailInput !== user.email) {
           await updateEmail(user.id, emailInput, currentPassword || "");
           updatesMade = true;
           messages.push("Email updated");
         }
 
-        
+
         if (bio && bio !== (user.bio || "")) {
           await updateUserBio(user.id, bio);
           updatesMade = true;
           messages.push("Bio updated");
         }
 
-        
+
         if (newPassword && newPassword.trim() !== "") {
           if (newPassword !== confirmPassword) {
             showToast("New passwords do not match!", "error");
@@ -674,7 +671,7 @@ export function ProfileSettings() {
           updatesMade = true;
           messages.push("Password updated");
 
-          
+
           (
             container.querySelector("#current-password") as HTMLInputElement
           ).value = "";
@@ -685,7 +682,7 @@ export function ProfileSettings() {
           ).value = "";
         }
 
-        
+
         const githubLink = (
           container.querySelector("#github-link") as HTMLInputElement
         )?.value.trim();
@@ -718,7 +715,7 @@ export function ProfileSettings() {
         }
 
         if (updatesMade) {
-          
+
           const updatedUser = await getCurrentUser();
           if (updatedUser) {
             cacheUser(updatedUser);
@@ -729,7 +726,7 @@ export function ProfileSettings() {
             "success"
           );
 
-          
+
           setTimeout(() => window.location.reload(), 1500);
         } else {
           showToast("No changes to save", "info");
@@ -741,7 +738,7 @@ export function ProfileSettings() {
     });
   }
 
-  
+
   const fetchProfileImage = async () => {
     if (!user) return;
 
@@ -750,18 +747,31 @@ export function ProfileSettings() {
       const profileAvatar = container.querySelector(
         "#settings-avatar"
       ) as HTMLImageElement;
+
       if (profileAvatar) {
-        profileAvatar.src = avatarUrl;
+        if (avatarUrl) {
+          profileAvatar.src = avatarUrl;
+        } else {
+
+          const parent = profileAvatar.parentElement;
+          if (parent) {
+            const avatarDiv = document.createElement("div");
+            avatarDiv.id = "settings-avatar";
+            avatarDiv.className = "w-20 h-20 rounded-full border-3 border-primary/30 bg-primary/20 flex items-center justify-center text-primary font-bold text-2xl";
+            avatarDiv.textContent = user.username.charAt(0).toUpperCase();
+            parent.replaceChild(avatarDiv, profileAvatar);
+          }
+        }
       }
     } catch (error) {
       logger.error("Failed to load profile image:", error);
     }
   };
 
-  
+
   fetchProfileImage();
 
-  
+
   const githubIcon = container.querySelector("#github-icon");
   if (githubIcon) {
     const icon = createElement(Github, { size: 20, strokeWidth: 2 });
@@ -788,7 +798,7 @@ export function ProfileSettings() {
     instagramIcon.appendChild(icon);
   }
 
-  
+
   function loadSocialLinks() {
     if (!user) return;
     const savedLinks = localStorage.getItem(`socialLinks_${user.id}`);
@@ -816,14 +826,14 @@ export function ProfileSettings() {
 
   loadSocialLinks();
 
-  
+
   const shieldIcon = container.querySelector("#shield-icon");
   if (shieldIcon) {
     const icon = createElement(Shield, { size: 20, strokeWidth: 2 });
     shieldIcon.appendChild(icon);
   }
 
-  
+
   const twoFactorToggle = container.querySelector(
     "#twofa-toggle"
   ) as HTMLInputElement;
@@ -835,13 +845,13 @@ export function ProfileSettings() {
   ) as HTMLButtonElement;
   let twoFactorSetupModal: HTMLElement | null = null;
 
-  
+
   const check2FAStatus = async () => {
     try {
-      
+
       const currentUser = await getCurrentUser();
       if (currentUser && currentUser.two_factor_enabled !== undefined) {
-        
+
         if (currentUser.two_factor_enabled) {
           localStorage.setItem(`2fa_enabled_${user?.id}`, "true");
         } else {
@@ -850,18 +860,18 @@ export function ProfileSettings() {
         return currentUser.two_factor_enabled;
       }
 
-      
+
       const is2FAEnabled =
         localStorage.getItem(`2fa_enabled_${user?.id}`) === "true";
       return is2FAEnabled;
     } catch (error) {
       logger.error("Failed to check 2FA status:", error);
-      
+
       return localStorage.getItem(`2fa_enabled_${user?.id}`) === "true";
     }
   };
 
-  
+
   (async () => {
     const isEnabled = await check2FAStatus();
     if (twoFactorToggle) twoFactorToggle.checked = isEnabled;
@@ -872,20 +882,20 @@ export function ProfileSettings() {
     }
   })();
 
-  
+
   if (twoFactorToggle) {
     twoFactorToggle.addEventListener("change", async (e) => {
       const target = e.target as HTMLInputElement;
       const isEnabled = target.checked;
 
       if (isEnabled) {
-        
+
         if (!twoFactorSetupModal) {
           twoFactorSetupModal = TwoFactorSetup({
             onClose: () => {
               twoFactorSetupModal?.remove();
               twoFactorSetupModal = null;
-              
+
               target.checked = false;
               if (twoFactorStatus) {
                 twoFactorStatus.textContent = "Disabled";
@@ -896,13 +906,13 @@ export function ProfileSettings() {
             onSuccess: () => {
               twoFactorSetupModal?.remove();
               twoFactorSetupModal = null;
-              
+
               if (twoFactorStatus) {
                 twoFactorStatus.textContent = "Enabled";
                 twoFactorStatus.classList.add("text-green-500");
                 twoFactorStatus.classList.remove("text-secondary-text");
               }
-              
+
               localStorage.setItem(`2fa_enabled_${user?.id}`, "true");
               showToast(
                 "Two-Factor Authentication enabled successfully!",
@@ -913,8 +923,8 @@ export function ProfileSettings() {
           document.body.appendChild(twoFactorSetupModal);
         }
       } else {
-        
-        
+
+
         const freshUser = await getCurrentUser();
         const isOAuthUser = freshUser?.oauth_user || false;
 
@@ -928,8 +938,8 @@ export function ProfileSettings() {
                 throw new Error("User ID not found. Please log in again.");
               }
 
-              
-              
+
+
               const requestBody: any = {};
               if (password) {
                 requestBody.password = password;
@@ -952,7 +962,7 @@ export function ProfileSettings() {
                 throw new Error(errorData.message || "Failed to disable 2FA");
               }
 
-              
+
               disableModal.remove();
 
               localStorage.removeItem(`2fa_enabled_${user?.id}`);
@@ -965,7 +975,7 @@ export function ProfileSettings() {
             } catch (error: any) {
               logger.error("Failed to disable 2FA:", error);
 
-              
+
               const passwordError = disableModal.querySelector(
                 "#password-error"
               ) as HTMLElement;
@@ -975,22 +985,22 @@ export function ProfileSettings() {
                 passwordError.classList.remove("hidden");
               }
 
-              
+
               target.checked = true;
             }
           },
           () => {
-            
+
             target.checked = true;
           },
-          isOAuthUser 
+          isOAuthUser
         );
         document.body.appendChild(disableModal);
       }
     });
   }
 
-  
+
   if (setup2FABtn) {
     setup2FABtn.addEventListener("click", () => {
       if (!twoFactorSetupModal) {
@@ -1020,13 +1030,13 @@ export function ProfileSettings() {
     });
   }
 
-  
+
   const avatarUpload = container.querySelector(
     "#avatar-upload"
   ) as HTMLInputElement;
-  const profileAvatar = container.querySelector(
+  let profileAvatar = container.querySelector(
     "#settings-avatar"
-  ) as HTMLImageElement;
+  );
 
   if (avatarUpload && profileAvatar) {
     avatarUpload.addEventListener("change", async (event) => {
@@ -1036,25 +1046,41 @@ export function ProfileSettings() {
       const file = target.files?.[0];
 
       if (file && file.type.startsWith("image/")) {
-        
+
+        profileAvatar = container.querySelector("#settings-avatar");
+
+
+        if (profileAvatar && profileAvatar.tagName === 'DIV') {
+          const parent = profileAvatar.parentElement;
+          if (parent) {
+            const imgElement = document.createElement("img");
+            imgElement.id = "settings-avatar";
+            imgElement.alt = "Profile";
+            imgElement.className = "w-20 h-20 rounded-full border-3 border-primary/30 object-cover";
+            parent.replaceChild(imgElement, profileAvatar);
+            profileAvatar = imgElement;
+          }
+        }
+
+
         const reader = new FileReader();
         reader.onload = (e) => {
           const result = e.target?.result;
-          if (typeof result === "string") {
-            profileAvatar.src = result;
+          if (typeof result === "string" && profileAvatar && profileAvatar.tagName === 'IMG') {
+            (profileAvatar as HTMLImageElement).src = result;
           }
         };
         reader.readAsDataURL(file);
 
-        
+
         try {
           const response = await updateUserImage(user.id, file);
           logger.log("Image uploaded successfully:", response);
 
-          
+
           clearUserImageCache(user.id);
 
-          
+
           const updatedUser = await getCurrentUser();
           if (updatedUser) {
             cacheUser(updatedUser);
@@ -1064,7 +1090,7 @@ export function ProfileSettings() {
         } catch (error: any) {
           logger.error("Failed to upload image:", error);
           showToast("Failed to upload image: " + error.message, "error");
-          
+
           fetchProfileImage();
         }
       }
