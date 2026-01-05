@@ -261,7 +261,6 @@ export function PongGame() {
     </div>
   ) as HTMLElement;
 
-  
   const iconLocal = container.querySelector("#icon-local");
   if (iconLocal)
     iconLocal.appendChild(createElement(Users, { size: 32, color: "#06b6d4" }));
@@ -285,7 +284,6 @@ export function PongGame() {
   const iconBack = container.querySelector("#icon-back");
   if (iconBack) iconBack.appendChild(createElement(ArrowLeft, { size: 20 }));
 
-  
   const modeMenu = container.querySelector("#mode-menu") as HTMLElement;
   const gameContainer = container.querySelector(
     "#game-container"
@@ -309,7 +307,6 @@ export function PongGame() {
     "#player2-input"
   ) as HTMLInputElement;
 
-  
   const btnLocal = container.querySelector("#btn-local") as HTMLButtonElement;
   const btnAI = container.querySelector("#btn-ai") as HTMLButtonElement;
   const btnRemote = container.querySelector("#btn-remote") as HTMLButtonElement;
@@ -339,7 +336,6 @@ export function PongGame() {
     modeMenu.classList.add("hidden");
     gameContainer.classList.remove("hidden");
 
-    
     gameScene = new GameScene(canvas);
 
     if (mode === "local") {
@@ -352,7 +348,6 @@ export function PongGame() {
 
       const user = getCachedUser();
 
-      
       const { createPongMatch, updatePongMatchScore } = await import(
         "@/utils/api"
       );
@@ -360,7 +355,7 @@ export function PongGame() {
 
       if (user) {
         try {
-          const match = await createPongMatch(user.id, user.id); 
+          const match = await createPongMatch(user.id, user.id);
           matchId = match.id;
           logger.log(`Created local match with ID: ${matchId}`);
         } catch (error) {
@@ -376,7 +371,6 @@ export function PongGame() {
           gameStatus.textContent = `Game Over! ${player1}: ${leftScore} - ${player2}: ${rightScore}`;
           logger.log(`Local game ended: ${leftScore}-${rightScore}`);
 
-          
           if (matchId) {
             try {
               await updatePongMatchScore(matchId, leftScore, rightScore);
@@ -397,7 +391,7 @@ export function PongGame() {
             player1Score: leftScore,
             player2Score: rightScore,
             isWinner: userWon,
-            gameMode: "Local Multiplayer"
+            gameMode: "Local Multiplayer",
           });
         }
       );
@@ -413,14 +407,13 @@ export function PongGame() {
         return;
       }
 
-      
       const { createPongMatch, updatePongMatchScore } = await import(
         "@/utils/api"
       );
       let matchId: number | null = null;
 
       try {
-        const match = await createPongMatch(user.id, user.id); 
+        const match = await createPongMatch(user.id, user.id);
         matchId = match.id;
         logger.log(`Created AI match with ID: ${matchId}`);
       } catch (error) {
@@ -434,7 +427,6 @@ export function PongGame() {
           gameStatus.textContent = `Game Over! You: ${playerScore} - AI: ${aiScore}`;
           logger.log(`AI game ended: Player ${playerScore} - AI ${aiScore}`);
 
-          
           if (matchId) {
             try {
               await updatePongMatchScore(matchId, playerScore, aiScore);
@@ -453,7 +445,7 @@ export function PongGame() {
             player1Score: playerScore,
             player2Score: aiScore,
             isWinner: playerScore > aiScore,
-            gameMode: "vs AI"
+            gameMode: "vs AI",
           });
         }
       );
@@ -469,20 +461,44 @@ export function PongGame() {
         user?.username || "Player"
       );
       (currentGame as RemoteClient).connect((gameData) => {
-        logger.log(`Remote game ended. Winner: ${gameData.winner}, Score: ${gameData.leftScore}-${gameData.rightScore}, My paddle: ${gameData.myPaddle}`);
+        console.log("🎯 PongGame received gameData:", JSON.stringify(gameData));
+        console.log("🎯 gameData.winner:", gameData.winner);
+        console.log("🎯 gameData.winner type:", typeof gameData.winner);
+
+        logger.log(
+          `Remote game ended. Winner: ${gameData.winner}, Score: ${gameData.leftScore}-${gameData.rightScore}, My paddle: ${gameData.myPaddle}, Reason: ${gameData.reason}`
+        );
+        logger.log("Full gameData object:", JSON.stringify(gameData, null, 2));
 
         // Determine user's result based on their paddle assignment
         const myPaddle = gameData.myPaddle;
-        
+
+        if (!myPaddle) {
+          logger.error("myPaddle is null - cannot determine winner!");
+          return;
+        }
+
         // Calculate scores from user's perspective
-        const myScore = myPaddle === "left" ? gameData.leftScore : gameData.rightScore;
-        const opponentScore = myPaddle === "left" ? gameData.rightScore : gameData.leftScore;
-        
+        const myScore =
+          myPaddle === "left" ? gameData.leftScore : gameData.rightScore;
+        const opponentScore =
+          myPaddle === "left" ? gameData.rightScore : gameData.leftScore;
+
         // User won if their score is higher (7 points to win)
         const userWon = myScore > opponentScore;
 
         const winnerText = userWon ? "You Win!" : "You Lose!";
-        gameStatus.textContent = `Game Over! ${winnerText} (${myScore} - ${opponentScore})`;
+        const disconnectMsg =
+          gameData.reason === "opponent_disconnected"
+            ? userWon
+              ? " (Opponent disconnected)"
+              : " (You disconnected)"
+            : "";
+        gameStatus.textContent = `Game Over! ${winnerText} (${myScore} - ${opponentScore})${disconnectMsg}`;
+
+        logger.log(
+          `Showing game result modal: winner=${userWon}, scores=${myScore}-${opponentScore}`
+        );
 
         showGameResultModal({
           player1Name: "You",
@@ -490,13 +506,13 @@ export function PongGame() {
           player1Score: myScore,
           player2Score: opponentScore,
           isWinner: userWon,
-          gameMode: "Online Multiplayer"
+          gameMode: "Online Multiplayer",
+          reason: gameData.reason,
         });
       });
 
       gameStatus.textContent = "Connected! Waiting for opponent...";
     } else if (mode === "tournament") {
-      
       const tournamentData = sessionStorage.getItem("tournamentMatch");
       if (!tournamentData) {
         gameStatus.textContent = "Error: No tournament match data found";
@@ -514,27 +530,33 @@ export function PongGame() {
         user?.username || "Player"
       );
 
-      
       (currentGame as RemoteClient).connectTournament(
         matchInfo.matchId,
         matchInfo.isPlayer1,
         async (gameData) => {
           // Calculate scores from user's perspective
           const myPaddle = gameData.myPaddle;
-          const myScore = myPaddle === "left" ? gameData.leftScore : gameData.rightScore;
-          const opponentScore = myPaddle === "left" ? gameData.rightScore : gameData.leftScore;
-          
+          const myScore =
+            myPaddle === "left" ? gameData.leftScore : gameData.rightScore;
+          const opponentScore =
+            myPaddle === "left" ? gameData.rightScore : gameData.leftScore;
+
           // User won if their score is higher
           const userWon = myScore > opponentScore;
 
+          const disconnectMsg =
+            gameData.reason === "opponent_disconnected"
+              ? userWon
+                ? " (Opponent disconnected)"
+                : " (You disconnected)"
+              : "";
           gameStatus.textContent = `🏆 Tournament Match Complete! ${
             userWon ? "You won!" : "You lost!"
-          }`;
+          }${disconnectMsg}`;
           logger.log(
-            `Tournament match ended. Winner: ${gameData.winner}, My paddle: ${myPaddle}, User won: ${userWon}, Score: ${myScore}-${opponentScore}`
+            `Tournament match ended. Winner: ${gameData.winner}, My paddle: ${myPaddle}, User won: ${userWon}, Score: ${myScore}-${opponentScore}, Reason: ${gameData.reason}`
           );
 
-          
           if (userWon) {
             try {
               await updateMatchResult(
@@ -552,7 +574,6 @@ export function PongGame() {
             }
           }
 
-          
           sessionStorage.removeItem("tournamentMatch");
 
           // Show result modal
@@ -562,14 +583,15 @@ export function PongGame() {
             player1Score: myScore,
             player2Score: opponentScore,
             isWinner: userWon,
-            gameMode: "🏆 Tournament Match"
+            gameMode: "🏆 Tournament Match",
+            reason: gameData.reason,
           });
         },
-        
+
         () => {
           gameStatus.textContent = "Connected! Waiting for opponent to join...";
         },
-        
+
         () => {
           gameStatus.textContent = `🏆 Tournament Match Started! Use mouse or W/S keys to move your paddle`;
         }
@@ -592,7 +614,6 @@ export function PongGame() {
       gameScene = null;
     }
 
-    
     if (currentMode === "tournament") {
       sessionStorage.removeItem("tournamentMatch");
     }
@@ -607,7 +628,6 @@ export function PongGame() {
   btnRemote.addEventListener("click", () => startGame("remote"));
   btnBack.addEventListener("click", backToMenu);
 
-  
   const btnStartTournament = container.querySelector(
     "#btn-start-tournament"
   ) as HTMLButtonElement;
@@ -629,14 +649,12 @@ export function PongGame() {
     });
   }
 
-  
   const tournamentMatch = sessionStorage.getItem("tournamentMatch");
   if (tournamentMatch) {
     try {
       const matchData = JSON.parse(tournamentMatch);
       logger.log("Auto-starting tournament match:", matchData);
 
-      
       setTimeout(() => {
         startGame("tournament");
       }, 300);
@@ -646,7 +664,6 @@ export function PongGame() {
     }
   }
 
-  
   const pendingChallenge = sessionStorage.getItem("pendingGameChallenge");
   if (pendingChallenge) {
     try {
@@ -660,7 +677,6 @@ export function PongGame() {
         gameData.challengerId &&
         gameData.challengedId
       ) {
-        
         logger.log("Starting challenge game with:", {
           challengeId: gameData.challengeId,
           challengerId: gameData.challengerId,
@@ -675,7 +691,6 @@ export function PongGame() {
           );
         }, 500);
       } else if (gameData.startImmediately && gameData.mode) {
-        
         setTimeout(() => {
           startGame("remote");
         }, 500);
@@ -685,7 +700,6 @@ export function PongGame() {
     }
   }
 
-  
   async function startChallengeGame(
     challengeId: string,
     challengerId: number,
@@ -695,7 +709,6 @@ export function PongGame() {
     modeMenu.classList.add("hidden");
     gameContainer.classList.remove("hidden");
 
-    
     gameScene = new GameScene(canvas);
 
     const user = getCachedUser();
@@ -712,15 +725,25 @@ export function PongGame() {
       async (gameData) => {
         // Calculate scores from user's perspective
         const myPaddle = gameData.myPaddle;
-        const myScore = myPaddle === "left" ? gameData.leftScore : gameData.rightScore;
-        const opponentScore = myPaddle === "left" ? gameData.rightScore : gameData.leftScore;
-        
+        const myScore =
+          myPaddle === "left" ? gameData.leftScore : gameData.rightScore;
+        const opponentScore =
+          myPaddle === "left" ? gameData.rightScore : gameData.leftScore;
+
         // User won if their score is higher
         const userWon = myScore > opponentScore;
-        
+
+        const disconnectMsg =
+          gameData.reason === "opponent_disconnected"
+            ? userWon
+              ? " (Opponent disconnected)"
+              : " (You disconnected)"
+            : "";
         const winnerText = userWon ? "You Win!" : "You Lose!";
-        gameStatus.textContent = `Game Over! ${winnerText} (${myScore} - ${opponentScore})`;
-        logger.log(`Challenge game ended. Winner: ${gameData.winner}, My paddle: ${myPaddle}, User won: ${userWon}, Score: ${myScore}-${opponentScore}`);
+        gameStatus.textContent = `Game Over! ${winnerText} (${myScore} - ${opponentScore})${disconnectMsg}`;
+        logger.log(
+          `Challenge game ended. Winner: ${gameData.winner}, My paddle: ${myPaddle}, User won: ${userWon}, Score: ${myScore}-${opponentScore}, Reason: ${gameData.reason}`
+        );
 
         // Show result modal
         const user = getCachedUser();
@@ -730,7 +753,8 @@ export function PongGame() {
           player1Score: myScore,
           player2Score: opponentScore,
           isWinner: userWon,
-          gameMode: "Challenge Match"
+          gameMode: "Challenge Match",
+          reason: gameData.reason,
         });
       },
       () => {
@@ -753,14 +777,12 @@ export function PongGame() {
     hidePlayerNamesModal();
   });
 
-  
   player2Input.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       btnStartLocal.click();
     }
   });
 
-  
   (async () => {
     const { requireAuth } = await import("@/requiredAuth");
     await requireAuth();

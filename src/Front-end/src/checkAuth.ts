@@ -1,6 +1,7 @@
 import { API_URL } from "@/config";
 import { logger } from "@/utils/logger";
 
+// Flag to prevent clearing auth during login flow
 let isInitialCheck = false;
 
 export function setInitialAuthCheck(value: boolean): void {
@@ -11,7 +12,7 @@ export async function checkAuth(): Promise<boolean> {
   const token = localStorage.getItem("token");
   const userId = localStorage.getItem("userId");
   
-  
+  // Check if we just logged in (within last 3 seconds)
   const justLoggedInStr = localStorage.getItem("justLoggedIn");
   if (justLoggedInStr) {
     const loginTime = parseInt(justLoggedInStr);
@@ -19,13 +20,13 @@ export async function checkAuth(): Promise<boolean> {
     if (timeSinceLogin < 3000) {
       logger.log("Just logged in, setting initial auth check flag");
       isInitialCheck = true;
-      
+      // Auto-clear after the remaining time
       setTimeout(() => {
         isInitialCheck = false;
         localStorage.removeItem("justLoggedIn");
       }, 3000 - timeSinceLogin);
     } else {
-      
+      // Expired, remove it
       localStorage.removeItem("justLoggedIn");
     }
   }
@@ -37,8 +38,8 @@ export async function checkAuth(): Promise<boolean> {
     return false;
   }
 
-  
-  
+  // Validate token by trying to fetch user data
+  // This uses existing authenticated endpoint
   try {
     const response = await fetch(`${API_URL}/users/${userId}`, {
       method: "GET",
@@ -49,7 +50,7 @@ export async function checkAuth(): Promise<boolean> {
     });
 
     if (!response.ok) {
-      
+      // Token is invalid or expired
       logger.error(`Token validation failed: ${response.status} ${response.statusText}`);
       try {
         const errorData = await response.json();
@@ -58,7 +59,7 @@ export async function checkAuth(): Promise<boolean> {
         logger.error("Could not parse error response");
       }
       
-      
+      // Don't clear auth if this is right after login
       if (!isInitialCheck) {
         clearAuth();
       } else {
@@ -72,7 +73,7 @@ export async function checkAuth(): Promise<boolean> {
   } catch (error) {
     logger.error("Token validation network error:", error);
     
-    
+    // Don't clear auth if this is right after login
     if (!isInitialCheck) {
       clearAuth();
     } else {

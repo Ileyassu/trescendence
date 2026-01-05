@@ -8,6 +8,7 @@ export interface GameOverData {
   leftScore: number;
   rightScore: number;
   myPaddle: "left" | "right" | null;
+  reason?: "opponent_disconnected" | "normal";
 }
 
 export class RemoteClient {
@@ -22,15 +23,13 @@ export class RemoteClient {
   constructor(scene: Scene, playerName: string) {
     this.scene = scene;
 
-    
-    
     this.leftPaddle = new Paddle(
       scene,
       new Vector3(-5.5, 0.1, 0),
       playerName,
       "#06b6d4"
     );
-    
+
     this.rightPaddle = new Paddle(
       scene,
       new Vector3(5.5, 0.1, 0),
@@ -39,7 +38,6 @@ export class RemoteClient {
     );
     this.ball = new Ball(scene, new Vector3(0, 0.15, 0));
 
-    
     this.setupControls();
   }
 
@@ -47,7 +45,6 @@ export class RemoteClient {
     const canvas = this.scene.getEngine().getRenderingCanvas();
     if (!canvas) return;
 
-    
     const inputMap: { [key: string]: boolean } = {};
 
     window.addEventListener("keydown", (event) => {
@@ -108,7 +105,6 @@ export class RemoteClient {
     };
   }
 
-  
   connectTournament(
     matchId: number,
     isPlayer1: boolean,
@@ -133,12 +129,10 @@ export class RemoteClient {
     this.ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
 
-      
       if (data.type === "waiting") {
         console.log("⏳ Waiting for opponent in tournament match");
         onWaiting?.();
       } else if (data.type === "assignPaddle") {
-        
         onGameStart?.();
         this.handleMessage(event);
       } else {
@@ -155,7 +149,6 @@ export class RemoteClient {
     };
   }
 
-  
   connectChallenge(
     challengeId: string,
     challengerId: number,
@@ -191,12 +184,10 @@ export class RemoteClient {
     this.ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
 
-      
       if (data.type === "waiting") {
         console.log("⏳ Waiting for opponent in challenge match");
         onWaiting?.();
       } else if (data.type === "assignPaddle") {
-        
         onGameStart?.();
         this.handleMessage(event);
       } else if (data.type === "error") {
@@ -222,7 +213,6 @@ export class RemoteClient {
       this.myPaddle = data.paddle;
       console.log(`🎮 Assigned paddle: ${this.myPaddle}`);
 
-      
       if (this.myPaddle === "left") {
         this.leftPaddle.username = "You";
       } else {
@@ -235,22 +225,38 @@ export class RemoteClient {
         data.player === "left" ? this.leftPaddle : this.rightPaddle;
       paddle.updateScore(data.newScore);
     } else if (data.type === "gameOver") {
-      this.onGameOver?.({
+      console.log("🏁 Received gameOver - RAW data:", JSON.stringify(data));
+      console.log("🏁 Winner value:", data.winner);
+      console.log("🏁 Winner type:", typeof data.winner);
+      console.log("🏁 Winner stringified:", JSON.stringify(data.winner));
+      console.log(
+        "🏁 leftScore:",
+        data.leftScore,
+        "rightScore:",
+        data.rightScore
+      );
+      console.log("🏁 myPaddle:", this.myPaddle);
+      console.log("🏁 reason:", data.reason);
+
+      const gameOverData = {
         winner: data.winner,
         leftScore: data.leftScore ?? 0,
         rightScore: data.rightScore ?? 0,
-        myPaddle: this.myPaddle
-      });
+        myPaddle: this.myPaddle,
+        reason: data.reason || "normal",
+      };
+
+      console.log("🏁 Calling onGameOver with:", JSON.stringify(gameOverData));
+
+      this.onGameOver?.(gameOverData);
     } else if (data.type === "error") {
       console.error("❌ Game error:", data.code);
     }
   }
 
   private updateGameState(state: GameState) {
-    
     this.ball.setPosition(state.ballX, 0.15, state.ballY);
 
-    
     this.leftPaddle.setPosition(state.leftY);
     this.rightPaddle.setPosition(state.rightY);
   }

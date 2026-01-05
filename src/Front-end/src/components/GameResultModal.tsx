@@ -8,11 +8,14 @@ interface GameResultData {
   player2Score: number;
   isWinner: boolean;
   gameMode: string;
+  reason?: "opponent_disconnected" | "normal";
 }
 
 let currentModal: HTMLElement | null = null;
 
 export function showGameResultModal(data: GameResultData): void {
+  console.log("🎮 showGameResultModal called with data:", data);
+
   // Remove any existing modal
   hideGameResultModal();
 
@@ -53,7 +56,11 @@ export function showGameResultModal(data: GameResultData): void {
             {data.isWinner ? "Victory!" : "Defeat"}
           </h2>
           <p class="text-secondary-text">
-            {data.isWinner
+            {data.reason === "opponent_disconnected"
+              ? data.isWinner
+                ? "Your opponent disconnected. You win!"
+                : "You disconnected from the match."
+              : data.isWinner
               ? "Congratulations on your win!"
               : "Better luck next time!"}
           </p>
@@ -64,10 +71,22 @@ export function showGameResultModal(data: GameResultData): void {
           <div class="flex items-center justify-center gap-6">
             {/* Player 1 */}
             <div class="text-center flex-1">
-              <p class={`text-sm font-medium mb-2 ${data.player1Score > data.player2Score ? 'text-yellow-400' : 'text-secondary-text'}`}>
+              <p
+                class={`text-sm font-medium mb-2 ${
+                  data.player1Score > data.player2Score
+                    ? "text-yellow-400"
+                    : "text-secondary-text"
+                }`}
+              >
                 {data.player1Name}
               </p>
-              <p class={`text-5xl font-bold ${data.player1Score > data.player2Score ? 'text-yellow-400' : 'text-white'}`}>
+              <p
+                class={`text-5xl font-bold ${
+                  data.player1Score > data.player2Score
+                    ? "text-yellow-400"
+                    : "text-white"
+                }`}
+              >
                 {data.player1Score}
               </p>
             </div>
@@ -77,10 +96,22 @@ export function showGameResultModal(data: GameResultData): void {
 
             {/* Player 2 */}
             <div class="text-center flex-1">
-              <p class={`text-sm font-medium mb-2 ${data.player2Score > data.player1Score ? 'text-yellow-400' : 'text-secondary-text'}`}>
+              <p
+                class={`text-sm font-medium mb-2 ${
+                  data.player2Score > data.player1Score
+                    ? "text-yellow-400"
+                    : "text-secondary-text"
+                }`}
+              >
                 {data.player2Name}
               </p>
-              <p class={`text-5xl font-bold ${data.player2Score > data.player1Score ? 'text-yellow-400' : 'text-white'}`}>
+              <p
+                class={`text-5xl font-bold ${
+                  data.player2Score > data.player1Score
+                    ? "text-yellow-400"
+                    : "text-white"
+                }`}
+              >
                 {data.player2Score}
               </p>
             </div>
@@ -142,7 +173,9 @@ export function showGameResultModal(data: GameResultData): void {
         createElement(Trophy, { size: 40, color: "#eab308" })
       );
     } else {
-      iconResult.appendChild(createElement(Frown, { size: 40, color: "#9ca3af" }));
+      iconResult.appendChild(
+        createElement(Frown, { size: 40, color: "#9ca3af" })
+      );
     }
   }
 
@@ -154,9 +187,7 @@ export function showGameResultModal(data: GameResultData): void {
   // Play sound effect
   try {
     const audio = new Audio(
-      data.isWinner
-        ? "/media/assets/victory.mp3"
-        : "/media/assets/defeat.mp3"
+      data.isWinner ? "/media/assets/victory.mp3" : "/media/assets/defeat.mp3"
     );
     audio.volume = 0.4;
     audio.play().catch(() => {});

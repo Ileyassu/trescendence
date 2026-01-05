@@ -1,4 +1,3 @@
-
 const PongService = require("../services/PongService");
 const time = require("../utils/time");
 
@@ -15,23 +14,19 @@ class PongGameRoom {
     this.scoreLeft = 0;
     this.scoreRight = 0;
 
-    
     this.leftUserId = playerLeft.userId;
     this.rightUserId = playerRight.userId;
     this.matchId = null;
 
-    
     this.state = {
       ballX: 0,
       ballY: 0,
-      leftY: 0, 
-      rightY: 0, 
+      leftY: 0,
+      rightY: 0,
     };
 
-    
     this.createMatchRecord();
 
-    
     this.send(this.left, { type: "assignPaddle", paddle: "left" });
     this.send(this.right, { type: "assignPaddle", paddle: "right" });
 
@@ -114,7 +109,6 @@ class PongGameRoom {
     this.state.ballX += this.speedX;
     this.state.ballY += this.speedY;
 
-    
     if (this.state.ballY > 3) {
       this.state.ballY = 3;
       this.speedY = -this.speedY;
@@ -124,12 +118,10 @@ class PongGameRoom {
       this.speedY = -this.speedY;
     }
 
-    
     if (this.state.ballX < -6 || this.state.ballX > 6) {
       this.speedX = -this.speedX;
 
       if (this.state.ballX < -6) {
-        
         this.scoreRight++;
         console.log(
           `${time()} ${green}${bold}[PONG]${reset} GOAL RIGHT: ${
@@ -142,7 +134,6 @@ class PongGameRoom {
           newScore: this.scoreRight,
         });
       } else {
-        
         this.scoreLeft++;
         console.log(
           `${time()} ${green}${bold}[PONG]${reset} GOAL LEFT: ${this.scoreLeft}`
@@ -154,7 +145,6 @@ class PongGameRoom {
         });
       }
 
-      
       if (this.scoreLeft >= 7) {
         this.end_game("left");
       } else if (this.scoreRight >= 7) {
@@ -167,18 +157,15 @@ class PongGameRoom {
 
   startGameLoop() {
     this.interval = setInterval(() => {
-      
-      
       this.checkPaddleCollision(-5.5, this.state.leftY);
       this.checkPaddleCollision(5.5, this.state.rightY);
       this.updateBall();
 
-      
       this.broadcast({
         type: "gameState",
         state: this.state,
       });
-    }, 1000 / 60); 
+    }, 1000 / 60);
   }
 
   cleanup() {
@@ -188,14 +175,71 @@ class PongGameRoom {
     }
     this.broadcast({ type: "error", code: 501 });
   }
+  // Handle player disconnect - the disconnected player loses
+  async handlePlayerDisconnect(disconnectedSocket) {
+    if (this.interval) {
+      clearInterval(this.interval);
+      this.interval = null;
+    }
 
+    // Determine winner (the one who didn't disconnect)
+    const winner = disconnectedSocket === this.left ? "right" : "left";
+
+    // Set final score - winner gets 7, loser gets current score
+    if (winner === "left") {
+      this.scoreLeft = 7;
+    } else {
+      this.scoreRight = 7;
+    }
+
+    console.log(
+      `${time()} ${green}${bold}[PONG]${reset} ${bold}Player disconnected. Winner: ${winner}, Score: ${
+        this.scoreLeft
+      }-${this.scoreRight}${reset}`
+    );
+
+    // Save match result
+    if (this.matchId) {
+      try {
+        await PongService.updateMatchScore(
+          this.matchId,
+          this.scoreLeft,
+          this.scoreRight
+        );
+        console.log(
+          `${time()} ${green}${bold}[PONG]${reset} ${bold}Match ${
+            this.matchId
+          } completed (disconnect). Winner: ${winner}${reset}`
+        );
+      } catch (error) {
+        console.error(`${time()} [ERROR] Failed to update match score:`, error);
+      }
+    }
+
+    // Notify the remaining player (send to both, but disconnected socket will fail gracefully)
+    const gameOverMessage = {
+      type: "gameOver",
+      winner: winner,
+      leftScore: this.scoreLeft,
+      rightScore: this.scoreRight,
+      reason: "opponent_disconnected",
+    };
+
+    // Send to the connected (winning) player
+    const connectedSocket =
+      disconnectedSocket === this.left ? this.right : this.left;
+    this.send(connectedSocket, gameOverMessage);
+
+    console.log(
+      `${time()} ${green}${bold}[PONG]${reset} ${bold}Sent gameOver message to winning player${reset}`
+    );
+  }
   async end_game(winner) {
     if (this.interval) {
       clearInterval(this.interval);
       this.interval = null;
     }
 
-    
     if (this.matchId) {
       try {
         await PongService.updateMatchScore(
@@ -215,11 +259,11 @@ class PongGameRoom {
       }
     }
 
-    this.broadcast({ 
-      type: "gameOver", 
+    this.broadcast({
+      type: "gameOver",
       winner: winner,
       leftScore: this.scoreLeft,
-      rightScore: this.scoreRight
+      rightScore: this.scoreRight,
     });
   }
 }

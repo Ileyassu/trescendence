@@ -21,10 +21,10 @@ const ChatRoutes = require("./routes/ChatRoutes");
 const PongRoutes = require("./routes/PongRoutes");
 const PongWebSocketRoutes = require("./routes/PongWebSocketRoutes");
 const NotificationRoutes = require("./routes/NotificationRoutes");
-const TournamentRoutes = require("./routes/TournamentRoutes");
 const { globalErrorHandler } = require("./utils/errorHandler");
 const os = require("os");
 
+// headers
 fastify.addHook("onSend", async (_request, reply) => {
   reply.header(
     "Content-Security-Policy",
@@ -44,10 +44,11 @@ fastify.addHook("onSend", async (_request, reply) => {
   );
 });
 
+// Multipart configuration
 fastify.register(multipart, {
   attachFieldsToBody: false,
   limits: {
-    fileSize: 5 * 1024 * 1024, 
+    fileSize: 5 * 1024 * 1024, // 5 MB limit
   },
 });
 
@@ -56,7 +57,7 @@ fastify.register(rateLimit, {
   timeWindow: "1 minute",
   skipOnError: true,
   allowList: (req) => {
-    
+    // Exempt image and follower endpoints from strict rate limiting
     return (
       req.url.includes("/image") ||
       req.url.includes("/followers") ||
@@ -66,16 +67,16 @@ fastify.register(rateLimit, {
   },
 });
 
+// CORS configuration
 fastify.register(cors, {
   origin: ["http://localhost:5173", "https://localhost:5173"],
   methods: ["GET", "POST", "PUT", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"],
 });
 
+// JWT configuration
 if (!process.env.JWT_SECRET) {
-  console.error(
-    "FATAL ERROR: JWT_SECRET is not defined in environment variables!"
-  );
+  console.error("FATAL ERROR: JWT_SECRET is not defined in environment variables!");
   process.exit(1);
 }
 
@@ -83,10 +84,12 @@ fastify.register(jwt, {
   secret: process.env.JWT_SECRET,
 });
 
+// Authentication decorator
 fastify.decorate("authenticate", async (req, reply) => {
   await req.jwtVerify();
 });
 
+// Google OAuth2
 fastify.register(oauth2, {
   name: "googleOAuth2",
   credentials: {
@@ -101,6 +104,7 @@ fastify.register(oauth2, {
   callbackUri: "https://localhost:3000/login/auth/google/callback",
 });
 
+// 42 Intra OAuth2
 fastify.register(oauth2, {
   name: "42IntraOAuth2",
   credentials: {
@@ -120,6 +124,7 @@ fastify.register(oauth2, {
   callbackUri: "https://localhost:3000/login/auth/42/callback",
 });
 
+// GitHub OAuth2
 fastify.register(oauth2, {
   name: "githubOAuth2",
   credentials: {
@@ -134,10 +139,13 @@ fastify.register(oauth2, {
   callbackUri: "https://localhost:3000/login/auth/github/callback",
 });
 
+// WebSocket support
 fastify.register(websocket);
 
+// Global error handler
 fastify.setErrorHandler(globalErrorHandler);
 
+// Routes
 fastify.register(UserRoutes);
 fastify.register(ChatRoutes.chatRoutes);
 fastify.register(ChatRoutes.chatWebSocketRoutes);
@@ -145,8 +153,8 @@ fastify.register(NotificationRoutes.notificationRoutes);
 fastify.register(NotificationRoutes.notificationWebSocketRoutes);
 fastify.register(PongRoutes);
 fastify.register(PongWebSocketRoutes);
-fastify.register(TournamentRoutes, { prefix: "/tournaments" });
 
+// Start server
 fastify.listen({ port: 3000, host: "0.0.0.0" }, (err, address) => {
   if (err) throw err;
   const networkInterfaces = os.networkInterfaces();

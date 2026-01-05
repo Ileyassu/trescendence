@@ -5,6 +5,7 @@ import { LocalGame } from "@/pong/modes/LocalGame";
 import { AIGame } from "@/pong/modes/AIGame";
 import { RemoteClient } from "@/pong/RemoteClient";
 import { GameMode } from "@/pong/shared/types";
+import { showGameResultModal } from "@/components/GameResultModal";
 
 export function TrendingAreas() {
   let currentMode: GameMode = "menu";
@@ -322,11 +323,32 @@ export function TrendingAreas() {
         gameScene.scene,
         user?.username || "Player"
       );
-      (currentGame as RemoteClient).connect((winner) => {
-        gameStatus.textContent = `Game Over! ${
-          winner === "left" ? "Left" : "Right"
-        } Player Wins!`;
-        logger.log(`Remote game ended. Winner: ${winner}`);
+      (currentGame as RemoteClient).connect((gameData) => {
+        const winnerText = gameData.winner === "left" ? "Left" : "Right";
+        gameStatus.textContent = `Game Over! ${winnerText} Player Wins!`;
+        logger.log(`Remote game ended. Winner: ${gameData.winner}, Score: ${gameData.leftScore}-${gameData.rightScore}`);
+        
+        // Determine if current user won
+        const myPaddle = gameData.myPaddle;
+        if (!myPaddle) {
+          logger.error("myPaddle is null - cannot determine winner!");
+          return;
+        }
+        
+        const myScore = myPaddle === "left" ? gameData.leftScore : gameData.rightScore;
+        const opponentScore = myPaddle === "left" ? gameData.rightScore : gameData.leftScore;
+        const userWon = myScore > opponentScore;
+        
+        // Show result modal
+        showGameResultModal({
+          player1Name: "You",
+          player2Name: "Opponent",
+          player1Score: myScore,
+          player2Score: opponentScore,
+          isWinner: userWon,
+          gameMode: "Online Multiplayer",
+          reason: gameData.reason,
+        });
       });
 
       gameStatus.textContent = "Connected! Waiting for opponent...";
