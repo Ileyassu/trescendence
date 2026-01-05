@@ -16,7 +16,7 @@ interface TournamentMatchInvite {
 let currentModal: HTMLElement | null = null;
 
 export function showTournamentMatchModal(invite: TournamentMatchInvite) {
-  
+
   hideTournamentMatchModal();
 
   const modal = document.createElement("div");
@@ -109,14 +109,14 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
   document.body.appendChild(modal);
   currentModal = modal;
 
-  
+
   try {
     const audio = new Audio("/media/assets/notification.mp3");
     audio.volume = 0.5;
     audio.play().catch(() => {});
   } catch (e) {}
 
-  
+
   let countdown = 30;
   const timerElement = modal.querySelector("#countdown-timer");
   const countdownInterval = setInterval(() => {
@@ -128,12 +128,12 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
     }
   }, 1000);
 
-  
+
   const acceptBtn = modal.querySelector("#accept-tournament-match");
   acceptBtn?.addEventListener("click", async () => {
     clearInterval(countdownInterval);
 
-    
+
     if (acceptBtn) {
       acceptBtn.innerHTML = `<span class="animate-pulse">Joining game...</span>`;
       (acceptBtn as HTMLButtonElement).disabled = true;
@@ -142,7 +142,7 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
     try {
       await acceptMatchInvite(invite.matchId);
 
-      
+
       sessionStorage.setItem(
         "tournamentMatch",
         JSON.stringify({
@@ -152,7 +152,25 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
         })
       );
 
+      // Close this modal
       hideTournamentMatchModal();
+
+      // Close tournament bracket modal if open
+      const bracketModal = document.getElementById("tournament-bracket-modal");
+      if (bracketModal) {
+        bracketModal.remove();
+        logger.log("🗑️ Closed tournament bracket modal");
+      }
+
+      // Close tournament details modal if open
+      const detailsModal = document.getElementById("tournament-details-modal");
+      if (detailsModal) {
+        detailsModal.remove();
+        logger.log("🗑️ Closed tournament details modal");
+      }
+
+      // Navigate to game
+      logger.log("🎮 Navigating to game page...");
       (window as any).__router?.navigate("/game");
     } catch (error: any) {
       logger.error("Failed to accept match:", error);
@@ -164,7 +182,7 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
     }
   });
 
-  
+
   const declineBtn = modal.querySelector("#decline-tournament-match");
   declineBtn?.addEventListener("click", () => {
     clearInterval(countdownInterval);
@@ -177,7 +195,7 @@ export function hideTournamentMatchModal() {
     currentModal.remove();
     currentModal = null;
   }
-  
+
   const existing = document.getElementById("tournament-match-modal");
   if (existing) existing.remove();
 }

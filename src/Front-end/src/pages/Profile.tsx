@@ -36,7 +36,7 @@ export function Profile() {
     return document.createElement("div");
   }
 
-  
+
   const urlParams = new URLSearchParams(window.location.search);
   const viewingUserId = urlParams.get("id");
   const isOwnProfile =
@@ -44,7 +44,7 @@ export function Profile() {
 
   const defaultImg = "/media/avatar/avatar.png";
 
-  
+
   let displayUser = currentUser;
 
   const container = (
@@ -284,7 +284,7 @@ export function Profile() {
     </div>
   ) as HTMLElement;
 
-  
+
   const trophyBadge = container.querySelector("#trophy-badge");
   if (trophyBadge) {
     const trophyIcon = createElement(Trophy, {
@@ -344,11 +344,11 @@ export function Profile() {
     targetIcon.appendChild(icon);
   }
 
-  
+
   async function updateProfileUI(user: any) {
     displayUser = user;
 
-    
+
     const usernameEl = container.querySelector("#profile-username");
     if (usernameEl) usernameEl.textContent = user.username;
 
@@ -364,14 +364,14 @@ export function Profile() {
           : "No bio available.");
     }
 
-    
+
     const pongMatchesPlayedEl = container.querySelector("#pong-matches-played");
     if (pongMatchesPlayedEl)
-      pongMatchesPlayedEl.textContent = (user.matches_played || 0).toString();
+      pongMatchesPlayedEl.textContent = (user.pong_matches_played || 0).toString();
 
     const pongMatchesWonEl = container.querySelector("#pong-matches-won");
     if (pongMatchesWonEl)
-      pongMatchesWonEl.textContent = (user.matches_won || 0).toString();
+      pongMatchesWonEl.textContent = (user.pong_matches_won || 0).toString();
 
     const pongTotalScoreEl = container.querySelector("#pong-total-score");
     if (pongTotalScoreEl)
@@ -383,9 +383,9 @@ export function Profile() {
     if (pongTournamentWinsEl)
       pongTournamentWinsEl.textContent = (user.tournament_wins || 0).toString();
 
-    
-    const pongMatchesPlayed = user.matches_played || 0;
-    const pongMatchesWon = user.matches_won || 0;
+
+    const pongMatchesPlayed = user.pong_matches_played || 0;
+    const pongMatchesWon = user.pong_matches_won || 0;
     const pongWinRate =
       pongMatchesPlayed > 0
         ? Math.round((pongMatchesWon / pongMatchesPlayed) * 100)
@@ -395,7 +395,7 @@ export function Profile() {
       pongWinRateElement.textContent = `${pongWinRate}%`;
     }
 
-    
+
     loadUserAvatar(user)
       .then((avatarUrl) => {
         const profileAvatar = container.querySelector(
@@ -405,7 +405,7 @@ export function Profile() {
           if (avatarUrl) {
             profileAvatar.src = avatarUrl;
           } else {
-            
+
             const parent = profileAvatar.parentElement;
             if (parent) {
               const avatarDiv = document.createElement("div");
@@ -420,32 +420,32 @@ export function Profile() {
         logger.error("Failed to load profile avatar:", err);
       });
 
-    
+
     const actionBtn = container.querySelector("#profile-action-btn");
     const actionIcon = container.querySelector("#action-icon");
     const actionText = container.querySelector("#action-text");
     const messageBtn = container.querySelector("#message-user-btn");
 
     if (isOwnProfile) {
-      
+
       if (actionText) actionText.textContent = "Edit Profile";
       if (actionIcon) {
         actionIcon.innerHTML = "";
         const icon = createElement(Edit2, { size: 16, strokeWidth: 2 });
         actionIcon.appendChild(icon);
       }
-      
+
       if (messageBtn) {
         messageBtn.classList.add("hidden");
       }
     } else {
-      
+
       if (messageBtn) {
         messageBtn.classList.remove("hidden");
         messageBtn.classList.add("flex");
       }
 
-      
+
       const following = await isFollowing(user.id);
 
       if (actionText)
@@ -459,14 +459,14 @@ export function Profile() {
         actionIcon.appendChild(icon);
       }
 
-      
+
       if (actionBtn) {
         (actionBtn as any).__isFollowing = following;
       }
     }
   }
 
-  
+
   function showMessage(text: string, isError: boolean = false) {
     const messageContainer = container.querySelector(
       "#message-container"
@@ -486,10 +486,10 @@ export function Profile() {
     }
   }
 
-  
+
   async function loadFollowersData() {
     try {
-      
+
       const followers = isOwnProfile
         ? await getFollowers()
         : await getUserFollowers(displayUser.id);
@@ -497,7 +497,7 @@ export function Profile() {
       const followersCount = container.querySelector("#followers-count");
       const followersList = container.querySelector("#followers-list");
 
-      
+
       const totalFollowerCount = followers.length;
 
       if (followersCount) {
@@ -512,10 +512,10 @@ export function Profile() {
             </div>
           `;
         } else {
-          
+
           followersList.innerHTML = "";
 
-          
+
           followers.forEach(async (follower) => {
             const card = document.createElement("div");
             card.className = "flex items-center gap-3 p-3 bg-black/30 rounded-lg hover:bg-black/40 transition-all";
@@ -536,7 +536,7 @@ export function Profile() {
             card.appendChild(nameSpan);
             followersList.appendChild(card);
 
-            
+
             try {
               const avatarUrl = await loadUserAvatar(follower);
               if (avatarUrl) {
@@ -545,7 +545,7 @@ export function Profile() {
                 img.alt = follower.username;
                 img.className = "w-full h-full rounded-full object-cover";
                 img.onerror = () => {
-                  
+
                   avatarWrapper.innerHTML = "";
                   avatarWrapper.appendChild(avatarInitial);
                 };
@@ -554,7 +554,7 @@ export function Profile() {
                 avatarWrapper.appendChild(img);
               }
             } catch (error) {
-              
+
               logger.warn("Failed to load avatar for follower", follower.username, error);
             }
           });
@@ -577,7 +577,7 @@ export function Profile() {
     }
   }
 
-  
+
   async function loadFollowingCount() {
     try {
       const following = isOwnProfile
@@ -597,7 +597,7 @@ export function Profile() {
     }
   }
 
-  
+
   async function loadMatchHistory() {
     const matchHistoryList = container.querySelector("#match-history-list");
     if (!matchHistoryList) return;
@@ -615,7 +615,7 @@ export function Profile() {
         return;
       }
 
-      
+
       const recentMatches = matches.slice(-10).reverse();
 
       matchHistoryList.innerHTML = recentMatches
@@ -631,7 +631,7 @@ export function Profile() {
           const won = match.winner_id === displayUser.id;
           const isDraw = !match.winner_id;
 
-          
+
           const date = new Date(match.time);
           const dateStr = date.toLocaleDateString("en-US", {
             month: "short",
@@ -676,28 +676,28 @@ export function Profile() {
     }
   }
 
-  
+
   const actionBtn = container.querySelector("#profile-action-btn");
   if (actionBtn) {
     actionBtn.addEventListener("click", async () => {
       if (isOwnProfile) {
-        
+
         window.location.href = "/settings";
       } else {
-        
+
         const isFollowing = (actionBtn as any).__isFollowing;
         const actionText = container.querySelector("#action-text");
         const actionIcon = container.querySelector("#action-icon");
 
         try {
-          
+
           (actionBtn as HTMLButtonElement).disabled = true;
           actionBtn.classList.add("opacity-50", "cursor-not-allowed");
 
           if (isFollowing) {
             await unfollowUser(currentUser.id, displayUser.id);
 
-            
+
             (actionBtn as any).__isFollowing = false;
             if (actionText) actionText.textContent = "Follow";
             if (actionIcon) {
@@ -711,7 +711,7 @@ export function Profile() {
 
             showMessage("Unfollowed successfully", false);
 
-            
+
             const followersCountEl =
               container.querySelector("#followers-count");
             if (followersCountEl) {
@@ -724,12 +724,12 @@ export function Profile() {
               ).toString();
             }
 
-            
+
             loadFollowingCount();
           } else {
             await followUser(currentUser.id, displayUser.id);
 
-            
+
             (actionBtn as any).__isFollowing = true;
             if (actionText) actionText.textContent = "Following";
             if (actionIcon) {
@@ -743,7 +743,7 @@ export function Profile() {
 
             showMessage("Followed successfully", false);
 
-            
+
             const followersCountEl =
               container.querySelector("#followers-count");
             if (followersCountEl) {
@@ -753,20 +753,20 @@ export function Profile() {
               followersCountEl.textContent = (currentCount + 1).toString();
             }
 
-            
+
             loadFollowingCount();
 
-            
+
             window.dispatchEvent(new CustomEvent("friendAdded"));
           }
 
-          
+
           loadFollowersData();
         } catch (error) {
           logger.error("Error following/unfollowing user:", error);
           showMessage("Failed to update follow status", true);
         } finally {
-          
+
           (actionBtn as HTMLButtonElement).disabled = false;
           actionBtn.classList.remove("opacity-50", "cursor-not-allowed");
         }
@@ -774,7 +774,7 @@ export function Profile() {
     });
   }
 
-  
+
   function displaySocialLinks() {
     const socialLinksContainer = container.querySelector(
       "#social-links-container"
@@ -790,14 +790,14 @@ export function Profile() {
 
       if (!hasLinks) return;
 
-      
+
       socialLinksContainer.innerHTML = "";
 
-      
+
       const createLinkItem = (url: string, iconCreator: () => Element) => {
         if (!url) return null;
 
-        
+
         let fullUrl = url;
         if (!url.startsWith("http://") && !url.startsWith("https://")) {
           fullUrl = "https://" + url;
@@ -824,7 +824,7 @@ export function Profile() {
         return linkItem;
       };
 
-      
+
       if (links.github) {
         const githubItem = createLinkItem(links.github, () => {
           const icon = createElement(Github, { size: 20, strokeWidth: 2 });
@@ -834,7 +834,7 @@ export function Profile() {
         if (githubItem) socialLinksContainer.appendChild(githubItem);
       }
 
-      
+
       if (links.linkedin) {
         const linkedinItem = createLinkItem(links.linkedin, () => {
           const icon = createElement(Linkedin, { size: 20, strokeWidth: 2 });
@@ -844,7 +844,7 @@ export function Profile() {
         if (linkedinItem) socialLinksContainer.appendChild(linkedinItem);
       }
 
-      
+
       if (links.instagram) {
         const instagramItem = createLinkItem(links.instagram, () => {
           const icon = createElement(Instagram, { size: 20, strokeWidth: 2 });
@@ -858,13 +858,13 @@ export function Profile() {
     }
   }
 
-  
-  const handleFriendUpdate = async () => {
-    
-    await loadFollowersData();
-    await loadFollowingCount(); 
 
-    
+  const handleFriendUpdate = async () => {
+
+    await loadFollowersData();
+    await loadFollowingCount();
+
+
     if (!isOwnProfile && displayUser) {
       const actionBtn = container.querySelector("#profile-action-btn");
       const actionIcon = container.querySelector("#action-icon");
@@ -885,7 +885,7 @@ export function Profile() {
           actionIcon.appendChild(icon);
         }
 
-        
+
         if (actionBtn) {
           (actionBtn as any).__isFollowing = following;
         }
@@ -897,11 +897,11 @@ export function Profile() {
 
   window.addEventListener("friendAdded", handleFriendUpdate);
 
-  
+
   window.addEventListener("followStateChanged", ((event: CustomEvent) => {
     const { userId, isFollowing: nowFollowing } = event.detail;
 
-    
+
     if (userId === displayUser.id && !isOwnProfile) {
       const followBtn = container.querySelector(
         "#profile-action-btn"
@@ -927,27 +927,27 @@ export function Profile() {
       }
     }
 
-    
+
     loadFollowersData();
     loadFollowingCount();
   }) as EventListener);
 
-  
+
   const messageUserBtn = container.querySelector("#message-user-btn");
   if (messageUserBtn) {
     messageUserBtn.addEventListener("click", async () => {
       if (!displayUser || isOwnProfile) return;
 
       try {
-        
+
         (messageUserBtn as HTMLButtonElement).disabled = true;
         messageUserBtn.classList.add("opacity-50", "cursor-not-allowed");
 
-        
+
         const chatId = await createChat(currentUser.id, displayUser.id);
 
-        
-        
+
+
         localStorage.setItem("selectedChatId", chatId.toString());
         window.location.href = "/chat";
       } catch (error) {
@@ -957,36 +957,36 @@ export function Profile() {
           true
         );
 
-        
+
         (messageUserBtn as HTMLButtonElement).disabled = false;
         messageUserBtn.classList.remove("opacity-50", "cursor-not-allowed");
       }
     });
   }
 
-  
+
   const cleanup = () => {
     window.removeEventListener("friendAdded", handleFriendUpdate);
   };
 
-  
+
   (container as any).__cleanup = cleanup;
 
-  
+
   async function initializeProfile() {
     try {
       if (isOwnProfile) {
-        
+
         const freshUser = await getUserById(currentUser.id);
         updateProfileUI(freshUser);
       } else {
-        
+
         const userId = parseInt(viewingUserId!);
         const user = await getUserById(userId);
         updateProfileUI(user);
       }
 
-      
+
       loadFollowersData();
       loadFollowingCount();
       loadMatchHistory();

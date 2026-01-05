@@ -14,7 +14,7 @@ export function initTournamentNotificationHandler() {
     return;
   }
 
-  
+
   addGlobalNotificationListener(
     "tournament_match",
     (notification: Notification) => {
@@ -34,17 +34,17 @@ export function initTournamentNotificationHandler() {
     }
   );
 
-  
+
   addGlobalNotificationListener(
     "tournament_match_accepted",
     (notification: Notification) => {
       logger.log("✅ Tournament match accepted!", notification);
 
       if (notification.metadata?.startGame) {
-        
+
         hideWaitingQueue();
 
-        
+
         const bracketModal = document.getElementById(
           "tournament-bracket-modal"
         );
@@ -53,7 +53,16 @@ export function initTournamentNotificationHandler() {
           logger.log("🗑️ Closed tournament bracket modal");
         }
 
-        
+
+        const detailsModal = document.getElementById(
+          "tournament-details-modal"
+        );
+        if (detailsModal) {
+          detailsModal.remove();
+          logger.log("🗑️ Closed tournament details modal");
+        }
+
+
         sessionStorage.setItem(
           "tournamentMatch",
           JSON.stringify({
@@ -63,7 +72,7 @@ export function initTournamentNotificationHandler() {
           })
         );
 
-        
+
         logger.log("🎮 Navigating to game...");
         (window as any).__router?.navigate("/game");
       }

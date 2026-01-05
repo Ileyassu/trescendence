@@ -11,9 +11,10 @@ export interface User {
   two_factor_enabled?: boolean;
   is_online?: boolean;
   created_at?: string;
-  matches_played?: number;
-  matches_won?: number;
+  pong_matches_played?: number;
+  pong_matches_won?: number;
   scores_count?: number;
+  tournament_wins?: number;
 }
 
 interface ApiError {

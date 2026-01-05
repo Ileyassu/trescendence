@@ -623,10 +623,33 @@ export function PongGame() {
     currentMode = "menu";
   }
 
-  btnLocal.addEventListener("click", () => showPlayerNamesModal());
-  btnAI.addEventListener("click", () => startGame("ai"));
-  btnRemote.addEventListener("click", () => startGame("remote"));
-  btnBack.addEventListener("click", backToMenu);
+  btnLocal.addEventListener("click", () => {
+    window.history.pushState({}, '', '/game?mode=local');
+    showPlayerNamesModal();
+  });
+  btnAI.addEventListener("click", () => {
+    window.history.pushState({}, '', '/game?mode=ai');
+    startGame("ai");
+  });
+  btnRemote.addEventListener("click", () => {
+    window.history.pushState({}, '', '/game?mode=remote');
+    startGame("remote");
+  });
+  btnBack.addEventListener("click", () => {
+    window.history.pushState({}, '', '/game');
+    backToMenu();
+  });
+
+  // Check for mode parameter in URL and auto-start game
+  const urlParams = new URLSearchParams(window.location.search);
+  const mode = urlParams.get("mode");
+  if (mode === "local") {
+    showPlayerNamesModal();
+  } else if (mode === "ai") {
+    startGame("ai");
+  } else if (mode === "remote") {
+    startGame("remote");
+  }
 
   const btnStartTournament = container.querySelector(
     "#btn-start-tournament"
@@ -770,11 +793,13 @@ export function PongGame() {
     const p1 = player1Input.value.trim() || "Player 1";
     const p2 = player2Input.value.trim() || "Player 2";
     hidePlayerNamesModal();
+    window.history.pushState({}, '', '/game?mode=local');
     startGame("local", p1, p2);
   });
 
   btnCancelNames.addEventListener("click", () => {
     hidePlayerNamesModal();
+    window.history.pushState({}, '', '/game');
   });
 
   player2Input.addEventListener("keypress", (e) => {

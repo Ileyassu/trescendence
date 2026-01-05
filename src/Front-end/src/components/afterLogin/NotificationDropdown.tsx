@@ -10,6 +10,7 @@ import {
 import { API_URL } from "@/config";
 import { getFollowers, getFollowing, followUser, getCachedUser, invalidateFollowCache } from "@/utils/api";
 import { logger } from "@/utils/logger";
+import { initTournamentNotificationHandler } from "@/utils/tournamentNotificationHandler";
 
 export function NotificationDropdown() {
   let notifications: Notification[] = [];
@@ -149,6 +150,10 @@ export function NotificationDropdown() {
 
       onConnect: () => {
         logger.log("✅ WebSocket connected");
+
+        // Initialize tournament notification handler
+        initTournamentNotificationHandler();
+
         connectionStatus.innerHTML = `
           <span class="flex items-center justify-center gap-2">
             <span class="relative flex h-2 w-2">
@@ -202,7 +207,7 @@ export function NotificationDropdown() {
     notificationList.innerHTML = notifications
       .map(
         (notif) => `
-      <div 
+      <div
         class="notification-item group relative p-4 border-b border-gray-700/20 hover:bg-gray-800/60 transition-all duration-200 cursor-pointer ${
           !notif.is_read ? "bg-primary/5 border-l-4 border-l-primary" : ""
         }"
@@ -211,14 +216,14 @@ export function NotificationDropdown() {
         <div class="flex items-start gap-3">
           <!-- Avatar -->
           <div class="flex-shrink-0 relative">
-            <img 
-              src="/media/avatar/avatar.png" 
-              alt="${notif.sender_username || "User"}" 
+            <img
+              src="/media/avatar/avatar.png"
+              alt="${notif.sender_username || "User"}"
               class="w-11 h-11 rounded-full object-cover notification-avatar border-2 ${
                 !notif.is_read
                   ? "border-primary/50 ring-2 ring-primary/20"
                   : "border-gray-600/50"
-              } transition-all duration-200" 
+              } transition-all duration-200"
               data-sender-id="${notif.sender_id || ""}"
             />
             ${getNotificationIcon(notif.type)}
@@ -237,7 +242,7 @@ export function NotificationDropdown() {
               </span>
               ${getNotificationTypeBadge(notif.type)}
             </div>
-            
+
             ${renderNotificationAction(notif)}
           </div>
 
@@ -326,7 +331,7 @@ export function NotificationDropdown() {
           } else {
             return `
               <div class="mt-2.5">
-                <button 
+                <button
                   class="follow-back-btn inline-flex items-center gap-1.5 px-4 py-1.5 bg-gradient-to-r from-primary/20 to-primary/10 hover:from-primary/30 hover:to-primary/20 text-primary border border-primary/40 hover:border-primary/60 text-xs font-semibold rounded-lg transition-all duration-200 shadow-lg shadow-primary/10"
                   data-sender-id="${notif.sender_id}"
                 >

@@ -21,6 +21,7 @@ const ChatRoutes = require("./routes/ChatRoutes");
 const PongRoutes = require("./routes/PongRoutes");
 const PongWebSocketRoutes = require("./routes/PongWebSocketRoutes");
 const NotificationRoutes = require("./routes/NotificationRoutes");
+const TournamentRoutes = require("./routes/TournamentRoutes");
 const { globalErrorHandler } = require("./utils/errorHandler");
 const os = require("os");
 
@@ -153,6 +154,7 @@ fastify.register(NotificationRoutes.notificationRoutes);
 fastify.register(NotificationRoutes.notificationWebSocketRoutes);
 fastify.register(PongRoutes);
 fastify.register(PongWebSocketRoutes);
+fastify.register(TournamentRoutes, { prefix: "/tournaments" });
 
 // Start server
 fastify.listen({ port: 3000, host: "0.0.0.0" }, (err, address) => {

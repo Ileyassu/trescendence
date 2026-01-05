@@ -11,7 +11,7 @@ The JSX runtime is a custom implementation that allows writing React-like JSX sy
 The JSX runtime provides a `component()` function that:
 - Creates real DOM elements using `document.createElement()`
 - Sets attributes and properties
-- Handles event listeners
+  - Handles event listeners
 - Appends children recursively
 - Returns `HTMLElement` instances
 
@@ -71,8 +71,8 @@ import { jsx } from '@/jsx-runtime';
 export function MyComponent() {
   return jsx.component("div", { class: "container" },
     jsx.component("h1", {}, "Hello World"),
-    jsx.component("button", { 
-      onClick: () => console.log('clicked') 
+    jsx.component("button", {
+      onClick: () => console.log('clicked')
     }, "Click Me")
   );
 }
@@ -120,9 +120,9 @@ jsx.component("div", { class: "box" }, "Content")
 
 Becomes:
 ```typescript
-jsx.component("button", { 
-  onClick: handleClick, 
-  onMouseOver: handleHover 
+jsx.component("button", {
+  onClick: handleClick,
+  onMouseOver: handleHover
 }, "Click Me")
 ```
 
@@ -175,7 +175,7 @@ jsx.component("div", {},
 Becomes:
 ```typescript
 jsx.component("ul", {},
-  items.map(item => 
+  items.map(item =>
     jsx.component("li", { key: item.id }, item.name)
   )
 )
@@ -268,7 +268,7 @@ export function MyComponent() {
       <h1>Title</h1>
     </div>
   ) as HTMLElement;
-  
+
   return element;
 }
 ```
