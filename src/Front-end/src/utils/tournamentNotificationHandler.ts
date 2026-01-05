@@ -8,18 +8,13 @@ import { logger } from "./logger";
 
 let initialized = false;
 
-/**
- * Initialize global tournament notification handlers
- * These handlers show popups immediately when tournament notifications arrive,
- * regardless of which page the user is on or whether the notification dropdown is open
- */
 export function initTournamentNotificationHandler() {
   if (initialized) {
     logger.log("Tournament notification handler already initialized");
     return;
   }
 
-  // Handle tournament match invitations - show full-screen popup
+  
   addGlobalNotificationListener(
     "tournament_match",
     (notification: Notification) => {
@@ -39,17 +34,17 @@ export function initTournamentNotificationHandler() {
     }
   );
 
-  // Handle tournament match accepted - navigate both players to game
+  
   addGlobalNotificationListener(
     "tournament_match_accepted",
     (notification: Notification) => {
       logger.log("✅ Tournament match accepted!", notification);
 
       if (notification.metadata?.startGame) {
-        // Hide the waiting queue if showing
+        
         hideWaitingQueue();
 
-        // Close the tournament bracket modal if open
+        
         const bracketModal = document.getElementById(
           "tournament-bracket-modal"
         );
@@ -58,7 +53,7 @@ export function initTournamentNotificationHandler() {
           logger.log("🗑️ Closed tournament bracket modal");
         }
 
-        // Store match info and navigate to game
+        
         sessionStorage.setItem(
           "tournamentMatch",
           JSON.stringify({
@@ -68,7 +63,7 @@ export function initTournamentNotificationHandler() {
           })
         );
 
-        // Navigate to game immediately
+        
         logger.log("🎮 Navigating to game...");
         (window as any).__router?.navigate("/game");
       }

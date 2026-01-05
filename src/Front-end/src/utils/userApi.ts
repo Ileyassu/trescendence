@@ -2,9 +2,6 @@ import { API_URL } from "@/config";
 import { logger } from "@/utils/logger";
 import { User } from "./api";
 
-/**
- * Get all users (for selecting chat partners)
- */
 export async function getAllUsers(): Promise<User[]> {
   try {
     const token = localStorage.getItem("token");
@@ -27,9 +24,6 @@ export async function getAllUsers(): Promise<User[]> {
   }
 }
 
-/**
- * Get user by ID
- */
 export async function getUserById(userId: number): Promise<User | null> {
   try {
     const token = localStorage.getItem("token");

@@ -16,15 +16,15 @@ import { logger } from "@/utils/logger";
 export function NotificationDropdown() {
   let notifications: Notification[] = [];
   let unreadCount = 0;
-  let myFollowerIds: number[] = []; // IDs of people following me
-  let myFollowing: number[] = []; // List of people I'm following
+  let myFollowerIds: number[] = []; 
+  let myFollowing: number[] = []; 
 
   const dropdown = (
     <div
       id="notification-dropdown"
       class="hidden absolute top-full right-0 mt-2 w-[420px] bg-black/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50 transition-all duration-300"
     >
-      {/* Header */}
+      {}
       <div class="p-4 border-b border-primary/10 bg-linear-to-br from-primary/5 to-transparent">
         <div class="flex justify-between items-center">
           <div>
@@ -43,7 +43,7 @@ export function NotificationDropdown() {
         </div>
       </div>
 
-      {/* Notification List */}
+      {}
       <div
         id="notification-list"
         class="max-h-[500px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent"
@@ -56,7 +56,7 @@ export function NotificationDropdown() {
         </div>
       </div>
 
-      {/* Footer - Connection Status */}
+      {}
       <div
         id="connection-status"
         class="p-2.5 border-t border-primary/20 text-xs text-center bg-black/50"
@@ -76,12 +76,12 @@ export function NotificationDropdown() {
     "#connection-status"
   ) as HTMLElement;
 
-  // Load initial notifications from backend
+  
   const loadNotifications = async () => {
     try {
       notifications = await getNotifications(false);
 
-      // Load followers to check mutual follow status
+      
       try {
         const followersList = await getFollowers();
         myFollowerIds = followersList.map((f) => f.id);
@@ -90,7 +90,7 @@ export function NotificationDropdown() {
         myFollowerIds = [];
       }
 
-      // Load who I'm following to check if I need to show "Follow Back" or "Following"
+      
       try {
         const followingList = await getFollowing();
         myFollowing = followingList.map((f) => f.id);
@@ -111,13 +111,13 @@ export function NotificationDropdown() {
     }
   };
 
-  // Setup WebSocket connection
+  
   const setupWebSocket = () => {
     notificationService.connect({
       onNotification: async (notification) => {
         logger.log("📬 New notification received:", notification);
 
-        // If it's a follow notification, refresh the following list to check mutual follows
+        
         if (notification.type === "follow") {
           try {
             const followingList = await getFollowing();
@@ -131,8 +131,8 @@ export function NotificationDropdown() {
           }
         }
 
-        // Tournament notifications are handled by the global handler (tournamentNotificationHandler.ts)
-        // Skip them here to avoid duplicate handling
+        
+        
         if (
           notification.type === "tournament_match" ||
           notification.type === "tournament_match_accepted"
@@ -140,18 +140,18 @@ export function NotificationDropdown() {
           return;
         }
 
-        // Add to top of list
+        
         notifications.unshift(notification);
 
-        // Update unread count and badge
+        
         const newUnreadCount = notifications.filter((n) => !n.is_read).length;
         unreadCount = newUnreadCount;
         updateBadge(newUnreadCount);
 
-        // Show toast notification
+        
         showToast(notification);
 
-        // Re-render
+        
         renderNotifications();
       },
 
@@ -315,7 +315,7 @@ export function NotificationDropdown() {
           }
         })
         .catch(() => {
-          // Keep placeholder on error
+          
         });
     });
   };
@@ -324,7 +324,7 @@ export function NotificationDropdown() {
     switch (notif.type) {
       case "follow":
         if (notif.sender_id) {
-          // Check if we're already following them back
+          
           const isFollowingBack = myFollowing.includes(notif.sender_id);
 
           if (isFollowingBack) {
@@ -487,7 +487,7 @@ export function NotificationDropdown() {
   };
 
   const attachEventListeners = () => {
-    // Follow Back button
+    
     notificationList.querySelectorAll(".follow-back-btn").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
@@ -502,24 +502,24 @@ export function NotificationDropdown() {
         try {
           await followUser(currentUser.id, senderId);
 
-          // Update my following list in memory
+          
           if (!myFollowing.includes(senderId)) {
             myFollowing.push(senderId);
           }
 
-          // Invalidate follow cache so fresh data is fetched next time
+          
           invalidateFollowCache();
 
-          // Re-render to show "Following" instead of "Follow Back"
+          
           renderNotifications();
 
-          // Show success feedback
+          
           (btn as HTMLButtonElement).textContent = "Following";
           (btn as HTMLButtonElement).disabled = true;
           (btn as HTMLButtonElement).className =
             "inline-flex items-center gap-1.5 text-xs text-green-400 font-semibold px-3 py-1.5 bg-green-500/10 border border-green-500/30 rounded-lg cursor-not-allowed";
 
-          // Dispatch event to refresh Recent Followers widget
+          
           window.dispatchEvent(new CustomEvent("friendAdded"));
         } catch (error) {
           logger.error("Failed to follow back:", error);
@@ -527,16 +527,16 @@ export function NotificationDropdown() {
       });
     });
 
-    // Mark individual notification as read
+    
     notificationList.querySelectorAll(".mark-read-btn").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
         const id = parseInt((btn as HTMLElement).dataset.id!);
 
-        // Use WebSocket for instant feedback
+        
         notificationService.markAsRead(id);
 
-        // Update local state
+        
         const notif = notifications.find((n) => n.id === id);
         if (notif) notif.is_read = true;
 
@@ -544,7 +544,7 @@ export function NotificationDropdown() {
       });
     });
 
-    // Delete notification
+    
     notificationList.querySelectorAll(".delete-btn").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
@@ -556,7 +556,7 @@ export function NotificationDropdown() {
           notifications = notifications.filter((n) => n.id !== id);
           renderNotifications();
 
-          // Update badge
+          
           const newUnreadCount = notifications.filter((n) => !n.is_read).length;
           updateBadge(newUnreadCount);
         } catch (error) {
@@ -565,12 +565,12 @@ export function NotificationDropdown() {
       });
     });
 
-    // Click on notification item
+    
     notificationList.querySelectorAll(".notification-item").forEach((item) => {
       item.addEventListener("click", async (e) => {
         const target = e.target as HTMLElement;
 
-        // Check if click is on delete or mark-read button or their children
+        
         if (
           target.closest(".mark-read-btn") ||
           target.closest(".delete-btn") ||
@@ -591,12 +591,12 @@ export function NotificationDropdown() {
           renderNotifications();
         }
 
-        // Handle navigation based on type
+        
         if (notif) handleNotificationClick(notif);
       });
     });
 
-    // Accept tournament match button
+    
     notificationList.querySelectorAll(".accept-match-btn").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
@@ -609,7 +609,7 @@ export function NotificationDropdown() {
           (btn as HTMLElement).dataset.notificationId!
         );
 
-        // Update button to show loading
+        
         const originalHTML = btn.innerHTML;
         btn.innerHTML = `<span class="animate-pulse">Accepting...</span>`;
         (btn as HTMLButtonElement).disabled = true;
@@ -618,12 +618,12 @@ export function NotificationDropdown() {
           const { acceptMatchInvite } = await import("@/utils/tournamentApi");
           await acceptMatchInvite(matchId);
 
-          // Mark notification as read
+          
           notificationService.markAsRead(notificationId);
           const notif = notifications.find((n) => n.id === notificationId);
           if (notif) notif.is_read = true;
 
-          // Store match info and navigate to game
+          
           sessionStorage.setItem(
             "tournamentMatch",
             JSON.stringify({
@@ -633,7 +633,7 @@ export function NotificationDropdown() {
             })
           );
 
-          // Navigate to game
+          
           (window as any).__router?.navigate("/game");
         } catch (error: any) {
           btn.innerHTML = originalHTML;
@@ -644,7 +644,7 @@ export function NotificationDropdown() {
       });
     });
 
-    // Decline tournament match button
+    
     notificationList.querySelectorAll(".decline-match-btn").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
@@ -657,7 +657,7 @@ export function NotificationDropdown() {
           notifications = notifications.filter((n) => n.id !== notificationId);
           renderNotifications();
 
-          // Update badge
+          
           const newUnreadCount = notifications.filter((n) => !n.is_read).length;
           updateBadge(newUnreadCount);
         } catch (error) {
@@ -666,7 +666,7 @@ export function NotificationDropdown() {
       });
     });
 
-    // Start tournament game button (from tournament_match_accepted notification)
+    
     notificationList
       .querySelectorAll(".start-tournament-game-btn")
       .forEach((btn) => {
@@ -678,7 +678,7 @@ export function NotificationDropdown() {
           );
           const isPlayer1 = (btn as HTMLElement).dataset.isPlayer1 === "true";
 
-          // Store match info and navigate to game
+          
           sessionStorage.setItem(
             "tournamentMatch",
             JSON.stringify({
@@ -688,7 +688,7 @@ export function NotificationDropdown() {
             })
           );
 
-          // Navigate to game
+          
           (window as any).__router?.navigate("/game");
         });
       });
@@ -705,7 +705,7 @@ export function NotificationDropdown() {
         if (notif.metadata?.chatId) {
           window.location.href = `/chat?chatId=${notif.metadata.chatId}`;
         } else if (notif.sender_id) {
-          // If no chatId, open chat with the sender
+          
           window.location.href = `/chat?userId=${notif.sender_id}`;
         }
         break;
@@ -774,23 +774,23 @@ export function NotificationDropdown() {
 
     document.body.appendChild(toast);
 
-    // Close button
+    
     const closeBtn = toast.querySelector(".close-toast");
     closeBtn?.addEventListener("click", () => {
       toast.remove();
     });
 
-    // Auto-remove after 5 seconds
+    
     setTimeout(() => {
       toast.style.animation = "slideOut 0.3s ease-in-out";
       setTimeout(() => toast.remove(), 300);
     }, 5000);
 
-    // Add slide-in animation
+    
     toast.style.animation = "slideIn 0.3s ease-in-out";
   };
 
-  // Mark all as read button handler
+  
   markAllReadBtn.addEventListener("click", async () => {
     try {
       notificationService.markAllAsRead();
@@ -801,16 +801,16 @@ export function NotificationDropdown() {
     }
   });
 
-  // Initial load and WebSocket setup
+  
   loadNotifications();
   setupWebSocket();
 
-  // Cleanup on page unload
+  
   window.addEventListener("beforeunload", () => {
     notificationService.disconnect();
   });
 
-  // Add CSS animation styles
+  
   if (!document.querySelector("#notification-animations")) {
     const style = document.createElement("style");
     style.id = "notification-animations";

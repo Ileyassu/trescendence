@@ -1,13 +1,7 @@
 #!/usr/bin/env node
 
-/**
- * Security Testing Script
- * Tests XSS, SQL Injection, and Password Hashing protections
- */
-
 const API_URL = process.env.API_URL || "http://localhost:3000";
 
-// Colors for terminal output
 const colors = {
   reset: "\x1b[0m",
   green: "\x1b[32m",

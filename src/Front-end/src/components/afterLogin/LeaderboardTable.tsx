@@ -66,23 +66,23 @@ export function LeaderboardTable() {
 
   const tbody = card.querySelector("#leaderboard-body");
 
-  // Fetch users and populate leaderboard
+  
   getAllUsers()
     .then((users: User[]) => {
-      // Filter users with at least 1 match played
+      
       const playersWithMatches = users.filter(
         (user) => user.matches_played > 0
       );
 
-      // Sort by matches_won (descending)
+      
       const sortedPlayers = playersWithMatches.sort(
         (a, b) => b.matches_won - a.matches_won
       );
 
-      // Take top 15 players
+      
       const topPlayers = sortedPlayers.slice(0, 15);
 
-      // Clear loading message
+      
       if (tbody) tbody.innerHTML = "";
 
       if (topPlayers.length === 0) {
@@ -96,7 +96,7 @@ export function LeaderboardTable() {
         return;
       }
 
-      // Create leaderboard data
+      
       const leaderboardData: PlayerData[] = topPlayers.map((user, index) => ({
         rank: index + 1,
         name: user.username,
@@ -115,7 +115,7 @@ export function LeaderboardTable() {
         tr.className =
           "border-b border-gray-700/30 hover:bg-gray-800/30 transition-colors";
 
-        // Rank
+        
         const rankCell = document.createElement("td");
         rankCell.className = "py-4 px-4";
         const rankBadge = document.createElement("span");
@@ -124,7 +124,7 @@ export function LeaderboardTable() {
         rankBadge.textContent = `${player.rank}`;
         rankCell.appendChild(rankBadge);
 
-        // Player
+        
         const playerCell = document.createElement("td");
         playerCell.className = "py-4 px-4";
         const playerDiv = document.createElement("div");
@@ -135,7 +135,7 @@ export function LeaderboardTable() {
           "w-10 h-10 rounded-full bg-linear-to-br from-primary to-primary/30 flex items-center justify-center text-sm font-bold text-white";
         avatar.textContent = player.name.charAt(0).toUpperCase();
 
-        // Load user avatar asynchronously
+        
         loadUserAvatar(player.user).then((avatarUrl) => {
           if (avatarUrl) {
             const img = document.createElement("img");
@@ -143,7 +143,7 @@ export function LeaderboardTable() {
             img.alt = player.name;
             img.className = "w-full h-full object-cover";
             img.onerror = () => {
-              // Keep fallback character if image fails
+              
               avatar.innerHTML = "";
               avatar.className =
                 "w-10 h-10 rounded-full bg-linear-to-br from-primary to-primary/30 flex items-center justify-center text-sm font-bold text-white";
@@ -155,7 +155,7 @@ export function LeaderboardTable() {
             avatar.appendChild(img);
           }
         }).catch((error) => {
-          // Keep fallback character on error
+          
           logger.warn("Failed to load avatar for", player.name, error);
         });
 
@@ -167,22 +167,22 @@ export function LeaderboardTable() {
         playerDiv.appendChild(nameSpan);
         playerCell.appendChild(playerDiv);
 
-        // Score
+        
         const scoreCell = document.createElement("td");
         scoreCell.className = "py-4 px-4 text-primary font-semibold";
         scoreCell.textContent = player.score.toLocaleString();
 
-        // Wins
+        
         const winsCell = document.createElement("td");
         winsCell.className = "py-4 px-4 text-green-400 font-medium";
         winsCell.textContent = player.wins.toString();
 
-        // Losses
+        
         const lossesCell = document.createElement("td");
         lossesCell.className = "py-4 px-4 text-red-400 font-medium";
         lossesCell.textContent = player.losses.toString();
 
-        // Win Rate
+        
         const winRateCell = document.createElement("td");
         winRateCell.className = "py-4 px-4 text-white font-medium";
         winRateCell.textContent = `${player.winRate.toFixed(1)}%`;

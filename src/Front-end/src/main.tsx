@@ -36,23 +36,18 @@ router.addRoute("/chat", Chat);
 router.addRoute("/aboutUs", AboutUsPage);
 router.addRoute("/auth/callback", OAuthCallback);
 
-// Expose router globally for programmatic navigation
 (window as any).__router = router;
 
 router.start();
 
-// Initialize global chat service for notifications (if authenticated)
 checkAndInitChatService();
 
-// Initialize tournament notification handler for immediate popups
 initTournamentNotificationHandler();
 
-// Re-check on route changes (in case user logs in)
 window.addEventListener("popstate", () => {
   checkAndInitChatService();
 });
 
-// Cleanup blob URLs when page unloads (browser tab close, navigation away, etc.)
 window.addEventListener("beforeunload", () => {
   cleanupBlobUrls();
   disconnectGlobalChatService();

@@ -28,7 +28,7 @@ export function Tournaments() {
 
   const container = (
     <div class="flex min-h-screen relative bg-black">
-      {/* Animated Grid Background */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 0;"
@@ -39,7 +39,7 @@ export function Tournaments() {
         ></div>
       </div>
 
-      {/* Background Effects */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 1;"
@@ -49,12 +49,12 @@ export function Tournaments() {
         <div class="absolute top-1/3 right-1/4 w-72 h-72 bg-pink-500/5 rounded-full blur-[140px]"></div>
       </div>
 
-      {/* Sidebar */}
+      {}
       <div style="position: relative; z-index: 10;">
         <Sidebar />
       </div>
 
-      {/* Main Content */}
+      {}
       <div
         class="flex-1 flex flex-col"
         style="position: relative; z-index: 10;"
@@ -63,7 +63,7 @@ export function Tournaments() {
 
         <main class="flex-1 p-8">
           <div class="max-w-7xl mx-auto">
-            {/* Page Title */}
+            {}
             <div class="mb-8">
               <h1 class="text-3xl font-bold text-white mb-2 flex items-center gap-3">
                 <span id="trophy-icon"></span>
@@ -74,7 +74,7 @@ export function Tournaments() {
               </p>
             </div>
 
-            {/* Create Tournament Button */}
+            {}
             <div class="mb-6">
               <button
                 id="create-tournament-btn"
@@ -85,7 +85,7 @@ export function Tournaments() {
               </button>
             </div>
 
-            {/* Tournament Tabs */}
+            {}
             <div class="mb-6">
               <div class="flex gap-2 border-b border-white/10">
                 <button
@@ -109,9 +109,9 @@ export function Tournaments() {
               </div>
             </div>
 
-            {/* Tournament Content */}
+            {}
             <div id="tournament-content" class="space-y-6">
-              {/* Active Tournaments Tab */}
+              {}
               <div id="active-tab" class="tournament-tab-content">
                 <div
                   class="grid grid-cols-1 lg:grid-cols-2 gap-6"
@@ -125,7 +125,7 @@ export function Tournaments() {
                 </div>
               </div>
 
-              {/* Upcoming Tournaments Tab */}
+              {}
               <div id="upcoming-tab" class="tournament-tab-content hidden">
                 <div
                   class="grid grid-cols-1 lg:grid-cols-2 gap-6"
@@ -139,7 +139,7 @@ export function Tournaments() {
                 </div>
               </div>
 
-              {/* Completed Tournaments Tab */}
+              {}
               <div id="completed-tab" class="tournament-tab-content hidden">
                 <div
                   class="grid grid-cols-1 gap-6"
@@ -159,7 +159,7 @@ export function Tournaments() {
     </div>
   ) as HTMLElement;
 
-  // Add icons
+  
   const trophyIcon = container.querySelector("#trophy-icon");
   if (trophyIcon) {
     const icon = createElement(Trophy, {
@@ -176,13 +176,13 @@ export function Tournaments() {
     addIcon.appendChild(icon);
   }
 
-  // Tab switching
+  
   const tabs = container.querySelectorAll(".tournament-tab");
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       const tabName = (tab as HTMLElement).dataset.tab;
 
-      // Update tab styles
+      
       tabs.forEach((t) => {
         t.classList.remove("border-primary", "text-white");
         t.classList.add("border-transparent", "text-secondary-text");
@@ -190,7 +190,7 @@ export function Tournaments() {
       tab.classList.add("border-primary", "text-white");
       tab.classList.remove("border-transparent", "text-secondary-text");
 
-      // Show/hide tab content
+      
       container
         .querySelectorAll(".tournament-tab-content")
         .forEach((content) => {
@@ -200,7 +200,7 @@ export function Tournaments() {
     });
   });
 
-  // Format date helper
+  
   function formatDate(dateStr: string): string {
     const date = new Date(dateStr);
     return date.toLocaleDateString("en-US", {
@@ -212,7 +212,7 @@ export function Tournaments() {
     });
   }
 
-  // Get status badge
+  
   function getStatusBadge(status: string): string {
     const badges: Record<string, string> = {
       registration: "bg-blue-500/20 text-blue-400 border border-blue-500/30",
@@ -231,7 +231,7 @@ export function Tournaments() {
     }">${labels[status] || status}</span>`;
   }
 
-  // Render tournament card
+  
   function renderTournamentCard(
     tournament: Tournament,
     isParticipant: boolean
@@ -373,7 +373,7 @@ export function Tournaments() {
     `;
   }
 
-  // Render completed tournament card
+  
   function renderCompletedCard(tournament: Tournament): string {
     return `
       <div class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-6 hover:border-primary/40 transition-all">
@@ -415,9 +415,9 @@ export function Tournaments() {
     `;
   }
 
-  // Attach event listeners to tournament cards
+  
   function attachCardListeners() {
-    // Join buttons
+    
     container.querySelectorAll(".join-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = parseInt((btn as HTMLElement).dataset.id!);
@@ -430,7 +430,7 @@ export function Tournaments() {
       });
     });
 
-    // Leave buttons
+    
     container.querySelectorAll(".leave-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = parseInt((btn as HTMLElement).dataset.id!);
@@ -445,7 +445,7 @@ export function Tournaments() {
       });
     });
 
-    // Start buttons
+    
     container.querySelectorAll(".start-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = parseInt((btn as HTMLElement).dataset.id!);
@@ -464,7 +464,7 @@ export function Tournaments() {
       });
     });
 
-    // Cancel buttons
+    
     container.querySelectorAll(".cancel-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = parseInt((btn as HTMLElement).dataset.id!);
@@ -479,7 +479,7 @@ export function Tournaments() {
       });
     });
 
-    // View Bracket buttons
+    
     container.querySelectorAll(".view-bracket-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = parseInt((btn as HTMLElement).dataset.id!);
@@ -487,7 +487,7 @@ export function Tournaments() {
       });
     });
 
-    // Details buttons
+    
     container.querySelectorAll(".details-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = parseInt((btn as HTMLElement).dataset.id!);
@@ -496,7 +496,7 @@ export function Tournaments() {
     });
   }
 
-  // Render tournaments
+  
   async function renderTournaments(
     tournaments: Tournament[],
     listId: string,
@@ -515,7 +515,7 @@ export function Tournaments() {
       return;
     }
 
-    // Check participation for each tournament
+    
     const cards = await Promise.all(
       tournaments.map(async (tournament) => {
         if (isCompleted) {
@@ -535,10 +535,10 @@ export function Tournaments() {
     attachCardListeners();
   }
 
-  // Load all tournaments
+  
   async function loadTournaments() {
     try {
-      // Load active (in_progress) tournaments
+      
       activeTournaments = await getActiveTournaments();
       const inProgress = activeTournaments.filter(
         (t) => t.status === "in_progress"
@@ -549,7 +549,7 @@ export function Tournaments() {
         "No active tournaments"
       );
 
-      // Load upcoming (registration) tournaments
+      
       upcomingTournaments = await getUpcomingTournaments();
       renderTournaments(
         upcomingTournaments,
@@ -557,7 +557,7 @@ export function Tournaments() {
         "No tournaments open for registration"
       );
 
-      // Load completed tournaments
+      
       completedTournaments = await getCompletedTournaments();
       renderTournaments(
         completedTournaments,
@@ -570,7 +570,7 @@ export function Tournaments() {
     }
   }
 
-  // Show bracket modal
+  
   async function showBracketModal(tournamentId: number) {
     try {
       const data = await getTournamentBracket(tournamentId);
@@ -581,7 +581,7 @@ export function Tournaments() {
       modal.className =
         "fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4";
 
-      // Check if current user is in any pending match
+      
       const isUserInMatch = (match: any) => {
         return (
           currentUser &&
@@ -590,7 +590,7 @@ export function Tournaments() {
         );
       };
 
-      // Generate bracket HTML
+      
       let bracketHTML = "";
       for (let round = 1; round <= totalRounds; round++) {
         const matches = bracket[round] || [];
@@ -715,7 +715,7 @@ export function Tournaments() {
         if (e.target === modal) modal.remove();
       });
 
-      // Add Play Match button handlers
+      
       modal.querySelectorAll(".play-match-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const matchId = parseInt((btn as HTMLElement).dataset.matchId!);
@@ -727,19 +727,19 @@ export function Tournaments() {
           const isPlayer1Attr =
             (btn as HTMLElement).dataset.isPlayer1 === "true";
 
-          // Update button to show sending state
+          
           const originalHTML = btn.innerHTML;
           btn.innerHTML = `<span class="animate-pulse">Sending invitation...</span>`;
           (btn as HTMLButtonElement).disabled = true;
 
           try {
-            // Send invitation to opponent
+            
             await sendMatchInvite(matchId);
 
-            // Close the bracket modal
+            
             modal.remove();
 
-            // Show waiting queue modal
+            
             showWaitingQueue({
               matchId: matchId,
               tournamentId: tournamentIdAttr ? parseInt(tournamentIdAttr) : 0,
@@ -748,7 +748,7 @@ export function Tournaments() {
               isPlayer1: isPlayer1Attr,
             });
           } catch (error: any) {
-            // Restore button on error
+            
             btn.innerHTML = originalHTML;
             (btn as HTMLButtonElement).disabled = false;
             alert(error.message || "Failed to send invitation");
@@ -760,7 +760,7 @@ export function Tournaments() {
     }
   }
 
-  // Show details modal
+  
   async function showDetailsModal(tournamentId: number) {
     try {
       const participants = await getTournamentParticipants(tournamentId);
@@ -886,7 +886,7 @@ export function Tournaments() {
     }
   }
 
-  // Create Tournament Modal
+  
   const createTournamentBtn = container.querySelector("#create-tournament-btn");
   if (createTournamentBtn) {
     createTournamentBtn.addEventListener("click", () => {
@@ -984,16 +984,16 @@ export function Tournaments() {
 
     document.body.appendChild(modal);
 
-    // Close modal
+    
     const cancelBtn = modal.querySelector("#cancel-create-tournament");
     cancelBtn?.addEventListener("click", () => modal.remove());
 
-    // Backdrop click
+    
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.remove();
     });
 
-    // Form submit
+    
     const form = modal.querySelector(
       "#create-tournament-form"
     ) as HTMLFormElement;
@@ -1018,10 +1018,10 @@ export function Tournaments() {
     });
   }
 
-  // Initialize
+  
   loadTournaments();
 
-  // Auth check
+  
   (async () => {
     const { requireAuth } = await import("@/requiredAuth");
     await requireAuth();

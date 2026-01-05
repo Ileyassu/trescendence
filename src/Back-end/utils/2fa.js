@@ -17,7 +17,7 @@ function verify2FAToken(secret, token) {
 		secret: secret,
 		encoding: 'base32',
 		token: token,
-		window: 2, // Allow 2 time steps (60 seconds) in either direction for clock drift
+		window: 2, 
 	});
 }
 

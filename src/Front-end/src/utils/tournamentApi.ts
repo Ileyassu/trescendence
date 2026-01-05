@@ -66,7 +66,6 @@ export interface TournamentBracket {
   totalRounds: number;
 }
 
-// Get all tournaments
 export async function getAllTournaments(
   status?: string
 ): Promise<Tournament[]> {
@@ -86,7 +85,6 @@ export async function getAllTournaments(
   return data.tournaments;
 }
 
-// Get active tournaments
 export async function getActiveTournaments(): Promise<Tournament[]> {
   const response = await fetch(`${API_URL}/tournaments/active`, {
     headers: getAuthHeaders(),
@@ -100,7 +98,6 @@ export async function getActiveTournaments(): Promise<Tournament[]> {
   return data.tournaments;
 }
 
-// Get upcoming tournaments
 export async function getUpcomingTournaments(): Promise<Tournament[]> {
   const response = await fetch(`${API_URL}/tournaments/upcoming`, {
     headers: getAuthHeaders(),
@@ -114,7 +111,6 @@ export async function getUpcomingTournaments(): Promise<Tournament[]> {
   return data.tournaments;
 }
 
-// Get completed tournaments
 export async function getCompletedTournaments(): Promise<Tournament[]> {
   const response = await fetch(`${API_URL}/tournaments/completed`, {
     headers: getAuthHeaders(),
@@ -128,7 +124,6 @@ export async function getCompletedTournaments(): Promise<Tournament[]> {
   return data.tournaments;
 }
 
-// Get tournament by ID
 export async function getTournamentById(id: number): Promise<Tournament> {
   const response = await fetch(`${API_URL}/tournaments/${id}`, {
     headers: getAuthHeaders(),
@@ -142,7 +137,6 @@ export async function getTournamentById(id: number): Promise<Tournament> {
   return data.tournament;
 }
 
-// Get tournament bracket
 export async function getTournamentBracket(
   id: number
 ): Promise<TournamentBracket> {
@@ -157,7 +151,6 @@ export async function getTournamentBracket(
   return response.json();
 }
 
-// Get tournament participants
 export async function getTournamentParticipants(
   id: number
 ): Promise<TournamentParticipant[]> {
@@ -173,7 +166,6 @@ export async function getTournamentParticipants(
   return data.participants;
 }
 
-// Create tournament
 export async function createTournament(
   name: string,
   maxParticipants: number,
@@ -204,7 +196,6 @@ export async function createTournament(
   return data.tournament;
 }
 
-// Join tournament
 export async function joinTournament(id: number): Promise<void> {
   const token = localStorage.getItem("token");
   const response = await fetch(`${API_URL}/tournaments/${id}/join`, {
@@ -222,7 +213,6 @@ export async function joinTournament(id: number): Promise<void> {
   }
 }
 
-// Leave tournament
 export async function leaveTournament(id: number): Promise<void> {
   const token = localStorage.getItem("token");
   const response = await fetch(`${API_URL}/tournaments/${id}/leave`, {
@@ -240,7 +230,6 @@ export async function leaveTournament(id: number): Promise<void> {
   }
 }
 
-// Start tournament
 export async function startTournament(id: number): Promise<TournamentBracket> {
   const token = localStorage.getItem("token");
   const response = await fetch(`${API_URL}/tournaments/${id}/start`, {
@@ -260,7 +249,6 @@ export async function startTournament(id: number): Promise<TournamentBracket> {
   return response.json();
 }
 
-// Cancel tournament
 export async function cancelTournament(id: number): Promise<void> {
   const token = localStorage.getItem("token");
   const response = await fetch(`${API_URL}/tournaments/${id}/cancel`, {
@@ -278,7 +266,6 @@ export async function cancelTournament(id: number): Promise<void> {
   }
 }
 
-// Check if user is participant
 export async function checkParticipation(id: number): Promise<boolean> {
   const response = await fetch(`${API_URL}/tournaments/${id}/is-participant`, {
     headers: getAuthHeaders(),
@@ -292,7 +279,6 @@ export async function checkParticipation(id: number): Promise<boolean> {
   return data.isParticipant;
 }
 
-// Get match by ID
 export async function getMatch(matchId: number): Promise<TournamentMatch> {
   const response = await fetch(`${API_URL}/tournaments/matches/${matchId}`, {
     headers: getAuthHeaders(),
@@ -306,7 +292,6 @@ export async function getMatch(matchId: number): Promise<TournamentMatch> {
   return data.match;
 }
 
-// Update match result
 export async function updateMatchResult(
   matchId: number,
   player1Score: number,
@@ -335,7 +320,6 @@ export async function updateMatchResult(
   return data.match;
 }
 
-// Get user's tournaments
 export async function getUserTournaments(
   userId: number
 ): Promise<Tournament[]> {
@@ -351,7 +335,6 @@ export async function getUserTournaments(
   return data.tournaments;
 }
 
-// Get user's pending matches
 export async function getUserPendingMatches(
   userId: number
 ): Promise<TournamentMatch[]> {
@@ -370,7 +353,6 @@ export async function getUserPendingMatches(
   return data.matches;
 }
 
-// Send match invitation to opponent
 export async function sendMatchInvite(matchId: number): Promise<void> {
   const token = localStorage.getItem("token");
   const response = await fetch(
@@ -391,7 +373,6 @@ export async function sendMatchInvite(matchId: number): Promise<void> {
   }
 }
 
-// Accept match invitation
 export async function acceptMatchInvite(matchId: number): Promise<{
   success: boolean;
   matchId: number;

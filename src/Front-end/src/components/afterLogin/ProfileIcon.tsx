@@ -6,7 +6,7 @@ import { logger } from "@/utils/logger";
 export function ProfileIcon() {
   const user = getCachedUser();
 
-  // If user data not loaded yet, show loading spinner
+  
   if (!user) {
     const loadingContainer = (
       <div class="flex items-center justify-center p-2">
@@ -53,9 +53,9 @@ export function ProfileIcon() {
         </svg>
       </div>
 
-      {/* Dropdown Menu */}
+      {}
       <div class="absolute right-0 top-full mt-2 w-64 bg-black/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 overflow-hidden z-50">
-        {/* User Info Section */}
+        {}
         <div class="px-4 py-4 border-b border-primary/10 bg-linear-to-br from-primary/5 to-transparent">
           <div class="flex items-center gap-3">
             <img
@@ -71,10 +71,10 @@ export function ProfileIcon() {
           </div>
         </div>
 
-        {/* Menu Items */}
+        {}
         <div class="py-2" id="menu-items"></div>
 
-        {/* Logout Section */}
+        {}
         <div class="border-t border-primary/20">
           <button
             class="w-full px-4 py-3 flex items-center gap-3 text-red-400 hover:bg-red-500/10 transition-colors duration-200 group/logout"
@@ -88,7 +88,7 @@ export function ProfileIcon() {
     </div>
   ) as HTMLElement;
 
-  // Menu items data
+  
   const menuItems = [
     { icon: User, label: "My Profile", href: "/profile" },
     { icon: Mail, label: "Messages", href: "/chat" },
@@ -122,7 +122,7 @@ export function ProfileIcon() {
     });
   }
 
-  // Add logout icon and handler
+  
   const logoutBtn = container.querySelector("#logout-btn");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", (e) => {
@@ -141,7 +141,7 @@ export function ProfileIcon() {
     }
   }
 
-  // Load user avatar asynchronously
+  
   loadUserAvatar(user)
     .then((avatarUrl) => {
       const profileAvatar = container.querySelector(
@@ -159,7 +159,7 @@ export function ProfileIcon() {
           dropdownAvatar.src = avatarUrl;
         }
       } else {
-        // No avatar, replace with first character
+        
         if (profileAvatar) {
           const parent = profileAvatar.parentElement;
           if (parent) {

@@ -13,7 +13,7 @@ export function SignUpForm() {
     if (errorDiv) {
       errorDiv.textContent = message;
       errorDiv.style.display = "block";
-      // Auto-hide after 5 seconds
+      
       setTimeout(() => {
         errorDiv.style.display = "none";
       }, 5000);
@@ -32,7 +32,7 @@ export function SignUpForm() {
       document.getElementById("Confirm Password") as HTMLInputElement
     ).value;
 
-    // Validation
+    
     if (!username || !email || !password || !confirmPassword) {
       showError("Please fill in all fields");
       return;
@@ -52,18 +52,18 @@ export function SignUpForm() {
       const data = await register(username, email, password);
       if (data.success) {
         logger.log("Successful");
-        // Show success message before redirect
+        
         showError("✓ Account created! Redirecting to login...");
         setTimeout(() => {
           window.location.href = "/login";
         }, 1500);
       }
     } catch (error: any) {
-      // Handle different error formats from backend
+      
       let errorMessage = "Failed to create account";
 
       if (error.message) {
-        // Clean up error message
+        
         if (error.message.includes("Username already taken")) {
           errorMessage =
             "This username is already taken. Please choose another.";
@@ -89,7 +89,7 @@ export function SignUpForm() {
         <div style="position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, rgba(0, 217, 255, 0.8), rgba(0, 217, 255, 0.3), transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: -1;"></div>
         <h1 class="text-white text-xl font-semibold">Sign Up</h1>
 
-        {/* Error Message Display */}
+        {}
         <div
           id="signup-error"
           class="w-full bg-red-500/20 border border-red-500 text-red-200 px-3 py-1.5 rounded-lg text-xs text-center"

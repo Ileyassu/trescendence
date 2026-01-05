@@ -9,7 +9,7 @@ export class GameScene {
         this.engine = new Engine(canvas, true);
         this.scene = new Scene(this.engine);
 
-        // Setup camera
+        
         this.camera = new ArcRotateCamera(
             "camera",
             Math.PI / 2,
@@ -20,25 +20,25 @@ export class GameScene {
         );
         this.camera.setTarget(Vector3.Zero());
 
-        // Setup lighting
+        
         const light = new HemisphericLight('light', new Vector3(0, 1, 0), this.scene);
         light.intensity = 0.8;
 
-        // Create ground
+        
         const ground = MeshBuilder.CreateGround('ground', {width: 12, height: 6}, this.scene);
         ground.material = new StandardMaterial("groundMaterial", this.scene);
         (ground.material as StandardMaterial).diffuseColor = Color3.FromHexString("#1a1a2e");
 
-        // Create walls
+        
         this.createWall('wallNorth', new Vector3(0, 0.1, -3));
         this.createWall('wallSouth', new Vector3(0, 0.1, 3));
 
-        // Start render loop
+        
         this.engine.runRenderLoop(() => {
             this.scene.render();
         });
 
-        // Handle window resize
+        
         window.addEventListener('resize', () => {
             this.engine.resize();
         });

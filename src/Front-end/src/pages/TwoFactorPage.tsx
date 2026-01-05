@@ -7,14 +7,14 @@ import { logger } from "@/utils/logger";
 export function TwoFactorPage() {
   const container = document.createElement("div");
 
-  // Check if user should be on this page and get tempUserId from URL or localStorage
+  
   (async () => {
     const urlParams = new URLSearchParams(window.location.search);
     const tempUserIdFromUrl = urlParams.get("tempUserId");
 
-    // Store tempUserId if it comes from OAuth redirect
+    
     if (tempUserIdFromUrl) {
-      // Clear any existing auth tokens - this is a new 2FA login attempt
+      
       localStorage.removeItem("token");
       localStorage.removeItem("userId");
       localStorage.removeItem("cachedUser");
@@ -24,10 +24,10 @@ export function TwoFactorPage() {
 
     const tempUserId = localStorage.getItem("tempUserId");
 
-    // If no temp user ID, user shouldn't be here
+    
     if (!tempUserId) {
       logger.warn("No temp user ID found, redirecting to login");
-      // Clear any stale tokens
+      
       localStorage.removeItem("token");
       localStorage.removeItem("userId");
       localStorage.removeItem("cachedUser");

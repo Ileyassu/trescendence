@@ -95,8 +95,8 @@ export function initParticleBackground(
     const offsetY = (((h - particleDistance) % particleDistance) + particleDistance) / 2;
     const offsetX = (((w - particleDistance) % particleDistance) + particleDistance) / 2;
 
-    // Define a middle exclusion zone to avoid hiding buttons/forms
-    // Exclude a vertical strip in the center
+    
+    
     const excludeLeft = excludeZone?.left ?? (w - 400) / 2;
     const excludeRight = excludeZone?.right ?? (w + 400) / 2;
     const excludeTop = excludeZone?.top ?? (h - 500) / 2;
@@ -104,7 +104,7 @@ export function initParticleBackground(
 
     for (let y = offsetY; y < h; y += particleDistance) {
       for (let x = offsetX; x < w; x += particleDistance) {
-        // Skip particles in the middle exclusion zone
+        
         if (!(x > excludeLeft && x < excludeRight && y > excludeTop && y < excludeBottom)) {
           particles.push(new Particle(x, y));
         }

@@ -18,17 +18,17 @@ async function createMatch(request, reply) {
   if (!player1Id || !player2Id)
     throw ValidationError("player1Id and player2Id are required");
 
-  // Validate both player IDs (must be numbers)
+  
   const player1Validation = validateUserId(player1Id, "player1Id");
   if (!player1Validation.valid) throw ValidationError(player1Validation.error);
 
   const player2Validation = validateUserId(player2Id, "player2Id");
   if (!player2Validation.valid) throw ValidationError(player2Validation.error);
 
-  // Allow same user for local/AI games (they will be recorded as practice matches)
-  // if (player1Validation.value === player2Validation.value) {
-  // 	throw ValidationError("Cannot create match with yourself");
-  // }
+  
+  
+  
+  
 
   const match = await PongService.createMatch(
     player1Validation.value,
@@ -49,7 +49,7 @@ async function getMatchById(request, reply) {
 
   if (!id) throw ValidationError("Match ID is required");
 
-  // Validate match ID (must be a positive integer)
+  
   const validation = validateMatchId(id);
   if (!validation.valid) throw ValidationError(validation.error);
 
@@ -68,11 +68,11 @@ async function updateMatchScore(request, reply) {
       "Match ID, player1Score and player2Score are required"
     );
 
-  // Validate match ID
+  
   const matchIdValidation = validateMatchId(id);
   if (!matchIdValidation.valid) throw ValidationError(matchIdValidation.error);
 
-  // Validate scores (must be integers >= 0)
+  
   const score1Validation = validateScore(player1Score, "player1Score");
   if (!score1Validation.valid) throw ValidationError(score1Validation.error);
 
@@ -115,7 +115,7 @@ async function getAllpong_matchesByUserId(request, reply) {
 
   if (!userId) throw ValidationError("User ID is required");
 
-  // Validate user ID
+  
   const validation = validateUserId(userId, "User ID");
   if (!validation.valid) throw ValidationError(validation.error);
 

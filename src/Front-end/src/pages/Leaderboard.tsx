@@ -10,7 +10,7 @@ import { logger } from "@/utils/logger";
 export function Leaderboard() {
   const container = (
     <div class="flex min-h-screen relative bg-black">
-      {/* Animated Grid Background */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 0;"
@@ -21,7 +21,7 @@ export function Leaderboard() {
         ></div>
       </div>
 
-      {/* Multi-colored Background Effects */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 1;"
@@ -32,12 +32,12 @@ export function Leaderboard() {
         <div class="absolute bottom-1/2 left-1/3 w-64 h-64 bg-purple-500/4 rounded-full blur-[120px]"></div>
       </div>
 
-      {/* Sidebar */}
+      {}
       <div style="position: relative; z-index: 10;">
         <Sidebar />
       </div>
 
-      {/* Main content */}
+      {}
       <div
         class="flex-1 flex flex-col"
         style="position: relative; z-index: 10;"
@@ -46,7 +46,7 @@ export function Leaderboard() {
 
         <main class="flex-1 p-8">
           <div class="max-w-7xl mx-auto">
-            {/* Page Title */}
+            {}
             <div class="mb-8">
               <h1 class="text-white text-4xl font-bold mb-2">Leaderboard</h1>
               <p class="text-secondary-text text-lg">
@@ -54,18 +54,18 @@ export function Leaderboard() {
               </p>
             </div>
 
-            {/* Stats Cards */}
+            {}
             <div
               class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8"
               id="stats-container"
             ></div>
 
-            {/* Main Content Grid: Leaderboard Table + Top Champions Card */}
+            {}
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Leaderboard Table - Takes 2 columns */}
+              {}
               <div class="lg:col-span-2" id="table-container"></div>
 
-              {/* Top Champions Card - Takes 1 column */}
+              {}
               <div id="champions-container"></div>
             </div>
           </div>
@@ -78,7 +78,7 @@ export function Leaderboard() {
   const tableContainer = container.querySelector("#table-container");
   const championsContainer = container.querySelector("#champions-container");
 
-  // Initialize with loading stats
+  
   const initialStats = [
     { label: "Total Players", value: "...", icon: Users, color: "cyan" },
     {
@@ -102,7 +102,7 @@ export function Leaderboard() {
     );
   });
 
-  // Fetch real stats from backend
+  
   getAllUsers()
     .then((users) => {
       const totalPlayers = users.length;
@@ -111,7 +111,7 @@ export function Leaderboard() {
       const topScore =
         users.length > 0 ? Math.max(...users.map((u) => u.scores_count)) : 0;
 
-      // Update stats
+      
       const updatedStats = [
         {
           label: "Total Players",
@@ -157,10 +157,10 @@ export function Leaderboard() {
       logger.error("Failed to load stats:", error);
     });
 
-  // Add Table
+  
   tableContainer?.appendChild(LeaderboardTable());
 
-  // Add Top Champions Card
+  
   championsContainer?.appendChild(TopChampionsCard());
 
   return container;

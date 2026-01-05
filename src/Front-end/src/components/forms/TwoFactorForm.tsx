@@ -34,19 +34,19 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
     const input = e.target as HTMLInputElement;
     const value = input.value;
 
-    // Only allow numbers
+    
     if (!/^\d*$/.test(value)) {
       input.value = value.replace(/\D/g, "");
       return;
     }
 
-    // Limit to 6 digits
+    
     if (value.length > 6) {
       input.value = value.slice(0, 6);
       return;
     }
 
-    // Auto-focus next input
+    
     if (value.length === 1) {
       const nextInput = input.nextElementSibling as HTMLInputElement;
       if (nextInput && nextInput.tagName === "INPUT") {
@@ -58,7 +58,7 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
   const handleKeyDown = (e: KeyboardEvent) => {
     const input = e.target as HTMLInputElement;
 
-    // Handle backspace
+    
     if (e.key === "Backspace" && !input.value) {
       const prevInput = input.previousElementSibling as HTMLInputElement;
       if (prevInput && prevInput.tagName === "INPUT") {
@@ -67,7 +67,7 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
       }
     }
 
-    // Handle paste
+    
     if (e.key === "v" && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       navigator.clipboard.readText().then((text) => {
@@ -90,7 +90,7 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
 
-    // Collect all digits
+    
     const inputs = document.querySelectorAll(
       ".code-input"
     ) as NodeListOf<HTMLInputElement>;
@@ -132,7 +132,7 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
 
       const data = await response.json();
 
-      // Store the token
+      
       if (data.token) {
         localStorage.setItem("token", data.token);
         localStorage.setItem("userId", userId);
@@ -141,7 +141,7 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
 
       showSuccess("Verification successful!");
 
-      // Call success callback or redirect
+      
       if (props.onSuccess) {
         setTimeout(() => props.onSuccess!(), 1000);
       } else {
@@ -153,7 +153,7 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
       logger.error("2FA verification failed:", error);
       showError(error.message || "Verification failed. Please try again.");
 
-      // Clear inputs on error
+      
       inputs.forEach((input) => {
         input.value = "";
       });
@@ -163,7 +163,7 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
 
   const handleResendCode = async () => {
     try {
-      // TODO: Replace with actual API call when backend is ready
+      
       const response = await fetch(`${API_URL}/auth/resend-2fa`, {
         method: "POST",
         headers: {
@@ -200,10 +200,10 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
         class="flex flex-col gap-4 items-center justify-center relative w-full max-w-md py-8 px-8 rounded-3xl"
         style="background: transparent; position: relative; z-index: 1;"
       >
-        {/* Gradient Border */}
+        {}
         <div style="position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, rgba(0, 217, 255, 0.8), rgba(0, 217, 255, 0.3), transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: -1;"></div>
 
-        {/* Icon and Title */}
+        {}
         <div class="flex flex-col items-center gap-2 mb-2">
           <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center">
             <svg
@@ -228,21 +228,21 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
           </p>
         </div>
 
-        {/* Error Message Display */}
+        {}
         <div
           id="2fa-error"
           class="w-full bg-red-500/20 border border-red-500 text-red-200 px-4 py-2 rounded-lg text-sm text-center"
           style="display: none;"
         ></div>
 
-        {/* Success Message Display */}
+        {}
         <div
           id="2fa-success"
           class="w-full bg-green-500/20 border border-green-500 text-green-200 px-4 py-2 rounded-lg text-sm text-center"
           style="display: none;"
         ></div>
 
-        {/* Code Input Boxes */}
+        {}
         <div class="flex gap-3 justify-center my-4">
           {[...Array(6)].map((_, index) => (
             <input
@@ -258,7 +258,7 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
           ))}
         </div>
 
-        {/* Action Buttons */}
+        {}
         <div class="w-full flex flex-col gap-3">
           <button
             type="submit"
@@ -276,7 +276,7 @@ export function TwoFactorForm(props: TwoFactorFormProps = {}) {
           </button>
         </div>
 
-        {/* Resend Code */}
+        {}
         <div class="text-center mt-2">
           <p class="text-secondary-text text-sm">
             Didn't receive a code?{" "}

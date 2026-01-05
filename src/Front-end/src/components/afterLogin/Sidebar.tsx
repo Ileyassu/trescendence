@@ -14,7 +14,7 @@ import {
 export function Sidebar() {
   const container = (
     <aside class="sticky top-0 h-screen w-64 bg-primary-dark/50 backdrop-blur-sm flex flex-col overflow-y-auto">
-      {/* Logo */}
+      {}
       <div class="p-6 pb-8">
         <a href="/dashboard">
           <img
@@ -25,15 +25,15 @@ export function Sidebar() {
         </a>
       </div>
 
-      {/* Account Label */}
+      {}
       <div class="px-6 pb-4">
-        {/* <span class="text-secondary-text text-xs font-light uppercase tracking-wider">Account</span> */}
+        {}
       </div>
 
-      {/* Menu Items Container */}
+      {}
       <nav class="flex-1 px-3"></nav>
 
-      {/* Footer */}
+      {}
       <div class="p-6 pt-4 border-t border-primary/10">
         <p class="text-secondary-text text-xs">© 2026 VOID SPACE</p>
         <p class="text-secondary-text text-xs mt-1">Made By 26TOXIC26 & Nero</p>
@@ -41,10 +41,10 @@ export function Sidebar() {
     </aside>
   ) as HTMLElement;
 
-  // Get current path
+  
   const currentPath = window.location.pathname;
 
-  // Menu items data
+  
   const menuItems = [
     { icon: Home, label: "Home", href: "/dashboard" },
     { icon: User, label: "Profile", href: "/profile" },
@@ -56,12 +56,12 @@ export function Sidebar() {
     { icon: LogOut, label: "Logout", href: "#", isLogout: true },
   ];
 
-  // Find nav element
+  
   const nav = container.querySelector("nav");
 
-  // Build menu items manually
+  
   menuItems.forEach((item) => {
-    // Check if this item is active based on current path
+    
     const isActive = currentPath === item.href;
 
     const link = document.createElement("a");
@@ -72,10 +72,10 @@ export function Sidebar() {
         : "text-secondary-text hover:bg-primary/5 hover:text-white"
     }`;
 
-    // Add left border indicator for active item
+    
     if (isActive) {
       link.style.borderLeft = "3px solid #00D9FF";
-      link.style.paddingLeft = "13px"; // Adjust padding to account for border
+      link.style.paddingLeft = "13px"; 
     }
     if (item.isLogout) {
       link.addEventListener("click", (e) => {
@@ -83,18 +83,18 @@ export function Sidebar() {
         logout();
       });
     }
-    // Create icon
+    
     const iconElement = createElement(item.icon, {
       size: 20,
       strokeWidth: 2,
       color: isActive ? "#00D9FF" : "#878787",
     });
 
-    // set CSS class on SVG element (use setAttribute because className is read-only on SVGElement)
+    
     iconElement.setAttribute("class", "transition-colors");
     link.appendChild(iconElement);
 
-    // Create label
+    
     const label = document.createElement("span");
     label.className = "font-medium text-sm";
     label.textContent = item.label;

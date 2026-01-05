@@ -9,7 +9,7 @@ export function LoginForm() {
     if (errorDiv) {
       errorDiv.textContent = message;
       errorDiv.style.display = "block";
-      // Auto-hide after 5 seconds
+      
       setTimeout(() => {
         errorDiv.style.display = "none";
       }, 5000);
@@ -24,7 +24,7 @@ export function LoginForm() {
     const password = (document.getElementById("Password") as HTMLInputElement)
       .value;
 
-    // Validation
+    
     if (!username || !password) {
       showError("Please fill in all fields");
       return;
@@ -62,7 +62,7 @@ export function LoginForm() {
         <div style="position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, rgba(0, 217, 255, 0.8), rgba(0, 217, 255, 0.3), transparent); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: -1;"></div>
         <h1 class="text-white text-2xl font-semibold">Login</h1>
 
-        {/* Error Message Display */}
+        {}
         <div
           id="login-error"
           class="w-full bg-red-500/20 border border-red-500 text-red-200 px-4 py-2 rounded-lg text-sm text-center"

@@ -1,80 +1,80 @@
 const controller = require("../controllers/UserController");
 
 async function userRoutes(fastify) {
-  // main route (test)
+  
   fastify.get("/", controller.getMain);
 
-  // get all users
+  
   fastify.get(
     "/users",
     { preHandler: [fastify.authenticate] },
     controller.getAllUsers
   );
 
-  // get top players
+  
   fastify.get(
     "/users/top-players",
     { preHandler: [fastify.authenticate] },
     controller.getTopPlayers
   );
 
-  // get users by username query
+  
   fastify.get(
     "/users/search",
     { preHandler: [fastify.authenticate] },
     controller.searchUsersByUsername
   );
 
-  // get user by id
+  
   fastify.get(
     "/users/:id",
     { preHandler: [fastify.authenticate] },
     controller.getUserById
   );
 
-  // delete user by id
+  
   fastify.delete(
     "/users/:id",
     { preHandler: [fastify.authenticate] },
     controller.deleteUser
   );
 
-  // register new user
+  
   fastify.post(
     "/auth/register",
     { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
     controller.createUser
   );
 
-  // login user
+  
   fastify.post(
     "/auth/login",
     { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
     controller.loginUser
   );
 
-  // google oauth2 login
+  
   fastify.get(
     "/login/auth/google/callback",
     { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     controller.googleLogin
   );
 
-  // 42 Intra oauth2 login
+  
   fastify.get(
     "/login/auth/42/callback",
     { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     controller.intraLogin
   );
 
-  // github oauth2 login
+  
   fastify.get(
     "/login/auth/github/callback",
     { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     controller.githubLogin
   );
 
-  // update user password
+  
   fastify.put(
     "/users/:id/update-password",
     {
@@ -84,7 +84,7 @@ async function userRoutes(fastify) {
     controller.updateUserPassword
   );
 
-  // update user username
+  
   fastify.put(
     "/users/:id/update-username",
     {
@@ -94,7 +94,7 @@ async function userRoutes(fastify) {
     controller.updateUserUsername
   );
 
-  // update user email
+  
   fastify.put(
     "/users/:id/update-email",
     {
@@ -104,7 +104,7 @@ async function userRoutes(fastify) {
     controller.updateUserEmail
   );
 
-  // update user image
+  
   fastify.put(
     "/users/:id/update-image",
     {
@@ -114,14 +114,14 @@ async function userRoutes(fastify) {
     controller.updateUserImage
   );
 
-  // get user image
+  
   fastify.get(
     "/users/:id/image",
     { preHandler: [fastify.authenticate] },
     controller.getUserImage
   );
 
-  // remove user image
+  
   fastify.delete(
     "/users/:id/image",
     {
@@ -131,7 +131,7 @@ async function userRoutes(fastify) {
     controller.deleteUserImage
   );
 
-  // update user bio
+  
   fastify.put(
     "/users/:id/update-bio",
     {
@@ -141,7 +141,7 @@ async function userRoutes(fastify) {
     controller.updateUserBio
   );
 
-  // update user social links
+  
   fastify.put(
     "/users/:id/update-social-links",
     {
@@ -151,7 +151,7 @@ async function userRoutes(fastify) {
     controller.updateUserSocialLinks
   );
 
-  // follow user
+  
   fastify.post(
     "/users/:id/follow",
     {
@@ -161,7 +161,7 @@ async function userRoutes(fastify) {
     controller.followUser
   );
 
-  // unfollow user
+  
   fastify.post(
     "/users/:id/unfollow",
     {
@@ -171,28 +171,28 @@ async function userRoutes(fastify) {
     controller.unfollowUser
   );
 
-  // get followers
+  
   fastify.get(
     "/users/:id/followers",
     { preHandler: [fastify.authenticate] },
     controller.getFollowers
   );
 
-  // get following
+  
   fastify.get(
     "/users/:id/following",
     { preHandler: [fastify.authenticate] },
     controller.getFollowing
   );
 
-  // check if following user
+  
   fastify.get(
     "/users/:id/is-following",
     { preHandler: [fastify.authenticate] },
     controller.isFollowing
   );
 
-  // block user
+  
   fastify.post(
     "/users/:id/block",
     {
@@ -202,7 +202,7 @@ async function userRoutes(fastify) {
     controller.blockUser
   );
 
-  // unblock user
+  
   fastify.post(
     "/users/:id/unblock",
     {
@@ -212,7 +212,7 @@ async function userRoutes(fastify) {
     controller.unblockUser
   );
 
-  // setup 2FA (generate QR code without enabling)
+  
   fastify.get(
     "/users/:id/2fa/setup",
     {
@@ -222,7 +222,7 @@ async function userRoutes(fastify) {
     controller.setupTwoFactorAuth
   );
 
-  // enable 2FA
+  
   fastify.post(
     "/users/:id/2fa/enable",
     {
@@ -232,7 +232,7 @@ async function userRoutes(fastify) {
     controller.enableTwoFactorAuth
   );
 
-  // disable 2FA
+  
   fastify.post(
     "/users/:id/2fa/disable",
     {
@@ -242,7 +242,7 @@ async function userRoutes(fastify) {
     controller.disableTwoFactorAuth
   );
 
-  // verify 2FA (no auth needed - this is part of login)
+  
   fastify.post(
     "/users/:id/2fa/verify",
     { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },

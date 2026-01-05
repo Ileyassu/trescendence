@@ -11,7 +11,7 @@ export class AIGame {
   private ballVelocity = { x: 0.04, z: 0.04 };
   private gameActive = false;
   private aiReactionTime = 0;
-  private aiReactionDelay = 3; // Faster AI reactions (was 10)
+  private aiReactionDelay = 3; 
   private onGameEnd: ((playerScore: number, aiScore: number) => void) | null =
     null;
 
@@ -23,26 +23,26 @@ export class AIGame {
     this.scene = scene;
     this.onGameEnd = onGameEnd || null;
 
-    // Create player paddle
+    
     this.playerPaddle = new Paddle(
       scene,
       new Vector3(5.5, 0.1, 0),
       playerName,
-      "#06b6d4" // Cyan
+      "#06b6d4" 
     );
 
-    // Create AI paddle
+    
     this.aiPaddle = new Paddle(
       scene,
       new Vector3(-5.5, 0.1, 0),
       "AI",
-      "#ec4899" // Pink
+      "#ec4899" 
     );
 
-    // Create ball
+    
     this.ball = new Ball(scene, new Vector3(0, 0.15, 0));
 
-    // Setup controls
+    
     this.setupControls();
   }
 
@@ -60,7 +60,7 @@ export class AIGame {
     this.scene.onBeforeRenderObservable.add(() => {
       if (!this.gameActive) return;
 
-      // Player controls (WASD or Arrow keys)
+      
       if (inputMap["w"] || inputMap["W"] || inputMap["ArrowUp"]) {
         this.playerPaddle.moveUp(0.1);
       }
@@ -68,19 +68,19 @@ export class AIGame {
         this.playerPaddle.moveDown(0.1);
       }
 
-      // AI control
+      
       this.updateAI();
 
-      // Update ball
+      
       this.updateBall();
     });
   }
 
   private updateAI() {
-    // AI only reacts periodically (simulates human reaction time)
+    
     this.aiReactionTime++;
 
-    // AI starts tracking when ball is on its half of the field
+    
     if (
       this.aiReactionTime >= this.aiReactionDelay &&
       this.ball.mesh.position.x < 0
@@ -91,28 +91,28 @@ export class AIGame {
       const paddleZ = this.aiPaddle.mesh.position.z;
       const diff = ballZ - paddleZ;
 
-      // Reduced randomness for better accuracy
+      
       const error = (Math.random() - 0.5) * 0.15;
       const targetDiff = diff + error;
 
-      // Dynamic speed based on distance - faster when far, precise when close
+      
       let speed = 0.1;
       const distance = Math.abs(targetDiff);
 
       if (distance > 1) {
-        speed = 0.15; // Move faster when ball is far
+        speed = 0.15; 
       } else if (distance < 0.3) {
-        speed = 0.08; // Slow down for precision when close
+        speed = 0.08; 
       }
 
-      // Check if AI can actually move in the desired direction
-      // Paddle bounds are -2.5 to 2.5
-      const canMoveUp = paddleZ > -2.4; // Leave small margin
-      const canMoveDown = paddleZ < 2.4; // Leave small margin
+      
+      
+      const canMoveUp = paddleZ > -2.4; 
+      const canMoveDown = paddleZ < 2.4; 
 
       if (Math.abs(targetDiff) > 0.15) {
-        // targetDiff > 0 means ball is at higher Z, so paddle needs to move DOWN (increase Z)
-        // targetDiff < 0 means ball is at lower Z, so paddle needs to move UP (decrease Z)
+        
+        
         if (targetDiff > 0 && canMoveDown) {
           this.aiPaddle.moveDown(speed);
         } else if (targetDiff < 0 && canMoveUp) {
@@ -123,11 +123,11 @@ export class AIGame {
   }
 
   private updateBall() {
-    // Move ball
+    
     this.ball.mesh.position.x += this.ballVelocity.x;
     this.ball.mesh.position.z += this.ballVelocity.z;
 
-    // Wall collisions (top and bottom)
+    
     if (this.ball.mesh.position.z > 3 || this.ball.mesh.position.z < -3) {
       this.ballVelocity.z = -this.ballVelocity.z;
       this.ball.mesh.position.z = Math.max(
@@ -136,11 +136,11 @@ export class AIGame {
       );
     }
 
-    // Paddle collisions
+    
     this.checkPaddleCollision(this.playerPaddle, 5.5);
     this.checkPaddleCollision(this.aiPaddle, -5.5);
 
-    // Score (ball goes off screen)
+    
     if (this.ball.mesh.position.x > 6) {
       this.aiPaddle.updateScore(this.aiPaddle.score + 1);
       this.resetBall();

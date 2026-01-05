@@ -25,7 +25,7 @@ export class Paddle {
     this.scene = scene;
     this.username = username;
 
-    // Create paddle mesh
+    
     this.mesh = MeshBuilder.CreateBox(
       "paddle",
       { width: 1, height: 0.2, depth: 0.01 },
@@ -69,23 +69,23 @@ export class Paddle {
   }
 
   public moveUp(distance: number) {
-    // Paddle is 1 unit wide, so it extends 0.5 units from center
-    // Keep paddle within bounds: -2.5 to 2.5 (leaving 0.5 unit margin on each side)
+    
+    
     if (this.mesh.position.z - distance >= -2.5) {
       this.mesh.position.z -= distance;
     }
   }
 
   public moveDown(distance: number) {
-    // Paddle is 1 unit wide, so it extends 0.5 units from center
-    // Keep paddle within bounds: -2.5 to 2.5 (leaving 0.5 unit margin on each side)
+    
+    
     if (this.mesh.position.z + distance <= 2.5) {
       this.mesh.position.z += distance;
     }
   }
 
   public setPosition(z: number) {
-    // Clamp position between -2.5 and 2.5 to keep paddle within walls
+    
     this.mesh.position.z = Math.max(-2.5, Math.min(2.5, z));
   }
 }

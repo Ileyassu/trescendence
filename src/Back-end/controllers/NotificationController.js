@@ -6,10 +6,8 @@ const green = "\x1b[32m";
 const reset = "\x1b[0m";
 const bold = "\x1b[1m";
 
-// WebSocket clients map: userId -> connection
 let notificationClients = new Map();
 
-// Broadcast notification to a specific user
 function broadcastNotification(user_id, notification) {
   if (notificationClients.has(user_id)) {
     const connection = notificationClients.get(user_id);
@@ -63,7 +61,7 @@ function markAsRead(request, reply) {
   const { id } = request.params;
   const notificationId = parseInt(id, 10);
 
-  // Validate notification ID
+  
   if (isNaN(notificationId) || notificationId <= 0) {
     throw ValidationError("Invalid notification ID");
   }
@@ -97,7 +95,7 @@ function deleteNotification(request, reply) {
   const { id } = request.params;
   const notificationId = parseInt(id, 10);
 
-  // Validate notification ID
+  
   if (isNaN(notificationId) || notificationId <= 0) {
     throw ValidationError("Invalid notification ID");
   }
@@ -114,9 +112,8 @@ function deleteNotification(request, reply) {
   }
 }
 
-// WebSocket handler
 function notificationWebSocketHandler(connection, req, fastify) {
-  // Manually verify JWT from query parameter
+  
   const token = req.query.token;
 
   if (!token) {
@@ -143,7 +140,7 @@ function notificationWebSocketHandler(connection, req, fastify) {
     `${time()} ${green}${bold}[INFO]${reset} User ${user_id} connected to notifications WebSocket`
   );
 
-  // Send initial unread count
+  
   try {
     const count = NotificationService.getUnreadCount(user_id);
     connection.send(
@@ -156,7 +153,7 @@ function notificationWebSocketHandler(connection, req, fastify) {
     console.error(`${time()} [ERROR] Failed to send initial count:`, error);
   }
 
-  // Handle messages from client
+  
   connection.on("message", (message) => {
     try {
       const parsed = JSON.parse(message.toString("utf8"));

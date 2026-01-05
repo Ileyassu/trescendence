@@ -16,7 +16,7 @@ interface TournamentMatchInvite {
 let currentModal: HTMLElement | null = null;
 
 export function showTournamentMatchModal(invite: TournamentMatchInvite) {
-  // Remove any existing modal
+  
   hideTournamentMatchModal();
 
   const modal = document.createElement("div");
@@ -109,14 +109,14 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
   document.body.appendChild(modal);
   currentModal = modal;
 
-  // Play notification sound (optional)
+  
   try {
     const audio = new Audio("/media/assets/notification.mp3");
     audio.volume = 0.5;
     audio.play().catch(() => {});
   } catch (e) {}
 
-  // Countdown timer
+  
   let countdown = 30;
   const timerElement = modal.querySelector("#countdown-timer");
   const countdownInterval = setInterval(() => {
@@ -128,12 +128,12 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
     }
   }, 1000);
 
-  // Accept button
+  
   const acceptBtn = modal.querySelector("#accept-tournament-match");
   acceptBtn?.addEventListener("click", async () => {
     clearInterval(countdownInterval);
 
-    // Update button to loading state
+    
     if (acceptBtn) {
       acceptBtn.innerHTML = `<span class="animate-pulse">Joining game...</span>`;
       (acceptBtn as HTMLButtonElement).disabled = true;
@@ -142,7 +142,7 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
     try {
       await acceptMatchInvite(invite.matchId);
 
-      // Store match info and navigate to game
+      
       sessionStorage.setItem(
         "tournamentMatch",
         JSON.stringify({
@@ -164,7 +164,7 @@ export function showTournamentMatchModal(invite: TournamentMatchInvite) {
     }
   });
 
-  // Decline button
+  
   const declineBtn = modal.querySelector("#decline-tournament-match");
   declineBtn?.addEventListener("click", () => {
     clearInterval(countdownInterval);
@@ -177,7 +177,7 @@ export function hideTournamentMatchModal() {
     currentModal.remove();
     currentModal = null;
   }
-  // Also try by ID in case reference is lost
+  
   const existing = document.getElementById("tournament-match-modal");
   if (existing) existing.remove();
 }

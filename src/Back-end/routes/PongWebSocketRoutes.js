@@ -7,7 +7,7 @@ const bold = "\x1b[1m";
 
 async function pongWebSocketRoutes(fastify) {
   fastify.get("/ws/pong", { websocket: true }, (connection, req) => {
-    // Verify JWT token from query parameter
+    
     const token = req.query.token;
     if (!token) {
       connection.close(4001, "Authentication required");
@@ -32,7 +32,7 @@ async function pongWebSocketRoutes(fastify) {
     const userId = user.id;
     const socket = connection;
 
-    // Attach userId to socket for match creation
+    
     socket.userId = userId;
 
     console.log(
@@ -46,16 +46,16 @@ async function pongWebSocketRoutes(fastify) {
         const data = JSON.parse(msg.toString());
 
         if (data.type === "join") {
-          // Player wants to join a regular game
+          
           roomManager.handleJoin(socket);
         } else if (data.type === "join_tournament") {
-          // Player wants to join a specific tournament match
+          
           const { matchId, isPlayer1 } = data;
           if (matchId !== undefined) {
             roomManager.handleTournamentJoin(socket, matchId, isPlayer1);
           }
         } else if (data.type === "join_challenge") {
-          // Player wants to join a private challenge game from chat
+          
           const { challengeId, challengerId, challengedId } = data;
           console.log(
             `${time()} [PONG] Player ${userId} joining challenge: ${challengeId}, challenger: ${challengerId}, challenged: ${challengedId}`
@@ -71,7 +71,7 @@ async function pongWebSocketRoutes(fastify) {
             console.error(`${time()} [PONG] Invalid challenge data:`, data);
           }
         } else if (data.type === "move") {
-          // Player moved their paddle
+          
           const room = roomManager.getRoom(socket);
           if (room) {
             room.updatePaddle(socket, data.y);

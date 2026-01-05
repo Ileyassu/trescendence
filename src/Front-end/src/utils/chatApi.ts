@@ -20,9 +20,6 @@ export interface CreateChatResponse {
   chat: number;
 }
 
-/**
- * Create a new chat between two users
- */
 export async function createChat(
   user1: number,
   user2: number
@@ -55,9 +52,6 @@ export async function createChat(
   }
 }
 
-/**
- * Get chat by ID
- */
 export async function getChatById(chatId: number): Promise<Chat> {
   try {
     const token = localStorage.getItem("token");
@@ -84,9 +78,6 @@ export async function getChatById(chatId: number): Promise<Chat> {
   }
 }
 
-/**
- * Get all chats for a user
- */
 export async function getUserChats(userId: number): Promise<Chat[]> {
   try {
     const token = localStorage.getItem("token");
@@ -113,9 +104,6 @@ export async function getUserChats(userId: number): Promise<Chat[]> {
   }
 }
 
-/**
- * Get all messages in a chat
- */
 export async function getChatMessages(chatId: number): Promise<Message[]> {
   try {
     const token = localStorage.getItem("token");

@@ -21,7 +21,7 @@ export function TopPlayers() {
     "#top-players-container"
   ) as HTMLElement;
 
-  // Load top players from API
+  
   async function loadTopPlayers() {
     try {
       const players = await getTopPlayers(5);
@@ -60,7 +60,7 @@ export function TopPlayers() {
     playerCard.className =
       "flex items-center gap-3 p-3 rounded-xl bg-gray-800/40 border border-gray-700/30 hover:bg-gray-800/60 hover:border-primary/30 transition-all cursor-pointer";
 
-    // Rank with medal
+    
     const rankWrapper = document.createElement("div");
     rankWrapper.className = "flex flex-col items-center gap-0.5";
 
@@ -84,7 +84,7 @@ export function TopPlayers() {
     rankBadge.textContent = `#${rank}`;
     rankWrapper.appendChild(rankBadge);
 
-    // Avatar
+    
     const avatarBorder = document.createElement("div");
     avatarBorder.className = "w-12 h-12 rounded-full p-[2px] shadow-lg";
     avatarBorder.style.background = `linear-gradient(135deg, ${trophyColor}, ${trophyColor})`;
@@ -96,7 +96,7 @@ export function TopPlayers() {
 
     avatarBorder.appendChild(avatar);
 
-    // Load user avatar asynchronously
+    
     loadUserAvatar(player).then((avatarUrl) => {
       if (avatarUrl) {
         const img = document.createElement("img");
@@ -104,7 +104,7 @@ export function TopPlayers() {
         img.alt = player.username;
         img.className = "w-full h-full object-cover rounded-full";
         img.onerror = () => {
-          // Keep fallback character if image fails
+          
           avatar.innerHTML = "";
           avatar.className =
             "w-full h-full rounded-full bg-linear-to-br from-primary to-primary/30 flex items-center justify-center text-lg font-bold text-white";
@@ -118,7 +118,7 @@ export function TopPlayers() {
       logger.warn("Failed to load avatar for", player.username, error);
     });
 
-    // Player info
+    
     const infoWrapper = document.createElement("div");
     infoWrapper.className = "flex-1 min-w-0";
 
@@ -128,7 +128,7 @@ export function TopPlayers() {
 
     infoWrapper.appendChild(name);
 
-    // Chat button
+    
     const button = document.createElement("button");
     button.className =
       "bg-primary hover:bg-primary/90 text-black text-xs font-bold px-3 py-1.5 rounded-lg transition-all flex-shrink-0";
@@ -137,7 +137,7 @@ export function TopPlayers() {
       e.preventDefault();
       e.stopPropagation();
 
-      // Disable button during request
+      
       button.disabled = true;
       button.classList.add("opacity-50", "cursor-not-allowed");
 
@@ -149,7 +149,7 @@ export function TopPlayers() {
           return;
         }
 
-        // Don't allow chatting with yourself
+        
         if (currentUser.id === player.id) {
           logger.warn("Cannot chat with yourself");
           button.disabled = false;
@@ -161,23 +161,23 @@ export function TopPlayers() {
           `Creating chat between user ${currentUser.id} and player ${player.id}`
         );
 
-        // Create or get chat with this player
+        
         const chatId = await createChat(currentUser.id, player.id);
 
         logger.log(`Chat created/found with ID: ${chatId}`);
 
-        // Navigate to chat page with the chat ID
+        
         localStorage.setItem("selectedChatId", chatId.toString());
         window.location.href = "/chat";
       } catch (error) {
         logger.error("Failed to create chat:", error);
-        // Re-enable button on error
+        
         button.disabled = false;
         button.classList.remove("opacity-50", "cursor-not-allowed");
       }
     };
 
-    // Click on card to view profile (except button)
+    
     playerCard.onclick = (e) => {
       if (e.target !== button && !button.contains(e.target as Node)) {
         window.location.href = `/profile?id=${player.id}`;
@@ -192,7 +192,7 @@ export function TopPlayers() {
     return playerCard;
   }
 
-  // Load players on mount
+  
   loadTopPlayers();
 
   return widget;

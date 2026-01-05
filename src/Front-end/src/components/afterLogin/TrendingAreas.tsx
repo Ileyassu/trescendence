@@ -13,17 +13,17 @@ export function TrendingAreas() {
 
   const section = (
     <div class="mb-8">
-      {/* Mode Selection Menu */}
+      {}
       <div id="mode-menu">
-        {/* Section Header */}
+        {}
         <div class="mb-6">
           <h2 class="text-white text-2xl font-bold mb-2">Trending Areas</h2>
           <p class="text-secondary-text text-sm">Choose your game mode</p>
         </div>
 
-        {/* Game Mode Cards Grid - Same as PongGame */}
+        {}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Local Mode */}
+          {}
           <button
             id="btn-local"
             class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer"
@@ -41,7 +41,7 @@ export function TrendingAreas() {
             </div>
           </button>
 
-          {/* AI Mode */}
+          {}
           <button
             id="btn-ai"
             class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer"
@@ -59,7 +59,7 @@ export function TrendingAreas() {
             </div>
           </button>
 
-          {/* Remote Mode */}
+          {}
           <button
             id="btn-remote"
             class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer"
@@ -78,7 +78,7 @@ export function TrendingAreas() {
           </button>
         </div>
 
-        {/* How to Play Section */}
+        {}
         <div class="mt-8 bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-6">
           <h3 class="text-white text-lg font-bold mb-3">How to Play</h3>
           <ul class="text-secondary-text text-sm space-y-2">
@@ -99,7 +99,7 @@ export function TrendingAreas() {
         </div>
       </div>
 
-      {/* Player Names Modal */}
+      {}
       <div
         id="player-names-modal"
         class="hidden fixed inset-0 flex items-center justify-center"
@@ -155,13 +155,13 @@ export function TrendingAreas() {
         </div>
       </div>
 
-      {/* Game Canvas Container - Fullscreen */}
+      {}
       <div
         id="game-container"
         class="hidden fixed inset-0 bg-black"
         style="z-index: 1000;"
       >
-        {/* Background effects */}
+        {}
         <div
           class="fixed inset-0 overflow-hidden pointer-events-none"
           style="z-index: 0;"
@@ -180,7 +180,7 @@ export function TrendingAreas() {
           <div class="absolute bottom-1/4 right-1/3 w-80 h-80 bg-cyan-500/5 rounded-full blur-[140px]"></div>
         </div>
 
-        {/* Game content */}
+        {}
         <div class="relative flex-1 p-8 overflow-auto" style="z-index: 10;">
           <div class="max-w-7xl mx-auto">
             <div class="mb-4 flex items-center gap-4">
@@ -210,7 +210,7 @@ export function TrendingAreas() {
     </div>
   ) as HTMLElement;
 
-  // Add icons - Same as PongGame
+  
   const iconLocal = section.querySelector("#icon-local");
   if (iconLocal)
     iconLocal.appendChild(createElement(Users, { size: 32, color: "#06b6d4" }));
@@ -228,7 +228,7 @@ export function TrendingAreas() {
   const iconBack = section.querySelector("#icon-back");
   if (iconBack) iconBack.appendChild(createElement(ArrowLeft, { size: 20 }));
 
-  // Get elements
+  
   const modeMenu = section.querySelector("#mode-menu") as HTMLElement;
   const gameContainer = section.querySelector("#game-container") as HTMLElement;
   const gameTitle = section.querySelector("#game-title") as HTMLElement;
@@ -244,7 +244,7 @@ export function TrendingAreas() {
     "#player2-input"
   ) as HTMLInputElement;
 
-  // Mode selection handlers
+  
   const btnLocal = section.querySelector("#btn-local") as HTMLButtonElement;
   const btnAI = section.querySelector("#btn-ai") as HTMLButtonElement;
   const btnRemote = section.querySelector("#btn-remote") as HTMLButtonElement;
@@ -274,7 +274,7 @@ export function TrendingAreas() {
     modeMenu.classList.add("hidden");
     gameContainer.classList.remove("hidden");
 
-    // Initialize Babylon.js scene
+    
     gameScene = new GameScene(canvas);
 
     if (mode === "local") {
@@ -369,7 +369,7 @@ export function TrendingAreas() {
     hidePlayerNamesModal();
   });
 
-  // Enter key to start game from modal
+  
   player2Input.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       btnStartLocal.click();

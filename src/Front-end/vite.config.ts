@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/postcss";
 
 export default defineConfig({
   server: {
-    host: "0.0.0.0", // Listen on all network interfaces
+    host: "0.0.0.0", 
     port: 5173,
     strictPort: true,
   },

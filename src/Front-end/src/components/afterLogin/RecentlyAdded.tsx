@@ -17,20 +17,20 @@ export function RecentlyAdded() {
 
   const container = widget.querySelector("#friends-container");
 
-  // Store widget reference globally for refreshing
+  
   (window as any).__recentFollowersWidget = widget;
 
-  // Fetch followers (friends)
+  
   const loadFriends = async () => {
     logger.log("RecentlyAdded: Starting loadFriends");
 
-    // Wait for user to be cached
+    
     let user = getCachedUser();
     let attempts = 0;
     logger.log("RecentlyAdded: Initial getCachedUser result:", user);
 
     while (!user && attempts < 30) {
-      // Increased to 30 attempts (3 seconds)
+      
       await new Promise((resolve) => setTimeout(resolve, 100));
       user = getCachedUser();
       attempts++;
@@ -60,12 +60,12 @@ export function RecentlyAdded() {
     logger.log("RecentlyAdded: Loading friends for user", user.id);
 
     try {
-      // Load the list of people I'm following from the API
+      
       const followingList = await getFollowing();
 
       logger.log("RecentlyAdded: Following list from API", followingList);
 
-      // If no one is being followed, show empty state
+      
       if (followingList.length === 0) {
         container.innerHTML = "";
         const emptyMessage = document.createElement("div");
@@ -75,12 +75,12 @@ export function RecentlyAdded() {
         return;
       }
 
-      // Use the following list directly from API (already has id and username)
-      const followingUsers: Follower[] = followingList.slice(0, 4); // Show max 4
+      
+      const followingUsers: Follower[] = followingList.slice(0, 4); 
 
       logger.log("RecentlyAdded: Following users", followingUsers);
 
-      // Clear loading message
+      
       container.innerHTML = "";
 
       if (followingUsers.length === 0) {
@@ -91,7 +91,7 @@ export function RecentlyAdded() {
         return;
       }
 
-      // Function to create a follower item
+      
       const createFollowerItem = (follower: Follower) => {
         const userItem = document.createElement("div");
         userItem.className =
@@ -100,18 +100,18 @@ export function RecentlyAdded() {
           window.location.href = `/profile?id=${follower.id}`;
         });
 
-        // Avatar container
+        
         const avatarWrapper = document.createElement("div");
         avatarWrapper.className = "relative";
 
-        // Create initial fallback with first character
+        
         const avatarInitial = document.createElement("div");
         avatarInitial.className =
           "w-12 h-12 rounded-full border-2 border-primary/30 bg-primary/20 flex items-center justify-center text-primary font-bold";
         avatarInitial.textContent = follower.username.charAt(0).toUpperCase();
         avatarWrapper.appendChild(avatarInitial);
 
-        // Fetch user's profile image
+        
         const token = localStorage.getItem("token");
         fetch(`${API_URL}/users/${follower.id}/image`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -121,14 +121,14 @@ export function RecentlyAdded() {
             if (blob) {
               const reader = new FileReader();
               reader.onloadend = () => {
-                // Replace with actual image
+                
                 const avatarImg = document.createElement("img");
                 avatarImg.className =
                   "w-12 h-12 rounded-full border-2 border-primary/30 object-cover";
                 avatarImg.alt = follower.username;
                 avatarImg.src = reader.result as string;
                 avatarImg.onerror = () => {
-                  // Restore fallback if image fails to load
+                  
                   avatarWrapper.innerHTML = "";
                   avatarWrapper.appendChild(avatarInitial);
                 };
@@ -137,13 +137,13 @@ export function RecentlyAdded() {
               };
               reader.readAsDataURL(blob);
             }
-            // If no blob, keep the initial character fallback
+            
           })
           .catch(() => {
-            // Keep the initial character fallback on error
+            
           });
 
-        // User info
+        
         const info = document.createElement("div");
         info.className = "flex-1 min-w-0";
 
@@ -158,7 +158,7 @@ export function RecentlyAdded() {
         info.appendChild(name);
         info.appendChild(role);
 
-        // Online status indicator
+        
         const status = document.createElement("div");
         status.className = "w-2 h-2 rounded-full bg-green-500 flex-shrink-0";
         status.title = "Online";
@@ -170,12 +170,12 @@ export function RecentlyAdded() {
         return userItem;
       };
 
-      // Display the people I'm following
+      
       followingUsers.forEach((follower: Follower) => {
         container.appendChild(createFollowerItem(follower));
       });
 
-      // Show "Show More" button if there are more than 4 people I'm following
+      
       if (followingList.length > 4) {
         const showMoreBtn = document.createElement("button");
         showMoreBtn.className =
@@ -185,7 +185,7 @@ export function RecentlyAdded() {
         } more)`;
 
         showMoreBtn.addEventListener("click", () => {
-          // Create modal backdrop
+          
           const modal = document.createElement("div");
           modal.className =
             "fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4";
@@ -193,12 +193,12 @@ export function RecentlyAdded() {
             if (e.target === modal) modal.remove();
           });
 
-          // Modal content
+          
           const modalContent = document.createElement("div");
           modalContent.className =
             "bg-gray-900 border border-gray-700 rounded-xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto shadow-2xl";
 
-          // Modal header
+          
           const header = document.createElement("div");
           header.className = "flex items-center justify-between mb-6";
 
@@ -215,11 +215,11 @@ export function RecentlyAdded() {
           header.appendChild(title);
           header.appendChild(closeBtn);
 
-          // Following list - Use data directly from API
+          
           const followersList = document.createElement("div");
           followersList.className = "space-y-2";
 
-          // Add all following users to modal (already have data from API)
+          
           for (const follower of followingList) {
             followersList.appendChild(createFollowerItem(follower));
           }
@@ -245,7 +245,7 @@ export function RecentlyAdded() {
 
   loadFriends();
 
-  // Listen for friendAdded event to reload followers list
+  
   const handleFriendAdded = () => {
     loadFriends();
   };

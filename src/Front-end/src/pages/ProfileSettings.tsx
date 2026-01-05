@@ -25,7 +25,6 @@ import {
 } from "@/utils/api";
 import { API_URL } from "@/config";
 
-// Toast notification helper
 function showToast(
   message: string,
   type: "success" | "error" | "info" = "info"
@@ -53,7 +52,6 @@ function showToast(
   }, 3000);
 }
 
-// Create Disable 2FA Modal
 function createDisable2FAModal(
   onConfirm: (password: string) => void,
   onCancel: () => void,
@@ -62,7 +60,7 @@ function createDisable2FAModal(
   const modal = (
     <div class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[10000] animate-fade-in">
       <div class="bg-primary-dark/95 backdrop-blur-xl border border-red-500/30 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl animate-scale-in">
-        {/* Header */}
+        {}
         <div class="flex items-start justify-between mb-6">
           <div class="flex items-center gap-3">
             <div
@@ -84,7 +82,7 @@ function createDisable2FAModal(
           </button>
         </div>
 
-        {/* Warning Message */}
+        {}
         <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-6">
           <p class="text-red-300 text-sm">
             ⚠️ Disabling Two-Factor Authentication will make your account less
@@ -94,7 +92,7 @@ function createDisable2FAModal(
           </p>
         </div>
 
-        {/* Password Input - Only show for non-OAuth users */}
+        {}
         {!isOAuthUser && (
           <div class="mb-6">
             <label class="block text-sm font-medium text-secondary-text mb-2">
@@ -110,7 +108,7 @@ function createDisable2FAModal(
           </div>
         )}
 
-        {/* OAuth User Info */}
+        {}
         {isOAuthUser && (
           <div class="mb-6">
             <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-4">
@@ -121,7 +119,7 @@ function createDisable2FAModal(
           </div>
         )}
 
-        {/* Action Buttons */}
+        {}
         <div class="flex gap-3">
           <button
             id="cancel-disable-btn"
@@ -140,7 +138,7 @@ function createDisable2FAModal(
     </div>
   ) as HTMLElement;
 
-  // Add icons
+  
   const alertIcon = modal.querySelector("#alert-icon");
   if (alertIcon) {
     const icon = createElement(AlertTriangle, {
@@ -157,7 +155,7 @@ function createDisable2FAModal(
     closeIcon.appendChild(icon);
   }
 
-  // Event handlers
+  
   const passwordInput = modal.querySelector(
     "#disable-2fa-password"
   ) as HTMLInputElement;
@@ -167,13 +165,13 @@ function createDisable2FAModal(
   const closeBtn = modal.querySelector("#close-disable-modal");
 
   const handleConfirm = () => {
-    // For OAuth users, no password needed
+    
     if (isOAuthUser) {
-      onConfirm(""); // Empty password for OAuth users
+      onConfirm(""); 
       return;
     }
 
-    // For regular users, validate password
+    
     const password = passwordInput?.value?.trim() || "";
     if (!password) {
       if (passwordError) {
@@ -197,20 +195,20 @@ function createDisable2FAModal(
   cancelBtn?.addEventListener("click", handleCancel);
   closeBtn?.addEventListener("click", handleCancel);
 
-  // Handle Enter key
+  
   passwordInput?.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       handleConfirm();
     }
   });
 
-  // Clear error on input
+  
   passwordInput?.addEventListener("input", () => {
     passwordError.classList.add("hidden");
     passwordInput.classList.remove("border-red-500");
   });
 
-  // Close on backdrop click
+  
   modal.addEventListener("click", (e) => {
     if (e.target === modal) {
       handleCancel();
@@ -225,12 +223,12 @@ export function ProfileSettings() {
   const username = user?.username;
   const email = user?.email;
 
-  // Use placeholder initially
+  
   let profileImg = "/media/avatar/avatar.png";
 
   const container = (
     <div class="flex min-h-screen relative bg-black">
-      {/* Animated Grid Background */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 0;"
@@ -241,7 +239,7 @@ export function ProfileSettings() {
         ></div>
       </div>
 
-      {/* Multi-colored Background Effects - Darker Space Theme */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 1;"
@@ -252,35 +250,35 @@ export function ProfileSettings() {
         <div class="absolute bottom-1/2 left-1/3 w-64 h-64 bg-purple-500/4 rounded-full blur-[120px]"></div>
       </div>
 
-      {/* Decorative Colorful Circles - Non-blurry */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 2;"
       >
-        {/* Top Right Circle - Gradient */}
+        {}
         <div class="absolute top-20 right-20 w-40 h-40 bg-linear-to-br from-cyan-500/30 via-blue-500/25 to-purple-500/20 rounded-full border-2 border-cyan-400/40"></div>
 
-        {/* Bottom Left Circle - Gradient */}
+        {}
         <div class="absolute bottom-20 left-20 w-40 h-40 bg-linear-to-tr from-pink-500/30 via-purple-500/25 to-orange-500/20 rounded-full border-2 border-pink-400/40"></div>
       </div>
 
-      {/* Sidebar on the LEFT */}
+      {}
       <div style="position: relative; z-index: 10;">
         <Sidebar />
       </div>
 
-      {/* Main content area on the RIGHT */}
+      {}
       <div
         class="flex-1 flex flex-col"
         style="position: relative; z-index: 10;"
       >
-        {/* Header at the TOP of main area */}
+        {}
         <Header />
 
-        {/* Page content below header */}
+        {}
         <main class="flex-1 p-8">
           <div class="max-w-6xl mx-auto">
-            {/* Page Title */}
+            {}
             <div class="mb-6">
               <h1 class="text-2xl font-bold text-white mb-1">
                 Profile Settings
@@ -290,18 +288,18 @@ export function ProfileSettings() {
               </p>
             </div>
 
-            {/* Settings Content */}
+            {}
             <div class="space-y-5">
-              {/* Profile Information & Account Security - Side by Side */}
+              {}
               <div class="grid grid-cols-2 gap-5">
-                {/* Profile Information Card */}
+                {}
                 <div class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-5">
                   <h2 class="text-lg font-bold text-white mb-4">
                     Profile Information
                   </h2>
 
                   <div class="space-y-4">
-                    {/* Avatar Section */}
+                    {}
                     <div class="flex items-center gap-4">
                       <div class="relative group">
                         <img
@@ -336,7 +334,7 @@ export function ProfileSettings() {
                       </div>
                     </div>
 
-                    {/* Username Field */}
+                    {}
                     <div>
                       <label class="block text-white text-sm font-medium mb-1.5">
                         Username
@@ -349,7 +347,7 @@ export function ProfileSettings() {
                       />
                     </div>
 
-                    {/* Email Field */}
+                    {}
                     <div>
                       <label class="block text-white text-sm font-medium mb-1.5">
                         Email
@@ -362,7 +360,7 @@ export function ProfileSettings() {
                       />
                     </div>
 
-                    {/* Bio Field */}
+                    {}
                     <div>
                       <label class="block text-white text-sm font-medium mb-1.5">
                         Bio
@@ -377,14 +375,14 @@ export function ProfileSettings() {
                   </div>
                 </div>
 
-                {/* Account Security Card */}
+                {}
                 <div class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-5">
                   <h2 class="text-lg font-bold text-white mb-4">
                     Account Security
                   </h2>
 
                   <div class="space-y-4">
-                    {/* Current Password */}
+                    {}
                     <div>
                       <label class="block text-white text-sm font-medium mb-1.5">
                         Current Password
@@ -397,7 +395,7 @@ export function ProfileSettings() {
                       />
                     </div>
 
-                    {/* New Password */}
+                    {}
                     <div>
                       <label class="block text-white text-sm font-medium mb-1.5">
                         New Password
@@ -410,7 +408,7 @@ export function ProfileSettings() {
                       />
                     </div>
 
-                    {/* Confirm Password */}
+                    {}
                     <div>
                       <label class="block text-white text-sm font-medium mb-1.5">
                         Confirm New Password
@@ -423,7 +421,7 @@ export function ProfileSettings() {
                       />
                     </div>
 
-                    {/* 2FA Toggle Section */}
+                    {}
                     <div class="pt-4 mt-4 border-t border-primary/10">
                       <div class="bg-black/30 border border-primary/10 rounded-lg p-4">
                         <div class="flex items-start justify-between gap-3">
@@ -474,12 +472,12 @@ export function ProfileSettings() {
                 </div>
               </div>
 
-              {/* Social Links Card - Full Width */}
+              {}
               <div class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-5">
                 <h2 class="text-lg font-bold text-white mb-4">Social Links</h2>
 
                 <div class="space-y-3">
-                  {/* GitHub */}
+                  {}
                   <div>
                     <label class="block text-white text-sm font-medium mb-1.5">
                       GitHub
@@ -495,7 +493,7 @@ export function ProfileSettings() {
                     </div>
                   </div>
 
-                  {/* LinkedIn */}
+                  {}
                   <div>
                     <label class="block text-white text-sm font-medium mb-1.5">
                       LinkedIn
@@ -511,7 +509,7 @@ export function ProfileSettings() {
                     </div>
                   </div>
 
-                  {/* Instagram */}
+                  {}
                   <div>
                     <label class="block text-white text-sm font-medium mb-1.5">
                       Instagram
@@ -529,7 +527,7 @@ export function ProfileSettings() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
+              {}
               <div class="flex gap-3 justify-end">
                 <button
                   id="cancel-btn"
@@ -551,7 +549,7 @@ export function ProfileSettings() {
     </div>
   ) as HTMLElement;
 
-  // Populate form fields with current user data
+  
   if (user) {
     const usernameInput = container.querySelector(
       "#username"
@@ -571,7 +569,7 @@ export function ProfileSettings() {
   ) as HTMLButtonElement;
   const cancelBtn = container.querySelector("#cancel-btn") as HTMLButtonElement;
 
-  // Cancel button - reset to original values
+  
   if (cancelBtn && user) {
     cancelBtn.addEventListener("click", () => {
       const usernameInput = container.querySelector(
@@ -640,28 +638,28 @@ export function ProfileSettings() {
         let updatesMade = false;
         const messages: string[] = [];
 
-        // Update username if provided
+        
         if (usernameInput && usernameInput !== user.username) {
           await updateUsername(user.id, usernameInput, currentPassword || "");
           updatesMade = true;
           messages.push("Username updated");
         }
 
-        // Update email if provided
+        
         if (emailInput && emailInput !== user.email) {
           await updateEmail(user.id, emailInput, currentPassword || "");
           updatesMade = true;
           messages.push("Email updated");
         }
 
-        // Update bio if provided
+        
         if (bio && bio !== (user.bio || "")) {
           await updateUserBio(user.id, bio);
           updatesMade = true;
           messages.push("Bio updated");
         }
 
-        // Update password if provided
+        
         if (newPassword && newPassword.trim() !== "") {
           if (newPassword !== confirmPassword) {
             showToast("New passwords do not match!", "error");
@@ -676,7 +674,7 @@ export function ProfileSettings() {
           updatesMade = true;
           messages.push("Password updated");
 
-          // Clear password fields
+          
           (
             container.querySelector("#current-password") as HTMLInputElement
           ).value = "";
@@ -687,7 +685,7 @@ export function ProfileSettings() {
           ).value = "";
         }
 
-        // Save social links
+        
         const githubLink = (
           container.querySelector("#github-link") as HTMLInputElement
         )?.value.trim();
@@ -720,7 +718,7 @@ export function ProfileSettings() {
         }
 
         if (updatesMade) {
-          // Refresh cached user data
+          
           const updatedUser = await getCurrentUser();
           if (updatedUser) {
             cacheUser(updatedUser);
@@ -731,7 +729,7 @@ export function ProfileSettings() {
             "success"
           );
 
-          // Reload page to reflect changes
+          
           setTimeout(() => window.location.reload(), 1500);
         } else {
           showToast("No changes to save", "info");
@@ -743,7 +741,7 @@ export function ProfileSettings() {
     });
   }
 
-  // Fetch authenticated profile image
+  
   const fetchProfileImage = async () => {
     if (!user) return;
 
@@ -760,10 +758,10 @@ export function ProfileSettings() {
     }
   };
 
-  // Fetch image after DOM is ready
+  
   fetchProfileImage();
 
-  // Add social link icons
+  
   const githubIcon = container.querySelector("#github-icon");
   if (githubIcon) {
     const icon = createElement(Github, { size: 20, strokeWidth: 2 });
@@ -790,7 +788,7 @@ export function ProfileSettings() {
     instagramIcon.appendChild(icon);
   }
 
-  // Load saved social links
+  
   function loadSocialLinks() {
     if (!user) return;
     const savedLinks = localStorage.getItem(`socialLinks_${user.id}`);
@@ -818,14 +816,14 @@ export function ProfileSettings() {
 
   loadSocialLinks();
 
-  // Add Shield icon for 2FA
+  
   const shieldIcon = container.querySelector("#shield-icon");
   if (shieldIcon) {
     const icon = createElement(Shield, { size: 20, strokeWidth: 2 });
     shieldIcon.appendChild(icon);
   }
 
-  // 2FA Toggle and Setup Logic
+  
   const twoFactorToggle = container.querySelector(
     "#twofa-toggle"
   ) as HTMLInputElement;
@@ -837,13 +835,13 @@ export function ProfileSettings() {
   ) as HTMLButtonElement;
   let twoFactorSetupModal: HTMLElement | null = null;
 
-  // Check if 2FA is enabled for user
+  
   const check2FAStatus = async () => {
     try {
-      // Fetch fresh user data from the backend to get actual 2FA status
+      
       const currentUser = await getCurrentUser();
       if (currentUser && currentUser.two_factor_enabled !== undefined) {
-        // Update localStorage to match backend state
+        
         if (currentUser.two_factor_enabled) {
           localStorage.setItem(`2fa_enabled_${user?.id}`, "true");
         } else {
@@ -852,18 +850,18 @@ export function ProfileSettings() {
         return currentUser.two_factor_enabled;
       }
 
-      // Fallback to localStorage if API fails
+      
       const is2FAEnabled =
         localStorage.getItem(`2fa_enabled_${user?.id}`) === "true";
       return is2FAEnabled;
     } catch (error) {
       logger.error("Failed to check 2FA status:", error);
-      // Fallback to localStorage on error
+      
       return localStorage.getItem(`2fa_enabled_${user?.id}`) === "true";
     }
   };
 
-  // Initialize 2FA status
+  
   (async () => {
     const isEnabled = await check2FAStatus();
     if (twoFactorToggle) twoFactorToggle.checked = isEnabled;
@@ -874,20 +872,20 @@ export function ProfileSettings() {
     }
   })();
 
-  // Handle 2FA toggle
+  
   if (twoFactorToggle) {
     twoFactorToggle.addEventListener("change", async (e) => {
       const target = e.target as HTMLInputElement;
       const isEnabled = target.checked;
 
       if (isEnabled) {
-        // Show setup modal
+        
         if (!twoFactorSetupModal) {
           twoFactorSetupModal = TwoFactorSetup({
             onClose: () => {
               twoFactorSetupModal?.remove();
               twoFactorSetupModal = null;
-              // Revert toggle if cancelled
+              
               target.checked = false;
               if (twoFactorStatus) {
                 twoFactorStatus.textContent = "Disabled";
@@ -898,13 +896,13 @@ export function ProfileSettings() {
             onSuccess: () => {
               twoFactorSetupModal?.remove();
               twoFactorSetupModal = null;
-              // Update status
+              
               if (twoFactorStatus) {
                 twoFactorStatus.textContent = "Enabled";
                 twoFactorStatus.classList.add("text-green-500");
                 twoFactorStatus.classList.remove("text-secondary-text");
               }
-              // Save to localStorage (TODO: Replace with backend)
+              
               localStorage.setItem(`2fa_enabled_${user?.id}`, "true");
               showToast(
                 "Two-Factor Authentication enabled successfully!",
@@ -915,8 +913,8 @@ export function ProfileSettings() {
           document.body.appendChild(twoFactorSetupModal);
         }
       } else {
-        // Disable 2FA - Show custom modal
-        // Fetch fresh user data to get oauth_user status
+        
+        
         const freshUser = await getCurrentUser();
         const isOAuthUser = freshUser?.oauth_user || false;
 
@@ -930,8 +928,8 @@ export function ProfileSettings() {
                 throw new Error("User ID not found. Please log in again.");
               }
 
-              // Prepare request body - only include password for non-OAuth users
-              // OAuth users send empty object, password was passed from modal (empty for OAuth)
+              
+              
               const requestBody: any = {};
               if (password) {
                 requestBody.password = password;
@@ -954,7 +952,7 @@ export function ProfileSettings() {
                 throw new Error(errorData.message || "Failed to disable 2FA");
               }
 
-              // Success - remove modal
+              
               disableModal.remove();
 
               localStorage.removeItem(`2fa_enabled_${user?.id}`);
@@ -967,7 +965,7 @@ export function ProfileSettings() {
             } catch (error: any) {
               logger.error("Failed to disable 2FA:", error);
 
-              // Show error in modal
+              
               const passwordError = disableModal.querySelector(
                 "#password-error"
               ) as HTMLElement;
@@ -977,22 +975,22 @@ export function ProfileSettings() {
                 passwordError.classList.remove("hidden");
               }
 
-              // Also revert toggle
+              
               target.checked = true;
             }
           },
           () => {
-            // Cancel - revert toggle
+            
             target.checked = true;
           },
-          isOAuthUser // Pass OAuth user status from fresh data
+          isOAuthUser 
         );
         document.body.appendChild(disableModal);
       }
     });
   }
 
-  // Setup 2FA button (alternative way to open modal)
+  
   if (setup2FABtn) {
     setup2FABtn.addEventListener("click", () => {
       if (!twoFactorSetupModal) {
@@ -1022,7 +1020,7 @@ export function ProfileSettings() {
     });
   }
 
-  // Handle avatar upload
+  
   const avatarUpload = container.querySelector(
     "#avatar-upload"
   ) as HTMLInputElement;
@@ -1038,7 +1036,7 @@ export function ProfileSettings() {
       const file = target.files?.[0];
 
       if (file && file.type.startsWith("image/")) {
-        // Show preview immediately
+        
         const reader = new FileReader();
         reader.onload = (e) => {
           const result = e.target?.result;
@@ -1048,15 +1046,15 @@ export function ProfileSettings() {
         };
         reader.readAsDataURL(file);
 
-        // Upload to backend
+        
         try {
           const response = await updateUserImage(user.id, file);
           logger.log("Image uploaded successfully:", response);
 
-          // Clear the image cache for this user so fresh image is fetched
+          
           clearUserImageCache(user.id);
 
-          // Refresh cached user data
+          
           const updatedUser = await getCurrentUser();
           if (updatedUser) {
             cacheUser(updatedUser);
@@ -1066,7 +1064,7 @@ export function ProfileSettings() {
         } catch (error: any) {
           logger.error("Failed to upload image:", error);
           showToast("Failed to upload image: " + error.message, "error");
-          // Reload original image on error
+          
           fetchProfileImage();
         }
       }

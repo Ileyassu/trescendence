@@ -15,15 +15,15 @@ export class RemoteClient {
   constructor(scene: Scene, playerName: string) {
     this.scene = scene;
 
-    // Create game objects (will be controlled by server)
-    // Left paddle is on the LEFT side (negative X)
+    
+    
     this.leftPaddle = new Paddle(
       scene,
       new Vector3(-5.5, 0.1, 0),
       playerName,
       "#06b6d4"
     );
-    // Right paddle is on the RIGHT side (positive X)
+    
     this.rightPaddle = new Paddle(
       scene,
       new Vector3(5.5, 0.1, 0),
@@ -32,7 +32,7 @@ export class RemoteClient {
     );
     this.ball = new Ball(scene, new Vector3(0, 0.15, 0));
 
-    // Setup mouse/keyboard control
+    
     this.setupControls();
   }
 
@@ -46,7 +46,7 @@ export class RemoteClient {
       const rect = canvas.getBoundingClientRect();
       const mouseY = e.clientY - rect.top;
 
-      // Convert to game coordinates (-3 to 3)
+      
       const centerY = canvas.height / 2;
       let mouseZ = -((mouseY - centerY) / centerY) * 3;
       mouseZ = Math.max(-3, Math.min(3, mouseZ));
@@ -54,7 +54,7 @@ export class RemoteClient {
       this.sendPaddleMove(mouseZ);
     });
 
-    // Also support keyboard
+    
     const inputMap: { [key: string]: boolean } = {};
 
     window.addEventListener("keydown", (event) => {
@@ -115,7 +115,7 @@ export class RemoteClient {
     };
   }
 
-  // Connect to a specific tournament match
+  
   connectTournament(
     matchId: number,
     isPlayer1: boolean,
@@ -140,12 +140,12 @@ export class RemoteClient {
     this.ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
 
-      // Handle waiting message for tournament
+      
       if (data.type === "waiting") {
         console.log("⏳ Waiting for opponent in tournament match");
         onWaiting?.();
       } else if (data.type === "assignPaddle") {
-        // Game is starting
+        
         onGameStart?.();
         this.handleMessage(event);
       } else {
@@ -162,7 +162,7 @@ export class RemoteClient {
     };
   }
 
-  // Connect to a private challenge game (from chat invite)
+  
   connectChallenge(
     challengeId: string,
     challengerId: number,
@@ -198,12 +198,12 @@ export class RemoteClient {
     this.ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
 
-      // Handle waiting message for challenge
+      
       if (data.type === "waiting") {
         console.log("⏳ Waiting for opponent in challenge match");
         onWaiting?.();
       } else if (data.type === "assignPaddle") {
-        // Game is starting
+        
         onGameStart?.();
         this.handleMessage(event);
       } else if (data.type === "error") {
@@ -229,7 +229,7 @@ export class RemoteClient {
       this.myPaddle = data.paddle;
       console.log(`🎮 Assigned paddle: ${this.myPaddle}`);
 
-      // Update paddle names
+      
       if (this.myPaddle === "left") {
         this.leftPaddle.username = "You";
       } else {
@@ -249,10 +249,10 @@ export class RemoteClient {
   }
 
   private updateGameState(state: GameState) {
-    // Update ball position
+    
     this.ball.setPosition(state.ballX, 0.15, state.ballY);
 
-    // Update paddle positions
+    
     this.leftPaddle.setPosition(state.leftY);
     this.rightPaddle.setPosition(state.rightY);
   }

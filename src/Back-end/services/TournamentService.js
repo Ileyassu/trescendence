@@ -1,17 +1,9 @@
 const db = require("../db/db_config");
 
-/**
- * Calculate number of rounds needed for a tournament
- * @param {number} participants - Number of participants
- * @returns {number} Number of rounds
- */
 function calculateRounds(participants) {
   return Math.ceil(Math.log2(participants));
 }
 
-/**
- * Create a new tournament
- */
 function createTournament(
   creatorId,
   name,
@@ -20,7 +12,7 @@ function createTournament(
   prize = null,
   description = null
 ) {
-  // Validate max participants (must be power of 2)
+  
   const validSizes = [4, 8, 16, 32];
   if (!validSizes.includes(maxParticipants)) {
     throw {
@@ -46,15 +38,12 @@ function createTournament(
     startDate
   );
 
-  // Auto-join the creator
+  
   joinTournament(result.lastInsertRowid, creatorId);
 
   return getTournamentById(result.lastInsertRowid);
 }
 
-/**
- * Get tournament by ID
- */
 function getTournamentById(tournamentId) {
   const tournament = db
     .prepare(
@@ -74,9 +63,6 @@ function getTournamentById(tournamentId) {
   return tournament;
 }
 
-/**
- * Get all tournaments with optional status filter
- */
 function getAllTournaments(status = null) {
   let query = `
     SELECT t.*, u.username as creator_username,
@@ -95,9 +81,6 @@ function getAllTournaments(status = null) {
   return db.prepare(query).all();
 }
 
-/**
- * Get active tournaments (registration or in_progress)
- */
 function getActiveTournaments() {
   return db
     .prepare(
@@ -112,9 +95,6 @@ function getActiveTournaments() {
     .all();
 }
 
-/**
- * Get upcoming tournaments (registration open)
- */
 function getUpcomingTournaments() {
   return db
     .prepare(
@@ -129,9 +109,6 @@ function getUpcomingTournaments() {
     .all();
 }
 
-/**
- * Get completed tournaments
- */
 function getCompletedTournaments() {
   return db
     .prepare(
@@ -148,9 +125,6 @@ function getCompletedTournaments() {
     .all();
 }
 
-/**
- * Join a tournament
- */
 function joinTournament(tournamentId, userId) {
   const tournament = getTournamentById(tournamentId);
 
@@ -165,7 +139,7 @@ function joinTournament(tournamentId, userId) {
     throw { code: "BAD_REQUEST", message: "Tournament is full" };
   }
 
-  // Check if already joined
+  
   const existing = db
     .prepare(
       `
@@ -178,7 +152,7 @@ function joinTournament(tournamentId, userId) {
     throw { code: "BAD_REQUEST", message: "Already joined this tournament" };
   }
 
-  // Add participant
+  
   db.prepare(
     `
     INSERT INTO tournament_participants (tournament_id, user_id)
@@ -186,7 +160,7 @@ function joinTournament(tournamentId, userId) {
   `
   ).run(tournamentId, userId);
 
-  // Update participant count
+  
   db.prepare(
     `
     UPDATE tournaments SET current_participants = current_participants + 1 WHERE id = ?
@@ -196,9 +170,6 @@ function joinTournament(tournamentId, userId) {
   return { message: "Successfully joined tournament" };
 }
 
-/**
- * Leave a tournament (only during registration)
- */
 function leaveTournament(tournamentId, userId) {
   const tournament = getTournamentById(tournamentId);
 
@@ -231,7 +202,7 @@ function leaveTournament(tournamentId, userId) {
     };
   }
 
-  // Update participant count
+  
   db.prepare(
     `
     UPDATE tournaments SET current_participants = current_participants - 1 WHERE id = ?
@@ -241,9 +212,6 @@ function leaveTournament(tournamentId, userId) {
   return { message: "Successfully left tournament" };
 }
 
-/**
- * Get tournament participants
- */
 function getTournamentParticipants(tournamentId) {
   return db
     .prepare(
@@ -258,9 +226,6 @@ function getTournamentParticipants(tournamentId) {
     .all(tournamentId);
 }
 
-/**
- * Check if user is participant in tournament
- */
 function isParticipant(tournamentId, userId) {
   const result = db
     .prepare(
@@ -272,9 +237,6 @@ function isParticipant(tournamentId, userId) {
   return !!result;
 }
 
-/**
- * Generate bracket for tournament (call when starting)
- */
 function generateBracket(tournamentId) {
   const tournament = getTournamentById(tournamentId);
   const participants = getTournamentParticipants(tournamentId);
@@ -286,10 +248,10 @@ function generateBracket(tournamentId) {
     };
   }
 
-  // Shuffle participants for random seeding
+  
   const shuffled = [...participants].sort(() => Math.random() - 0.5);
 
-  // Assign seeds
+  
   shuffled.forEach((p, index) => {
     db.prepare(
       `
@@ -301,14 +263,14 @@ function generateBracket(tournamentId) {
   const numParticipants = shuffled.length;
   const totalRounds = calculateRounds(numParticipants);
 
-  // Calculate byes needed (to make it a power of 2)
+  
   const bracketSize = Math.pow(2, totalRounds);
   const byes = bracketSize - numParticipants;
 
-  // Create all matches for the bracket
+  
   const matchesByRound = {};
 
-  // Create matches for each round (from final to first round)
+  
   for (let round = totalRounds; round >= 1; round--) {
     const matchesInRound = Math.pow(2, totalRounds - round);
     matchesByRound[round] = [];
@@ -323,7 +285,7 @@ function generateBracket(tournamentId) {
     }
   }
 
-  // Link matches to next round
+  
   for (let round = 1; round < totalRounds; round++) {
     const currentMatches = matchesByRound[round];
     const nextMatches = matchesByRound[round + 1];
@@ -338,14 +300,14 @@ function generateBracket(tournamentId) {
     });
   }
 
-  // Assign players to first round matches
+  
   const firstRoundMatches = matchesByRound[1];
   let playerIndex = 0;
 
   for (let i = 0; i < firstRoundMatches.length; i++) {
     const matchId = firstRoundMatches[i];
 
-    // Assign player1
+    
     if (playerIndex < shuffled.length) {
       db.prepare(
         `
@@ -355,7 +317,7 @@ function generateBracket(tournamentId) {
       playerIndex++;
     }
 
-    // Assign player2
+    
     if (playerIndex < shuffled.length) {
       db.prepare(
         `
@@ -366,22 +328,22 @@ function generateBracket(tournamentId) {
     }
   }
 
-  // Handle byes - advance players without opponent
+  
   for (const matchId of firstRoundMatches) {
     const match = db
       .prepare(`SELECT * FROM tournament_matches WHERE id = ?`)
       .get(matchId);
 
     if (match.player1_id && !match.player2_id) {
-      // Player 1 gets a bye
+      
       advanceWinner(matchId, match.player1_id);
     } else if (match.player2_id && !match.player1_id) {
-      // Player 2 gets a bye
+      
       advanceWinner(matchId, match.player2_id);
     }
   }
 
-  // Update tournament status
+  
   db.prepare(
     `
     UPDATE tournaments SET status = 'in_progress', current_round = 1, total_rounds = ? WHERE id = ?
@@ -391,9 +353,6 @@ function generateBracket(tournamentId) {
   return getBracket(tournamentId);
 }
 
-/**
- * Start tournament (generate bracket and begin)
- */
 function startTournament(tournamentId, userId) {
   const tournament = getTournamentById(tournamentId);
 
@@ -421,9 +380,6 @@ function startTournament(tournamentId, userId) {
   return generateBracket(tournamentId);
 }
 
-/**
- * Get tournament bracket (all matches organized by round)
- */
 function getBracket(tournamentId) {
   const tournament = getTournamentById(tournamentId);
 
@@ -444,7 +400,7 @@ function getBracket(tournamentId) {
     )
     .all(tournamentId);
 
-  // Organize by round
+  
   const bracket = {};
   matches.forEach((match) => {
     if (!bracket[match.round]) {
@@ -460,9 +416,6 @@ function getBracket(tournamentId) {
   };
 }
 
-/**
- * Get a specific match
- */
 function getMatch(matchId) {
   return db
     .prepare(
@@ -481,9 +434,6 @@ function getMatch(matchId) {
     .get(matchId);
 }
 
-/**
- * Update match score and determine winner
- */
 function updateMatchResult(matchId, player1Score, player2Score) {
   const match = getMatch(matchId);
 
@@ -502,7 +452,7 @@ function updateMatchResult(matchId, player1Score, player2Score) {
     };
   }
 
-  // Determine winner
+  
   let winnerId = null;
   let loserId = null;
 
@@ -516,7 +466,7 @@ function updateMatchResult(matchId, player1Score, player2Score) {
     throw { code: "BAD_REQUEST", message: "Match cannot end in a tie" };
   }
 
-  // Update match
+  
   db.prepare(
     `
     UPDATE tournament_matches 
@@ -525,7 +475,7 @@ function updateMatchResult(matchId, player1Score, player2Score) {
   `
   ).run(player1Score, player2Score, winnerId, matchId);
 
-  // Mark loser as eliminated
+  
   const tournament = getTournamentById(match.tournament_id);
   db.prepare(
     `
@@ -535,25 +485,22 @@ function updateMatchResult(matchId, player1Score, player2Score) {
   `
   ).run(match.round, match.tournament_id, loserId);
 
-  // Advance winner to next match
+  
   advanceWinner(matchId, winnerId);
 
-  // Check if tournament is complete
+  
   checkTournamentComplete(match.tournament_id);
 
   return getMatch(matchId);
 }
 
-/**
- * Advance winner to the next match
- */
 function advanceWinner(matchId, winnerId) {
   const match = db
     .prepare(`SELECT * FROM tournament_matches WHERE id = ?`)
     .get(matchId);
 
   if (!match.next_match_id) {
-    // This was the final match
+    
     return;
   }
 
@@ -561,8 +508,8 @@ function advanceWinner(matchId, winnerId) {
     .prepare(`SELECT * FROM tournament_matches WHERE id = ?`)
     .get(match.next_match_id);
 
-  // Determine which slot (player1 or player2) based on match position
-  // Odd positions go to player1, even positions go to player2
+  
+  
   if (match.match_position % 2 === 1) {
     db.prepare(`UPDATE tournament_matches SET player1_id = ? WHERE id = ?`).run(
       winnerId,
@@ -576,13 +523,10 @@ function advanceWinner(matchId, winnerId) {
   }
 }
 
-/**
- * Check if tournament is complete and update accordingly
- */
 function checkTournamentComplete(tournamentId) {
   const tournament = getTournamentById(tournamentId);
 
-  // Get the final match (highest round, position 1)
+  
   const finalMatch = db
     .prepare(
       `
@@ -593,7 +537,7 @@ function checkTournamentComplete(tournamentId) {
     .get(tournamentId, tournament.total_rounds);
 
   if (finalMatch && finalMatch.status === "completed" && finalMatch.winner_id) {
-    // Tournament is complete
+    
     db.prepare(
       `
       UPDATE tournaments 
@@ -602,7 +546,7 @@ function checkTournamentComplete(tournamentId) {
     `
     ).run(finalMatch.winner_id, tournamentId);
 
-    // Award tournament win to the winner
+    
     db.prepare(
       `UPDATE users SET tournament_wins = tournament_wins + 1 WHERE id = ?`
     ).run(finalMatch.winner_id);
@@ -610,7 +554,7 @@ function checkTournamentComplete(tournamentId) {
     return true;
   }
 
-  // Update current round
+  
   const lowestIncompleteRound = db
     .prepare(
       `
@@ -630,9 +574,6 @@ function checkTournamentComplete(tournamentId) {
   return false;
 }
 
-/**
- * Cancel a tournament (only by creator, during registration)
- */
 function cancelTournament(tournamentId, userId) {
   const tournament = getTournamentById(tournamentId);
 
@@ -657,9 +598,6 @@ function cancelTournament(tournamentId, userId) {
   return { message: "Tournament cancelled" };
 }
 
-/**
- * Get user's tournament history
- */
 function getUserTournaments(userId) {
   return db
     .prepare(
@@ -678,9 +616,6 @@ function getUserTournaments(userId) {
     .all(userId);
 }
 
-/**
- * Get pending matches for a user (matches they need to play)
- */
 function getUserPendingMatches(userId) {
   return db
     .prepare(

@@ -28,21 +28,17 @@ class ChatService {
 
   constructor(callbacks: ChatServiceCallbacks = {}) {
     this.callbacks = callbacks;
-    // Get current user ID from localStorage
+    
     const userId = localStorage.getItem("userId");
     this.currentUserId = userId ? parseInt(userId) : null;
   }
 
-  /**
-   * Enable or disable notifications
-   */
+  
   setNotificationsEnabled(enabled: boolean) {
     this.notificationsEnabled = enabled;
   }
 
-  /**
-   * Connect to chat WebSocket
-   */
+  
   connect() {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       logger.log("Chat WebSocket already connected");
@@ -62,7 +58,7 @@ class ChatService {
         return;
       }
 
-      // Convert https to wss, http to ws
+      
       const wsProtocol = API_URL.startsWith("https") ? "wss://" : "ws://";
       const wsUrl = API_URL.replace(/^https?:\/\//, "");
       const url = `${wsProtocol}${wsUrl}/ws/chat?token=${token}`;
@@ -86,7 +82,7 @@ class ChatService {
             return;
           }
 
-          // Received message format: {chatId, senderId, content}
+          
           const message: ChatMessage = {
             chatId: data.chatId,
             senderId: data.senderId,
@@ -94,16 +90,16 @@ class ChatService {
             timestamp: new Date().toISOString(),
           };
 
-          // Show notification if message is from another user
+          
           if (this.notificationsEnabled && message.senderId !== this.currentUserId) {
-            // Show in-app notification
+            
             showChatNotification({
               chatId: message.chatId,
               senderId: message.senderId,
               content: message.content,
             });
             
-            // Also show browser notification if tab is not focused
+            
             showBrowserNotification({
               chatId: message.chatId,
               senderId: message.senderId,
@@ -126,7 +122,7 @@ class ChatService {
         logger.log("❌ Disconnected from chat WebSocket");
         this.callbacks.onDisconnect?.();
 
-        // Attempt to reconnect if not intentionally closed
+        
         if (!this.isIntentionallyClosed && this.reconnectAttempts < this.maxReconnectAttempts) {
           this.reconnectAttempts++;
           logger.log(
@@ -143,9 +139,7 @@ class ChatService {
     }
   }
 
-  /**
-   * Send a message to a chat
-   */
+  
   sendMessage(chatId: number, messageText: string): boolean {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
       logger.error("Cannot send message: WebSocket not connected");
@@ -178,9 +172,7 @@ class ChatService {
     }
   }
 
-  /**
-   * Disconnect from WebSocket
-   */
+  
   disconnect() {
     this.isIntentionallyClosed = true;
     if (this.ws) {
@@ -189,9 +181,7 @@ class ChatService {
     }
   }
 
-  /**
-   * Check if connected
-   */
+  
   isConnected(): boolean {
     return this.ws !== null && this.ws.readyState === WebSocket.OPEN;
   }

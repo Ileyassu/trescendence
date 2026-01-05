@@ -17,7 +17,7 @@ export function PongGame() {
 
   const container = (
     <div class="flex min-h-screen relative bg-black">
-      {/* Background effects */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 0;"
@@ -47,14 +47,14 @@ export function PongGame() {
         <Header />
 
         <main class="flex-1 p-8" id="game-main">
-          {/* Mode Selection Menu */}
+          {}
           <div id="mode-menu" class="max-w-4xl mx-auto">
             <h1 class="text-white text-4xl font-bold mb-2">Pong Game</h1>
             <p class="text-secondary-text text-lg mb-8">
               Choose your game mode
             </p>
 
-            {/* Tournament Match Banner - shown when there's a pending match */}
+            {}
             <div
               id="tournament-match-banner"
               class="hidden mb-6 bg-gradient-to-r from-primary/30 to-purple-600/30 backdrop-blur-xl border border-primary/50 rounded-xl p-6"
@@ -96,7 +96,7 @@ export function PongGame() {
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Local Mode */}
+              {}
               <button
                 id="btn-local"
                 class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer"
@@ -116,7 +116,7 @@ export function PongGame() {
                 </div>
               </button>
 
-              {/* AI Mode */}
+              {}
               <button
                 id="btn-ai"
                 class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer"
@@ -134,7 +134,7 @@ export function PongGame() {
                 </div>
               </button>
 
-              {/* Remote Mode */}
+              {}
               <button
                 id="btn-remote"
                 class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer"
@@ -175,7 +175,7 @@ export function PongGame() {
             </div>
           </div>
 
-          {/* Player Names Modal */}
+          {}
           <div
             id="player-names-modal"
             class="hidden fixed inset-0 flex items-center justify-center"
@@ -231,7 +231,7 @@ export function PongGame() {
             </div>
           </div>
 
-          {/* Game Canvas Container */}
+          {}
           <div id="game-container" class="hidden max-w-7xl mx-auto">
             <div class="mb-4 flex items-center gap-4">
               <button
@@ -260,7 +260,7 @@ export function PongGame() {
     </div>
   ) as HTMLElement;
 
-  // Add icons
+  
   const iconLocal = container.querySelector("#icon-local");
   if (iconLocal)
     iconLocal.appendChild(createElement(Users, { size: 32, color: "#06b6d4" }));
@@ -284,7 +284,7 @@ export function PongGame() {
   const iconBack = container.querySelector("#icon-back");
   if (iconBack) iconBack.appendChild(createElement(ArrowLeft, { size: 20 }));
 
-  // Get elements
+  
   const modeMenu = container.querySelector("#mode-menu") as HTMLElement;
   const gameContainer = container.querySelector(
     "#game-container"
@@ -308,7 +308,7 @@ export function PongGame() {
     "#player2-input"
   ) as HTMLInputElement;
 
-  // Mode selection handlers
+  
   const btnLocal = container.querySelector("#btn-local") as HTMLButtonElement;
   const btnAI = container.querySelector("#btn-ai") as HTMLButtonElement;
   const btnRemote = container.querySelector("#btn-remote") as HTMLButtonElement;
@@ -338,7 +338,7 @@ export function PongGame() {
     modeMenu.classList.add("hidden");
     gameContainer.classList.remove("hidden");
 
-    // Initialize Babylon.js scene
+    
     gameScene = new GameScene(canvas);
 
     if (mode === "local") {
@@ -351,7 +351,7 @@ export function PongGame() {
 
       const user = getCachedUser();
 
-      // Create a match record (using logged-in user as both players for local game)
+      
       const { createPongMatch, updatePongMatchScore } = await import(
         "@/utils/api"
       );
@@ -359,7 +359,7 @@ export function PongGame() {
 
       if (user) {
         try {
-          const match = await createPongMatch(user.id, user.id); // Same user for local multiplayer tracking
+          const match = await createPongMatch(user.id, user.id); 
           matchId = match.id;
           logger.log(`Created local match with ID: ${matchId}`);
         } catch (error) {
@@ -375,7 +375,7 @@ export function PongGame() {
           gameStatus.textContent = `Game Over! ${player1}: ${leftScore} - ${player2}: ${rightScore}`;
           logger.log(`Local game ended: ${leftScore}-${rightScore}`);
 
-          // Record the match result
+          
           if (matchId) {
             try {
               await updatePongMatchScore(matchId, leftScore, rightScore);
@@ -400,14 +400,14 @@ export function PongGame() {
         return;
       }
 
-      // Create a match record in the database (player vs AI, using player ID for both)
+      
       const { createPongMatch, updatePongMatchScore } = await import(
         "@/utils/api"
       );
       let matchId: number | null = null;
 
       try {
-        const match = await createPongMatch(user.id, user.id); // Use same user for AI opponent
+        const match = await createPongMatch(user.id, user.id); 
         matchId = match.id;
         logger.log(`Created AI match with ID: ${matchId}`);
       } catch (error) {
@@ -421,7 +421,7 @@ export function PongGame() {
           gameStatus.textContent = `Game Over! You: ${playerScore} - AI: ${aiScore}`;
           logger.log(`AI game ended: Player ${playerScore} - AI ${aiScore}`);
 
-          // Record the match result in the database
+          
           if (matchId) {
             try {
               await updatePongMatchScore(matchId, playerScore, aiScore);
@@ -454,7 +454,7 @@ export function PongGame() {
 
       gameStatus.textContent = "Connected! Waiting for opponent...";
     } else if (mode === "tournament") {
-      // Tournament match mode - online game via WebSocket
+      
       const tournamentData = sessionStorage.getItem("tournamentMatch");
       if (!tournamentData) {
         gameStatus.textContent = "Error: No tournament match data found";
@@ -472,12 +472,12 @@ export function PongGame() {
         user?.username || "Player"
       );
 
-      // Connect to the specific tournament match room
+      
       (currentGame as RemoteClient).connectTournament(
         matchInfo.matchId,
         matchInfo.isPlayer1,
         async (winner) => {
-          // Determine scores from the game - for now we'll use a default
+          
           const userWon =
             (matchInfo.isPlayer1 && winner === "left") ||
             (!matchInfo.isPlayer1 && winner === "right");
@@ -491,7 +491,7 @@ export function PongGame() {
             `Tournament match ended. Winner: ${winner}, User won: ${userWon}`
           );
 
-          // Only the winner reports the result to avoid race conditions
+          
           if (userWon) {
             try {
               await updateMatchResult(
@@ -509,19 +509,19 @@ export function PongGame() {
             }
           }
 
-          // Clear the tournament match data
+          
           sessionStorage.removeItem("tournamentMatch");
 
-          // Show button to return to tournament
+          
           setTimeout(() => {
             gameStatus.innerHTML += `<br><br><a href="/tournaments" class="text-primary hover:underline">← Return to Tournaments</a>`;
           }, 1000);
         },
-        // On waiting for opponent
+        
         () => {
           gameStatus.textContent = "Connected! Waiting for opponent to join...";
         },
-        // On game start
+        
         () => {
           gameStatus.textContent = `🏆 Tournament Match Started! Use mouse or W/S keys to move your paddle`;
         }
@@ -544,7 +544,7 @@ export function PongGame() {
       gameScene = null;
     }
 
-    // If leaving a tournament match, clear the data
+    
     if (currentMode === "tournament") {
       sessionStorage.removeItem("tournamentMatch");
     }
@@ -559,7 +559,7 @@ export function PongGame() {
   btnRemote.addEventListener("click", () => startGame("remote"));
   btnBack.addEventListener("click", backToMenu);
 
-  // Tournament match handlers
+  
   const btnStartTournament = container.querySelector(
     "#btn-start-tournament"
   ) as HTMLButtonElement;
@@ -581,14 +581,14 @@ export function PongGame() {
     });
   }
 
-  // Check for pending tournament match - auto-start the game
+  
   const tournamentMatch = sessionStorage.getItem("tournamentMatch");
   if (tournamentMatch) {
     try {
       const matchData = JSON.parse(tournamentMatch);
       logger.log("Auto-starting tournament match:", matchData);
 
-      // Auto-start the tournament game immediately
+      
       setTimeout(() => {
         startGame("tournament");
       }, 300);
@@ -598,7 +598,7 @@ export function PongGame() {
     }
   }
 
-  // Check for pending challenge from chat
+  
   const pendingChallenge = sessionStorage.getItem("pendingGameChallenge");
   if (pendingChallenge) {
     try {
@@ -612,7 +612,7 @@ export function PongGame() {
         gameData.challengerId &&
         gameData.challengedId
       ) {
-        // This is a private challenge game from chat
+        
         logger.log("Starting challenge game with:", {
           challengeId: gameData.challengeId,
           challengerId: gameData.challengerId,
@@ -627,7 +627,7 @@ export function PongGame() {
           );
         }, 500);
       } else if (gameData.startImmediately && gameData.mode) {
-        // Legacy: Start the game immediately with remote mode
+        
         setTimeout(() => {
           startGame("remote");
         }, 500);
@@ -637,7 +637,7 @@ export function PongGame() {
     }
   }
 
-  // Start a challenge game (private match from chat)
+  
   async function startChallengeGame(
     challengeId: string,
     challengerId: number,
@@ -647,7 +647,7 @@ export function PongGame() {
     modeMenu.classList.add("hidden");
     gameContainer.classList.remove("hidden");
 
-    // Initialize Babylon.js scene
+    
     gameScene = new GameScene(canvas);
 
     const user = getCachedUser();
@@ -687,14 +687,14 @@ export function PongGame() {
     hidePlayerNamesModal();
   });
 
-  // Enter key to start game from modal
+  
   player2Input.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       btnStartLocal.click();
     }
   });
 
-  // Auth check
+  
   (async () => {
     const { requireAuth } = await import("@/requiredAuth");
     await requireAuth();

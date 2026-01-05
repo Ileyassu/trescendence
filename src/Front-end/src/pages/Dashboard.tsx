@@ -32,7 +32,7 @@ export function Dashboard() {
         }
       `}</style>
 
-      {/* Animated Grid Background */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 0;"
@@ -43,7 +43,7 @@ export function Dashboard() {
         ></div>
       </div>
 
-      {/* Multi-colored Background Effects - Darker Space Theme */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 1;"
@@ -54,51 +54,51 @@ export function Dashboard() {
         <div class="absolute bottom-1/2 left-1/3 w-64 h-64 bg-purple-500/4 rounded-full blur-[120px]"></div>
       </div>
 
-      {/* Decorative Colorful Circles - Non-blurry */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 2;"
       >
-        {/* Top Right Circle - Gradient */}
+        {}
         <div class="absolute top-20 right-20 w-40 h-40 bg-linear-to-br from-cyan-500/30 via-blue-500/25 to-purple-500/20 rounded-full border-2 border-cyan-400/40 float-animation"></div>
 
-        {/* Bottom Left Circle - Gradient */}
+        {}
         <div class="absolute bottom-20 left-20 w-40 h-40 bg-linear-to-tr from-pink-500/30 via-purple-500/25 to-orange-500/20 rounded-full border-2 border-pink-400/40 float-animation" style="animation-delay: 0.5s;"></div>
 
-        {/* Moon - Bottom Right */}
+        {}
         <div class="half-moon float-animation" style="bottom: 32px; right: 80px; animation-delay: 1s;"></div>
       </div>
 
-      {/* Sidebar on the LEFT */}
+      {}
       <div style="position: relative; z-index: 10;">
         <Sidebar />
       </div>
 
-      {/* Main content area on the RIGHT */}
+      {}
       <div
         class="flex-1 flex flex-col"
         style="position: relative; z-index: 10;"
       >
-        {/* Header at the TOP of main area */}
+        {}
         <Header />
 
-        {/* Page content below header */}
+        {}
         <main class="flex gap-6 p-6">
-          {/* Center Content - Main Dashboard */}
+          {}
           <div class="flex-1"></div>
 
-          {/* Right Sidebar - Widgets */}
+          {}
           <aside class="w-80 space-y-6 shrink-0"></aside>
         </main>
       </div>
     </div>
   ) as HTMLElement;
   const loadUserData = async () => {
-    // Check authentication first
+    
     const { requireAuth } = await import("@/requiredAuth");
     const isAuthenticated = await requireAuth();
     if (!isAuthenticated) {
-      return; // Will redirect to login
+      return; 
     }
 
     try {
@@ -107,7 +107,7 @@ export function Dashboard() {
         logger.log(user);
         cacheUser(user);
 
-        // Trigger re-render of Header after caching user data
+        
         const headerContainer = container.querySelector("header");
         if (headerContainer && headerContainer.parentElement) {
           const newHeader = Header();
@@ -124,7 +124,7 @@ export function Dashboard() {
     }
   };
   loadUserData();
-  // Add components to main content
+  
   const mainContent = container.querySelector("main > div.flex-1");
   if (mainContent) {
     mainContent.appendChild(WelcomeCard());
@@ -136,7 +136,7 @@ export function Dashboard() {
     mainContent.appendChild(TrendingAreas());
   }
 
-  // Add widgets to right sidebar
+  
   const rightSidebar = container.querySelector("main > aside");
   if (rightSidebar) {
     rightSidebar.appendChild(RecentlyAdded());

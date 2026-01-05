@@ -7,7 +7,7 @@ import { logger } from "@/utils/logger";
 export function LoginPage() {
   const container = document.createElement("div");
 
-  // Check if already logged in (async)
+  
   (async () => {
     const token = localStorage.getItem("token");
     if (token) {

@@ -28,13 +28,13 @@ export function Chat() {
     return (<div></div>) as HTMLElement;
   }
 
-  // Disable notifications on global chat service while on chat page
+  
   const globalChat = getGlobalChatService();
   if (globalChat) {
     globalChat.setNotificationsEnabled(false);
   }
 
-  // Re-enable notifications when leaving chat page
+  
   window.addEventListener("beforeunload", () => {
     if (globalChat) {
       globalChat.setNotificationsEnabled(true);
@@ -47,7 +47,7 @@ export function Chat() {
   let messages: Message[] = [];
   let followers: Follower[] = [];
 
-  // Show toast notification
+  
   function showToast(
     message: string,
     type: "success" | "error" | "info" = "info"
@@ -71,7 +71,7 @@ export function Chat() {
     setTimeout(() => toast.remove(), 3000);
   }
 
-  // Format timestamp
+  
   function formatTime(timestamp: string): string {
     const date = new Date(timestamp);
     const now = new Date();
@@ -95,7 +95,7 @@ export function Chat() {
     }
   }
 
-  // Render a message
+  
   function renderMessage(
     msg: Message | ChatMessage,
     isOwn: boolean
@@ -106,14 +106,14 @@ export function Chat() {
       "time" in msg ? msg.time : msg.timestamp || new Date().toISOString();
     const senderId = "sender_id" in msg ? msg.sender_id : msg.senderId;
 
-    // Check if this is a challenge message
+    
     if (content && content.includes("CHALLENGE:")) {
       const gameType = "pong";
       const gameIcon = "🎮";
       const gameLabel = "Pong";
 
-      // Create a unique challenge ID based on sender and chat only (no timestamp)
-      // This ensures both sender and receiver use the exact same challengeId
+      
+      
       const challengeId = `challenge_${senderId}_${currentChatId}`;
 
       return (
@@ -163,10 +163,10 @@ export function Chat() {
     ) as HTMLElement;
   }
 
-  // Build the container first
+  
   const container = (
     <div class="flex min-h-screen bg-black">
-      {/* Background effects */}
+      {}
       <div
         class="fixed inset-0 overflow-hidden pointer-events-none"
         style="z-index: 0;"
@@ -185,12 +185,12 @@ export function Chat() {
         <div class="absolute bottom-1/4 right-1/3 w-80 h-80 bg-cyan-500/6 rounded-full blur-[140px]"></div>
       </div>
 
-      {/* Sidebar */}
+      {}
       <div style="position: relative; z-index: 10;">
         <Sidebar />
       </div>
 
-      {/* Main content */}
+      {}
       <div
         class="flex-1 flex flex-col"
         style="position: relative; z-index: 10;"
@@ -199,7 +199,7 @@ export function Chat() {
 
         <main class="flex-1 p-8 overflow-hidden">
           <div class="max-w-7xl mx-auto h-full flex flex-col">
-            {/* Page Header */}
+            {}
             <div class="mb-6">
               <h1 class="text-white text-4xl font-bold mb-2 flex items-center gap-3">
                 <div id="message-icon"></div>
@@ -210,9 +210,9 @@ export function Chat() {
               </p>
             </div>
 
-            {/* Chat Container */}
+            {}
             <div class="flex-1 grid grid-cols-12 gap-6 overflow-hidden">
-              {/* Chat List Sidebar */}
+              {}
               <div class="col-span-4 bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-6 flex flex-col">
                 <div class="flex items-center justify-between mb-6">
                   <h2
@@ -224,7 +224,7 @@ export function Chat() {
                   </h2>
                 </div>
 
-                {/* Toggle Buttons */}
+                {}
                 <div class="mb-4 flex gap-2 p-1 bg-black/40 rounded-lg">
                   <button
                     id="followers-btn"
@@ -246,7 +246,7 @@ export function Chat() {
                   </button>
                 </div>
 
-                {/* Chat/Followers List */}
+                {}
                 <div class="flex-1 overflow-y-auto space-y-2" id="chat-list">
                   <div class="text-center py-8 text-secondary-text">
                     <p class="text-sm">Loading...</p>
@@ -254,9 +254,9 @@ export function Chat() {
                 </div>
               </div>
 
-              {/* Chat Area */}
+              {}
               <div class="col-span-8 bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl flex flex-col overflow-hidden">
-                {/* Empty State */}
+                {}
                 <div
                   id="empty-chat-state"
                   class="flex-1 flex items-center justify-center"
@@ -274,12 +274,12 @@ export function Chat() {
                   </div>
                 </div>
 
-                {/* Chat Area (hidden by default) */}
+                {}
                 <div
                   id="chat-area"
                   class="flex-1 flex flex-col hidden overflow-hidden"
                 >
-                  {/* Chat Header */}
+                  {}
                   <div class="p-6 border-b border-white/10 flex items-center gap-4 flex-shrink-0">
                     <div id="chat-avatar">
                       <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
@@ -299,13 +299,13 @@ export function Chat() {
                     </div>
                   </div>
 
-                  {/* Messages Container */}
+                  {}
                   <div
                     id="messages-container"
                     class="h-96 overflow-y-auto p-6 space-y-2 border border-primary/20 rounded-lg bg-black/30 scrollbar-thin scrollbar-track-black/40 scrollbar-thumb-primary/50 hover:scrollbar-thumb-primary"
                   ></div>
 
-                  {/* Message Input */}
+                  {}
                   <div class="p-6 border-t border-white/10">
                     <div class="flex gap-3">
                       <button
@@ -349,9 +349,9 @@ export function Chat() {
     </div>
   ) as HTMLElement;
 
-  // Now define functions that use container.querySelector (container exists now)
+  
 
-  // Load messages for a chat
+  
   async function loadMessages(chatId: number) {
     try {
       logger.log("Loading messages for chat:", chatId);
@@ -365,22 +365,22 @@ export function Chat() {
 
       currentChatId = chatId;
 
-      // Update URL to persist chat selection
+      
       const newUrl = `${window.location.pathname}?chatId=${chatId}`;
       window.history.replaceState({}, "", newUrl);
 
-      // Fetch chat details to get other user's ID
+      
       const chat = await getChatById(chatId);
       logger.log("Chat details:", chat);
       const otherUserId =
         chat.user1_id === user!.id ? chat.user2_id : chat.user1_id;
       currentOtherUserId = otherUserId;
 
-      // Fetch other user's info
+      
       const otherUser = await getUserById(otherUserId);
       logger.log("Other user:", otherUser);
 
-      // Update header with user info
+      
       const chatHeader = container.querySelector(
         "#chat-header-text"
       ) as HTMLElement;
@@ -398,7 +398,7 @@ export function Chat() {
         chatSubtitle.className = "text-sm text-secondary-text";
       }
 
-      // Load and display other user's avatar
+      
       if (chatAvatar && otherUser) {
         const avatarUrl = await loadUserAvatar(otherUser);
         if (avatarUrl) {
@@ -416,14 +416,14 @@ export function Chat() {
         }
       }
 
-      // Fetch messages
+      
       messages = await getChatMessages(chatId);
       logger.log("Messages loaded:", messages.length);
 
-      // Clear and render messages, filtering out CHALLENGE_ACCEPTED messages
+      
       messagesContainer.innerHTML = "";
       messages.forEach((msg) => {
-        // Skip CHALLENGE_ACCEPTED messages - they should never be displayed
+        
         if (
           msg.message_content &&
           msg.message_content.includes("CHALLENGE_ACCEPTED:")
@@ -435,16 +435,16 @@ export function Chat() {
         const messageEl = renderMessage(msg, isOwn);
         messagesContainer.appendChild(messageEl);
 
-        // Set up click handler if this is a challenge message
+        
         if (msg.message_content && msg.message_content.includes("CHALLENGE:")) {
           setupChallengeButtonHandler(messageEl);
         }
       });
 
-      // Scroll to bottom
+      
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
-      // Show chat area
+      
       const emptyChatState = container.querySelector(
         "#empty-chat-state"
       ) as HTMLElement;
@@ -459,7 +459,7 @@ export function Chat() {
     }
   }
 
-  // Load followers
+  
   async function loadFollowers() {
     try {
       logger.log("Loading followers...");
@@ -472,7 +472,7 @@ export function Chat() {
     }
   }
 
-  // Render followers list
+  
   async function renderFollowersList() {
     const chatList = container.querySelector("#chat-list") as HTMLElement;
     if (!chatList) {
@@ -492,10 +492,10 @@ export function Chat() {
       return;
     }
 
-    // Clear the list first
+    
     chatList.innerHTML = "";
 
-    // Load each follower with their avatar
+    
     for (const follower of followers) {
       const followerUser = await getUserById(follower.id);
       const avatarUrl = await loadUserAvatar(followerUser);
@@ -525,7 +525,7 @@ export function Chat() {
         </div>
       `;
 
-      // Add click handler to start chat
+      
       followerItem.addEventListener("click", async () => {
         await startChatWithUser(follower.id);
       });
@@ -534,7 +534,7 @@ export function Chat() {
     }
   }
 
-  // Start a chat with a user
+  
   async function startChatWithUser(otherUserId: number) {
     try {
       logger.log("Starting chat with user:", otherUserId);
@@ -549,7 +549,7 @@ export function Chat() {
     }
   }
 
-  // Toggle between followers and chats
+  
   function toggleView(showFollowersView: boolean) {
     const followersBtn = container.querySelector(
       "#followers-btn"
@@ -578,7 +578,7 @@ export function Chat() {
     }
   }
 
-  // Load user's existing chats
+  
   async function loadUserChats() {
     const chatList = container.querySelector("#chat-list") as HTMLElement;
     if (!chatList) return;
@@ -598,7 +598,7 @@ export function Chat() {
         return;
       }
 
-      // Get last message for each chat to sort by recency
+      
       const chatsWithMessages = await Promise.all(
         chats.map(async (chat) => {
           const chatMessages = await getChatMessages(chat.id);
@@ -610,14 +610,14 @@ export function Chat() {
         })
       );
 
-      // Sort by most recent message (newest first)
+      
       chatsWithMessages.sort((a, b) => {
         const timeA = a.lastMessage?.time || 0;
         const timeB = b.lastMessage?.time || 0;
         return new Date(timeB).getTime() - new Date(timeA).getTime();
       });
 
-      // Render each chat
+      
       chatList.innerHTML = "";
       for (const { chat, lastMessage } of chatsWithMessages) {
         const otherUserId =
@@ -678,7 +678,7 @@ export function Chat() {
     }
   }
 
-  // Send message
+  
   function sendMessage() {
     if (!currentChatId || !chatService) {
       logger.error("Cannot send: no chat selected or service not ready");
@@ -698,13 +698,13 @@ export function Chat() {
 
     logger.log("Sending message:", messageText);
 
-    // Send via WebSocket
+    
     const sent = chatService.sendMessage(currentChatId, messageText);
     if (sent) {
-      // Clear input
+      
       input.value = "";
 
-      // Add message to UI immediately (optimistic update)
+      
       const messagesContainer = container.querySelector(
         "#messages-container"
       ) as HTMLElement;
@@ -722,19 +722,19 @@ export function Chat() {
     }
   }
 
-  // Send a game challenge
+  
   function sendChallenge() {
     if (!currentChatId || !chatService) {
       showToast("Select a chat first", "error");
       return;
     }
 
-    // Send Pong challenge directly (no modal needed since only one game)
+    
     if (chatService && currentChatId) {
       const challengeMessage = "🎮 CHALLENGE:pong - Wanna play Pong?";
       chatService.sendMessage(currentChatId, challengeMessage);
 
-      // Add the message to UI immediately for the sender
+      
       const messagesContainer = container.querySelector(
         "#messages-container"
       ) as HTMLElement;
@@ -749,7 +749,7 @@ export function Chat() {
         messagesContainer.appendChild(messageEl);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
-        // Set up click handler for the new challenge button
+        
         setupChallengeButtonHandler(messageEl);
       }
 
@@ -757,7 +757,7 @@ export function Chat() {
     }
   }
 
-  // Helper function to set up challenge button click handlers
+  
   function setupChallengeButtonHandler(messageEl: HTMLElement) {
     const btn = messageEl.querySelector("[id^='challenge-']");
     if (!btn) return;
@@ -766,7 +766,7 @@ export function Chat() {
       const button = e.target as HTMLButtonElement;
       const buttonId = button.id;
 
-      // Get data attributes
+      
       const challengeId = button.getAttribute("data-challenge-id");
       const challengerId = parseInt(
         button.getAttribute("data-challenger-id") || "0"
@@ -774,12 +774,12 @@ export function Chat() {
       const gameType = button.getAttribute("data-game-type") || "pong";
 
       if (buttonId.includes("Awaiting")) {
-        // Own challenge - clicking it will let the challenger join the game
+        
         if (challengeId && currentOtherUserId) {
           const gameData = {
             mode: gameType,
             challengeId,
-            challengerId: user!.id, // I am the challenger
+            challengerId: user!.id, 
             challengedId: currentOtherUserId,
             isChallenger: true,
             timestamp: Date.now(),
@@ -794,7 +794,7 @@ export function Chat() {
         return;
       }
 
-      // Accept challenge - notify the challenger and go to game immediately
+      
       if (chatService && currentChatId) {
         chatService.sendMessage(
           currentChatId,
@@ -802,13 +802,13 @@ export function Chat() {
         );
       }
 
-      // Navigate to game immediately
+      
       if (challengeId && challengerId && user) {
         const gameData = {
           mode: gameType,
           challengeId,
-          challengerId: challengerId, // The person who sent the challenge
-          challengedId: user.id, // I am the challenged one
+          challengerId: challengerId, 
+          challengedId: user.id, 
           isChallenger: false,
           timestamp: Date.now(),
         };
@@ -819,7 +819,7 @@ export function Chat() {
         );
         showToast("Challenge accepted! Starting game...", "success");
 
-        // Small delay to ensure message is sent
+        
         setTimeout(() => {
           window.location.href = "/game";
         }, 300);
@@ -827,7 +827,7 @@ export function Chat() {
     });
   }
 
-  // Add icons
+  
   const messageIcon = container.querySelector("#message-icon");
   if (messageIcon) {
     messageIcon.appendChild(
@@ -870,7 +870,7 @@ export function Chat() {
     );
   }
 
-  // Initialize chat service
+  
   chatService = new ChatService({
     onMessage: (message) => {
       logger.log("Received message via WebSocket:", message);
@@ -881,7 +881,7 @@ export function Chat() {
         message.chatId
       );
 
-      // Check if this is for the current chat
+      
       if (message.chatId !== currentChatId) {
         if (message.senderId !== user.id) {
           logger.log("No chat loaded - auto-loading chat", message.chatId);
@@ -895,17 +895,17 @@ export function Chat() {
           ? (message.message_content as string)
           : (message.content as string);
 
-      // Filter out CHALLENGE_ACCEPTED messages - they should never be displayed
+      
       if (
         messageContent &&
         typeof messageContent === "string" &&
         messageContent.includes("CHALLENGE_ACCEPTED:")
       ) {
-        // Only process if from another user (to update the challenger's button)
+        
         if (message.senderId !== user.id) {
           logger.log("Challenge accepted! Message:", messageContent);
-          // Parse: CHALLENGE_ACCEPTED:gameType:challengeId
-          // Get everything after the second colon as the challengeId
+          
+          
           const firstColon = messageContent.indexOf(":");
           const secondColon = messageContent.indexOf(":", firstColon + 1);
           const gameType =
@@ -923,7 +923,7 @@ export function Chat() {
             challengeId
           );
 
-          // Find and update the corresponding challenge button on sender's side
+          
           const messagesContainer = container.querySelector(
             "#messages-container"
           ) as HTMLElement;
@@ -944,7 +944,7 @@ export function Chat() {
                 buttonChallengeId
               );
 
-              // Match by challengeId if available, otherwise by gameType + Awaiting
+              
               if (
                 (challengeId && buttonChallengeId === challengeId) ||
                 (!challengeId &&
@@ -960,19 +960,19 @@ export function Chat() {
                 );
                 button.classList.remove("bg-white/20", "hover:bg-white/30");
 
-                // Show toast to challenger
+                
                 showToast(
                   "Challenge accepted! Click 'Play Now!' to start the game.",
                   "success"
                 );
 
-                // Add click handler to navigate to game
+                
                 button.onclick = () => {
                   if (currentOtherUserId) {
                     const gameData = {
                       mode: gameType,
                       challengeId: buttonChallengeId,
-                      challengerId: user.id, // I am the challenger
+                      challengerId: user.id, 
                       challengedId: currentOtherUserId,
                       isChallenger: true,
                       timestamp: Date.now(),
@@ -989,11 +989,11 @@ export function Chat() {
             });
           }
         }
-        // Always return early for CHALLENGE_ACCEPTED messages (don't display them)
+        
         return;
       }
 
-      // Only add messages from other users
+      
       if (message.senderId !== user.id) {
         logger.log("Adding received message to UI");
 
@@ -1005,7 +1005,7 @@ export function Chat() {
           messagesContainer.appendChild(messageEl);
           messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
-          // Set up click handler if this is a challenge message
+          
           if (messageContent && messageContent.includes("CHALLENGE:")) {
             setupChallengeButtonHandler(messageEl);
           }
@@ -1026,7 +1026,7 @@ export function Chat() {
   chatService.setNotificationsEnabled(false);
   chatService.connect();
 
-  // Event listeners
+  
   const followersBtn = container.querySelector("#followers-btn");
   followersBtn?.addEventListener("click", () => toggleView(true));
 
@@ -1045,40 +1045,40 @@ export function Chat() {
     }
   });
 
-  // Wire up challenge button
+  
   const challengeBtn = container.querySelector("#challenge-btn");
   if (challengeBtn) {
     challengeBtn.addEventListener("click", sendChallenge);
   }
 
-  // Cleanup on page unload
+  
   window.addEventListener("beforeunload", () => {
     chatService?.disconnect();
   });
 
-  // Check for chatId in URL or localStorage (from Profile page redirect)
+  
   const urlParams = new URLSearchParams(window.location.search);
   const urlChatId = urlParams.get("chatId");
   const storedChatId = localStorage.getItem("selectedChatId");
   const initialChatId = urlChatId || storedChatId;
 
-  // Initialize the page
+  
   logger.log("Chat page initializing, chatId from URL/storage:", initialChatId);
 
-  // Load followers immediately (container exists in memory)
+  
   loadFollowers();
 
-  // If there's a chat to load, do it after a brief delay
+  
   if (initialChatId) {
     const chatId = parseInt(initialChatId);
     if (chatId) {
       localStorage.removeItem("selectedChatId");
-      // Update URL
+      
       if (!urlChatId) {
         const newUrl = `${window.location.pathname}?chatId=${chatId}`;
         window.history.replaceState({}, "", newUrl);
       }
-      // Load the chat after WebSocket connects
+      
       setTimeout(() => {
         loadMessages(chatId);
       }, 500);

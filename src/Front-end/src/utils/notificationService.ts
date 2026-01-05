@@ -29,7 +29,6 @@ export interface NotificationServiceCallbacks {
   onError?: (error: Error) => void;
 }
 
-// Global listeners for specific notification types (for immediate popup handling)
 type NotificationListener = (notification: Notification) => void;
 const globalListeners: Map<string, NotificationListener[]> = new Map();
 
@@ -77,7 +76,7 @@ class NotificationService {
       return;
     }
 
-    // Convert https to wss
+    
     const wsUrl = API_URL.replace("https://", "wss://").replace(
       "http://",
       "ws://"
@@ -100,7 +99,7 @@ class NotificationService {
           if (message.type === "notification") {
             const notification = message.data as Notification;
 
-            // First, trigger global listeners for this notification type (for immediate popups)
+            
             const listeners = globalListeners.get(notification.type);
             if (listeners && listeners.length > 0) {
               logger.log(
@@ -109,10 +108,10 @@ class NotificationService {
               listeners.forEach((listener) => listener(notification));
             }
 
-            // Then trigger the regular callback
+            
             this.callbacks.onNotification?.(notification);
           } else if (message.type === "unread_count") {
-            // Unread count update
+            
             this.callbacks.onUnreadCountUpdate?.(message.count);
           }
         } catch (error) {
@@ -129,7 +128,7 @@ class NotificationService {
         logger.log("❌ Disconnected from notification WebSocket");
         this.callbacks.onDisconnect?.();
 
-        // Attempt to reconnect if not intentionally closed
+        
         if (!this.isIntentionallyClosed) {
           this.attemptReconnect();
         }
@@ -192,5 +191,4 @@ class NotificationService {
   }
 }
 
-// Export singleton instance
 export const notificationService = new NotificationService();

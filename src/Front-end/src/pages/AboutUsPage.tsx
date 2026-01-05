@@ -16,15 +16,15 @@ export function AboutUsPage() {
   const main = (
     <div class="min-h-screen flex items-center justify-center px-8 lg:px-16">
       <div class="max-w-4xl w-full space-y-12 py-20">
-        {/* Title Section */}
+        {}
         <div class="text-center space-y-4">
           <h1 class="text-6xl lg:text-7xl font-bold text-white">About Us</h1>
           <div class="h-1 w-32 bg-primary mx-auto"></div>
         </div>
 
-        {/* Content Section */}
+        {}
         <div class="space-y-8 text-white">
-          {/* Introduction */}
+          {}
           <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
             <h2 class="text-3xl font-semibold mb-4 text-primary">Welcome to VOID SPACE</h2>
             <p class="text-lg text-gray-300 leading-relaxed">
@@ -74,7 +74,7 @@ export function AboutUsPage() {
             </div>
           </div>
 
-          {/* Team */}
+          {}
           <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
             <h2 class="text-3xl font-semibold mb-4 text-primary">The Team</h2>
             <p class="text-lg text-gray-300 leading-relaxed mb-8">
@@ -106,13 +106,13 @@ export function AboutUsPage() {
             </div>
           </div>
 
-          {/* Contact */}
+          {}
         </div>
       </div>
     </div>
   ) as HTMLElement;
 
-  // Create Join Us Today section with buttons
+  
   const joinUsSection = (
     <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 text-center">
       <h2 class="text-3xl font-semibold mb-4 text-primary">Join Us Today</h2>

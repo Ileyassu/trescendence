@@ -12,10 +12,8 @@ const green = "\x1b[32m";
 const reset = "\x1b[0m";
 const bold = "\x1b[1m";
 
-// Map of userId -> Set of connections (supports multiple connections per user)
 let clients = new Map();
 
-// Helper function to add a connection for a user
 function addConnection(userId, connection) {
   if (!clients.has(userId)) {
     clients.set(userId, new Set());
@@ -23,7 +21,6 @@ function addConnection(userId, connection) {
   clients.get(userId).add(connection);
 }
 
-// Helper function to remove a connection for a user
 function removeConnection(userId, connection) {
   if (clients.has(userId)) {
     clients.get(userId).delete(connection);
@@ -33,7 +30,6 @@ function removeConnection(userId, connection) {
   }
 }
 
-// Helper function to send message to all connections of a user
 function sendToUser(userId, message) {
   if (clients.has(userId)) {
     const connections = clients.get(userId);
@@ -61,14 +57,14 @@ async function createChat(request, reply) {
   if (!user_1 || !user_2)
     throw ValidationError("user_1 and user_2 are required");
 
-  // Validate both user IDs
+  
   const user1Validation = validateUserId(user_1, "user_1");
   if (!user1Validation.valid) throw ValidationError(user1Validation.error);
 
   const user2Validation = validateUserId(user_2, "user_2");
   if (!user2Validation.valid) throw ValidationError(user2Validation.error);
 
-  // Prevent creating chat with yourself
+  
   if (user1Validation.value === user2Validation.value) {
     throw ValidationError("Cannot create chat with yourself");
   }
@@ -88,7 +84,7 @@ async function createChat(request, reply) {
 async function getChatById(request, reply) {
   const { id } = request.params;
 
-  // Validate chat ID
+  
   const validation = validateChatId(id);
   if (!validation.valid) throw ValidationError(validation.error);
 
@@ -101,7 +97,7 @@ async function getChatsByUserId(request, reply) {
   const userId = parseInt(request.params.userId);
   const requestingUserId = request.user.id;
 
-  // Users can only get their own chats
+  
   if (userId !== requestingUserId) {
     return reply
       .status(403)
@@ -125,7 +121,7 @@ async function getAllMessagesByChatId(request, reply) {
 }
 
 async function chatWebSocketHandler(connection, req, fastify) {
-  // Verify token from query parameter
+  
   const token = req.query.token;
   if (!token) {
     connection.close(4001, "Authentication required");
@@ -165,14 +161,14 @@ async function chatWebSocketHandler(connection, req, fastify) {
         }${reset}`
       );
 
-      // Validate chatId (number only)
+      
       const chatIdValidation = validateChatId(chatId);
       if (!chatIdValidation.valid) {
         connection.send(JSON.stringify({ error: chatIdValidation.error }));
         return;
       }
 
-      // Validate message (max 500 chars, no HTML)
+      
       const messageValidation = validateMessage(messageText);
       if (!messageValidation.valid) {
         connection.send(JSON.stringify({ error: messageValidation.error }));
@@ -209,7 +205,7 @@ async function chatWebSocketHandler(connection, req, fastify) {
         }, From: ${userId}, To: ${receiverId}${reset}`
       );
 
-      // Prepare message response
+      
       const response = {
         chatId: chatIdValidation.value,
         senderId: userId,
@@ -217,7 +213,7 @@ async function chatWebSocketHandler(connection, req, fastify) {
         timestamp: new Date().toISOString(),
       };
 
-      // Send to receiver's all connections if online
+      
       const deliveredCount = sendToUser(receiverId, response);
       if (deliveredCount > 0) {
         console.log(
@@ -228,7 +224,7 @@ async function chatWebSocketHandler(connection, req, fastify) {
           `${time()} ${green}${bold}[INFO]${reset} ${bold}User ${receiverId} is offline - message saved to database${reset}`
         );
 
-        // Create notification for offline user
+        
         try {
           const truncatedMessage =
             sanitizedMessage.length > 50
@@ -252,7 +248,7 @@ async function chatWebSocketHandler(connection, req, fastify) {
         }
       }
 
-      // Send confirmation back to sender (all their connections)
+      
       sendToUser(userId, { ...response, delivered: true });
     } catch (err) {
       console.error(`${time()} [ERROR] Error handling WebSocket message:`, err);

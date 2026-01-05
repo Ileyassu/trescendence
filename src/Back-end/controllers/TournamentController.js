@@ -1,10 +1,6 @@
 const TournamentService = require("../services/TournamentService");
 const { ValidationError, NotFoundError } = require("../utils/errorHandler");
 
-/**
- * Create a new tournament
- * POST /tournaments
- */
 async function createTournament(request, reply) {
   const { name, maxParticipants, startDate, prize, description } = request.body;
   const userId = request.user.id;
@@ -29,47 +25,27 @@ async function createTournament(request, reply) {
   return reply.code(201).send({ tournament });
 }
 
-/**
- * Get all tournaments
- * GET /tournaments
- */
 async function getAllTournaments(request, reply) {
   const { status } = request.query;
   const tournaments = TournamentService.getAllTournaments(status || null);
   return reply.send({ tournaments });
 }
 
-/**
- * Get active tournaments (registration or in_progress)
- * GET /tournaments/active
- */
 async function getActiveTournaments(request, reply) {
   const tournaments = TournamentService.getActiveTournaments();
   return reply.send({ tournaments });
 }
 
-/**
- * Get upcoming tournaments (registration open)
- * GET /tournaments/upcoming
- */
 async function getUpcomingTournaments(request, reply) {
   const tournaments = TournamentService.getUpcomingTournaments();
   return reply.send({ tournaments });
 }
 
-/**
- * Get completed tournaments
- * GET /tournaments/completed
- */
 async function getCompletedTournaments(request, reply) {
   const tournaments = TournamentService.getCompletedTournaments();
   return reply.send({ tournaments });
 }
 
-/**
- * Get tournament by ID
- * GET /tournaments/:id
- */
 async function getTournamentById(request, reply) {
   const { id } = request.params;
 
@@ -84,10 +60,6 @@ async function getTournamentById(request, reply) {
   }
 }
 
-/**
- * Get tournament bracket
- * GET /tournaments/:id/bracket
- */
 async function getTournamentBracket(request, reply) {
   const { id } = request.params;
 
@@ -102,10 +74,6 @@ async function getTournamentBracket(request, reply) {
   }
 }
 
-/**
- * Get tournament participants
- * GET /tournaments/:id/participants
- */
 async function getTournamentParticipants(request, reply) {
   const { id } = request.params;
   const participants = TournamentService.getTournamentParticipants(
@@ -114,10 +82,6 @@ async function getTournamentParticipants(request, reply) {
   return reply.send({ participants });
 }
 
-/**
- * Join a tournament
- * POST /tournaments/:id/join
- */
 async function joinTournament(request, reply) {
   const { id } = request.params;
   const userId = request.user.id;
@@ -136,10 +100,6 @@ async function joinTournament(request, reply) {
   }
 }
 
-/**
- * Leave a tournament
- * POST /tournaments/:id/leave
- */
 async function leaveTournament(request, reply) {
   const { id } = request.params;
   const userId = request.user.id;
@@ -158,10 +118,6 @@ async function leaveTournament(request, reply) {
   }
 }
 
-/**
- * Start a tournament (creator only)
- * POST /tournaments/:id/start
- */
 async function startTournament(request, reply) {
   const { id } = request.params;
   const userId = request.user.id;
@@ -183,10 +139,6 @@ async function startTournament(request, reply) {
   }
 }
 
-/**
- * Cancel a tournament (creator only)
- * POST /tournaments/:id/cancel
- */
 async function cancelTournament(request, reply) {
   const { id } = request.params;
   const userId = request.user.id;
@@ -208,10 +160,6 @@ async function cancelTournament(request, reply) {
   }
 }
 
-/**
- * Get a specific match
- * GET /tournaments/matches/:matchId
- */
 async function getMatch(request, reply) {
   const { matchId } = request.params;
 
@@ -223,10 +171,6 @@ async function getMatch(request, reply) {
   return reply.send({ match });
 }
 
-/**
- * Update match result
- * POST /tournaments/matches/:matchId/result
- */
 async function updateMatchResult(request, reply) {
   const { matchId } = request.params;
   const { player1Score, player2Score } = request.body;
@@ -261,30 +205,18 @@ async function updateMatchResult(request, reply) {
   }
 }
 
-/**
- * Get user's tournament history
- * GET /tournaments/user/:userId
- */
 async function getUserTournaments(request, reply) {
   const { userId } = request.params;
   const tournaments = TournamentService.getUserTournaments(parseInt(userId));
   return reply.send({ tournaments });
 }
 
-/**
- * Get user's pending matches
- * GET /tournaments/user/:userId/pending-matches
- */
 async function getUserPendingMatches(request, reply) {
   const { userId } = request.params;
   const matches = TournamentService.getUserPendingMatches(parseInt(userId));
   return reply.send({ matches });
 }
 
-/**
- * Check if user is participant in tournament
- * GET /tournaments/:id/is-participant
- */
 async function checkParticipation(request, reply) {
   const { id } = request.params;
   const userId = request.user.id;
@@ -293,10 +225,6 @@ async function checkParticipation(request, reply) {
   return reply.send({ isParticipant });
 }
 
-/**
- * Send match invitation to opponent
- * POST /tournaments/matches/:matchId/invite
- */
 async function sendMatchInvite(request, reply) {
   const { matchId } = request.params;
   const userId = request.user.id;
@@ -309,25 +237,25 @@ async function sendMatchInvite(request, reply) {
       throw NotFoundError("Match not found");
     }
 
-    // Check if user is part of this match
+    
     if (match.player1_id !== userId && match.player2_id !== userId) {
       return reply.code(403).send({ error: "You are not part of this match" });
     }
 
-    // Check if match is pending
+    
     if (match.status !== "pending") {
       throw ValidationError("Match is not pending");
     }
 
-    // Find the opponent
+    
     const opponentId =
       match.player1_id === userId ? match.player2_id : match.player1_id;
     const isPlayer1 = match.player1_id === userId;
 
-    // Get tournament info
+    
     const tournament = TournamentService.getTournamentById(match.tournament_id);
 
-    // Create notification for opponent
+    
     const notification = NotificationService.createNotification(
       opponentId,
       "tournament_match",
@@ -338,12 +266,12 @@ async function sendMatchInvite(request, reply) {
         tournamentId: match.tournament_id,
         tournamentName: tournament.name,
         inviterId: userId,
-        isPlayer1: !isPlayer1, // Opponent's position
+        isPlayer1: !isPlayer1, 
         round: match.round,
       }
     );
 
-    // Send via WebSocket if available
+    
     const { notificationClients } = require("./NotificationController");
     if (notificationClients && notificationClients.has(opponentId)) {
       const db = require("../db/db_config");
@@ -381,10 +309,6 @@ async function sendMatchInvite(request, reply) {
   }
 }
 
-/**
- * Accept match invitation - marks user as ready
- * POST /tournaments/matches/:matchId/accept
- */
 async function acceptMatchInvite(request, reply) {
   const { matchId } = request.params;
   const userId = request.user.id;
@@ -397,25 +321,25 @@ async function acceptMatchInvite(request, reply) {
       throw NotFoundError("Match not found");
     }
 
-    // Check if user is part of this match
+    
     if (match.player1_id !== userId && match.player2_id !== userId) {
       return reply.code(403).send({ error: "You are not part of this match" });
     }
 
-    // Check if match is pending
+    
     if (match.status !== "pending") {
       throw ValidationError("Match is not pending");
     }
 
-    // Find the opponent (the one who sent the invite)
+    
     const opponentId =
       match.player1_id === userId ? match.player2_id : match.player1_id;
     const isPlayer1 = match.player1_id === userId;
 
-    // Get tournament info
+    
     const tournament = TournamentService.getTournamentById(match.tournament_id);
 
-    // Create notification for the original inviter that opponent accepted
+    
     const notification = NotificationService.createNotification(
       opponentId,
       "tournament_match_accepted",
@@ -426,12 +350,12 @@ async function acceptMatchInvite(request, reply) {
         tournamentId: match.tournament_id,
         tournamentName: tournament.name,
         accepterId: userId,
-        isPlayer1: !isPlayer1, // Inviter's position
+        isPlayer1: !isPlayer1, 
         startGame: true,
       }
     );
 
-    // Send via WebSocket if available
+    
     const { notificationClients } = require("./NotificationController");
     if (notificationClients && notificationClients.has(opponentId)) {
       const db = require("../db/db_config");

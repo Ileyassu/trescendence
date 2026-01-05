@@ -48,20 +48,20 @@ function getUserByPartOfUsername(username) {
 
 function createUser(userName, password, email, isOAuth = false) {
   try {
-    // Validate username: 3-20 chars, alphanumeric only
+    
     const usernameValidation = validateUsername(userName);
     if (!usernameValidation.valid) {
       throw { code: "INVALID_INPUT", message: usernameValidation.error };
     }
     userName = usernameValidation.value;
 
-    // Validate password: min 8 chars
+    
     const passwordValidation = validatePassword(password);
     if (!passwordValidation.valid) {
       throw { code: "INVALID_INPUT", message: passwordValidation.error };
     }
 
-    // Validate email: proper email format
+    
     const emailValidation = validateEmail(email);
     if (!emailValidation.valid) {
       throw { code: "INVALID_INPUT", message: emailValidation.error };
@@ -85,7 +85,7 @@ function createUser(userName, password, email, isOAuth = false) {
     return getUserById(info.lastInsertRowid);
   } catch (err) {
     if (err && err.code === "SQLITE_CONSTRAINT_UNIQUE") {
-      // Check if it's email or username that's duplicated
+      
       if (err.message && err.message.includes("email")) {
         throw { code: "USER_EXISTS", message: "Email already registered" };
       }
@@ -138,12 +138,12 @@ function updateUserPassword(id, newPassword, oldPassword) {
     throw { code: "NO_USER", message: "No such user" };
   }
 
-  // Validate old password
+  
   if (!hash.comparePassword(oldPassword, user.password_hash)) {
     throw { code: "WRONG_PASSWORD", message: "Incorrect old password" };
   }
 
-  // Validate new password
+  
   const passwordValidation = validatePassword(newPassword);
   if (!passwordValidation.valid) {
     throw { code: "INVALID_INPUT", message: passwordValidation.error };
@@ -161,7 +161,7 @@ function updateUserUsername(id, newUsername) {
     throw { code: "NO_USER", message: "No such user" };
   }
 
-  // Validate new username
+  
   const usernameValidation = validateUsername(newUsername);
   if (!usernameValidation.valid) {
     throw { code: "INVALID_INPUT", message: usernameValidation.error };
@@ -183,7 +183,7 @@ function updateUserEmail(id, newEmail) {
     throw { code: "NO_USER", message: "No such user" };
   }
 
-  // Validate new email
+  
   const emailValidation = validateEmail(newEmail);
   if (!emailValidation.valid) {
     throw { code: "INVALID_INPUT", message: emailValidation.error };
@@ -238,13 +238,13 @@ function updateUserSocialLinks(id, github, linkedin, instagram) {
 function followUser(followerId, followedId) {
   const { validateFollowAction } = require("../utils/validation");
 
-  // Validate both IDs and ensure they're different
+  
   const validation = validateFollowAction(followerId, followedId);
   if (!validation.valid) {
     throw { code: "INVALID_INPUT", message: validation.error };
   }
 
-  // Check if already following
+  
   const existing = db
     .prepare(
       "SELECT 1 FROM followers WHERE follower_id = ? AND followed_id = ?"
@@ -329,10 +329,10 @@ async function setupTwoFactorAuth(userId) {
     throw { code: "NO_USER", message: "User not found" };
   }
 
-  // Generate secret and QR code
+  
   const secret = Fa2.generate2FASecret(user.username);
 
-  // Save the secret but don't enable 2FA yet
+  
   const stmt = db.prepare(
     "UPDATE users SET two_factor_secret = ? WHERE id = ?"
   );
@@ -348,13 +348,13 @@ async function setupTwoFactorAuth(userId) {
 }
 
 async function enableTwoFactorAuth(userId) {
-  // Simply enable 2FA (secret should already be set from setup)
+  
   const stmt = db.prepare(
     "UPDATE users SET two_factor_enabled = 1 WHERE id = ?"
   );
   stmt.run(userId);
 
-  // Generate backup codes
+  
   const backupCodes = [];
   for (let i = 0; i < 10; i++) {
     const code = Math.random().toString(36).substring(2, 10).toUpperCase();

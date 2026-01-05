@@ -13,7 +13,7 @@ function getMatchById(id) {
 }
 
 function updateMatchScore(matchId, player1Score, player2Score) {
-	// Check if match exists first
+	
 	const match = getMatchById(matchId);
 	if (!match) {
 		throw { code: 'MATCH_NOT_FOUND', message: 'Match not found' };

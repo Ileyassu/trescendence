@@ -53,7 +53,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         
-        // Handle authentication errors
+        
         if (response.status === 401) {
           localStorage.removeItem("token");
           localStorage.removeItem("userId");
@@ -64,7 +64,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
           return;
         }
         
-        // Handle rate limiting
+        
         if (response.status === 429) {
           showError("Too many requests. Please wait a moment and try again.");
           return;
@@ -76,17 +76,17 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
 
       const data = await response.json();
       
-      // Check if 2FA is already enabled
+      
       if (data.already_enabled) {
         showError("2FA is already enabled for your account. Disable it first to set up again.");
-        // Update localStorage to reflect the correct state
+        
         const userId = localStorage.getItem("userId");
         if (userId) {
           localStorage.setItem(`2fa_enabled_${userId}`, "true");
         }
         setTimeout(() => {
           if (props.onClose) props.onClose();
-          // Optionally refresh the page to sync the UI
+          
           window.location.reload();
         }, 2000);
         return;
@@ -95,11 +95,11 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
       qrCodeUrl = data.qrCodeUrl;
       secret = data.secret;
 
-      // Debug logging
+      
       console.log("[2FA Setup] Received secret from API:", secret);
       console.log("[2FA Setup] QR code URL length:", qrCodeUrl?.length);
 
-      // Update the UI
+      
       const qrCodeImg = document.getElementById(
         "qr-code-image"
       ) as HTMLImageElement;
@@ -154,7 +154,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
         const errorData = await response.json().catch(() => ({}));
         const errorMessage = errorData.message || `Verification failed (${response.status})`;
         
-        // Log the full error for debugging
+        
         console.log("Full error response:", errorData);
         logger.error("2FA enable error details:", {
           status: response.status,
@@ -174,7 +174,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
 
       showSuccess("Two-Factor Authentication enabled successfully!");
 
-      // Show backup codes section
+      
       const setupSection = document.getElementById("setup-section");
       const backupSection = document.getElementById("backup-codes-section");
       if (setupSection && backupSection) {
@@ -182,7 +182,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
         backupSection.style.display = "block";
       }
 
-      // Populate backup codes
+      
       const backupList = document.getElementById("backup-codes-list");
       if (backupList) {
         backupList.innerHTML = backupCodes
@@ -230,10 +230,10 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
     }
   };
 
-  // Load setup data on mount
+  
   setTimeout(() => loadSetupData(), 100);
   
-  // Add close icon
+  
   setTimeout(() => {
     const closeBtn = document.getElementById("close-2fa-modal");
     if (closeBtn && closeBtn.children.length === 0) {
@@ -243,7 +243,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
   }, 0);
 
   const handleBackdropClick = (e: Event) => {
-    // Close if clicking on the backdrop (not the modal content)
+    
     if (e.target === e.currentTarget) {
       handleClose();
     }
@@ -255,7 +255,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
       onClick={handleBackdropClick}
     >
       <div class="bg-black/95 border border-white/10 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-        {/* Header */}
+        {}
         <div class="sticky top-0 bg-black/95 border-b border-white/10 p-4 flex justify-between items-start">
           <div>
             <h2 class="text-white text-xl font-bold">
@@ -275,7 +275,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
           </button>
         </div>
 
-        {/* Error and Success Messages */}
+        {}
         <div class="p-4">
           <div
             id="2fa-setup-error"
@@ -289,9 +289,9 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
             style="display: none;"
           ></div>
 
-          {/* Setup Section */}
+          {}
           <div id="setup-section">
-            {/* Step 1 */}
+            {}
             <div class="mb-6">
               <div class="flex items-center gap-2 mb-3">
                 <div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
@@ -308,7 +308,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
               </p>
             </div>
 
-            {/* Step 2 */}
+            {}
             <div class="mb-6">
               <div class="flex items-center gap-2 mb-3">
                 <div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
@@ -321,7 +321,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
 
               <div class="ml-9">
                 <div class="flex flex-col items-center gap-4">
-                  {/* QR Code */}
+                  {}
                   <div class="text-center">
                     <p class="text-secondary-text text-xs mb-3">
                       Scan this QR code with your authenticator app:
@@ -336,7 +336,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
                     </div>
                   </div>
 
-                  {/* Manual Entry */}
+                  {}
                   <div class="w-full">
                     <p class="text-secondary-text text-xs mb-2">
                       Or manually enter this secret key:
@@ -372,7 +372,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
               </div>
             </div>
 
-            {/* Step 3 */}
+            {}
             <div class="mb-4">
               <div class="flex items-center gap-2 mb-3">
                 <div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
@@ -408,7 +408,7 @@ export function TwoFactorSetup(props: TwoFactorSetupProps = {}) {
             </div>
           </div>
 
-          {/* Backup Codes Section (Hidden by default) */}
+          {}
           <div id="backup-codes-section" style="display: none;">
             <div class="text-center mb-4">
               <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-3">

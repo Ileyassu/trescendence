@@ -2,7 +2,7 @@ const time = require('./time');
 const red = '\x1b[31m';
 const reset = '\x1b[0m';
 const bold = '\x1b[1m';
-// Helper functions to create errors with status codes
+
 function createError(message, statusCode) {
 	const error = new Error(message);
 	error.statusCode = statusCode;
@@ -30,11 +30,10 @@ function ConflictError(message) {
 	return createError(message, 409);
 }
 
-// Simple global error handler
 function globalErrorHandler(error, request, reply) {
-	// Log error for debugging
+	
 
-	// Handle validation errors
+	
 	if (error.validation) {
 		return reply.code(400).send({
 			success: false,
@@ -43,7 +42,7 @@ function globalErrorHandler(error, request, reply) {
 		});
 	}
 
-	// Handle JWT errors
+	
 	if (error.name === 'JsonWebTokenError') {
 		return reply.code(401).send({
 			success: false,
@@ -58,7 +57,7 @@ function globalErrorHandler(error, request, reply) {
 		});
 	}
 
-	// Handle file too large errors
+	
 	if (error.code === 'FST_REQ_FILE_TOO_LARGE') {
 		return reply.code(400).send({
 			success: false,
@@ -66,7 +65,7 @@ function globalErrorHandler(error, request, reply) {
 		});
 	}
 
-	// Handle rate limit errors
+	
 	if (error.statusCode === 429) {
 		return reply.code(429).send({
 			success: false,
@@ -74,7 +73,7 @@ function globalErrorHandler(error, request, reply) {
 		});
 	}
 
-	// Default error response
+	
 	const statusCode = error.statusCode || 500;
 	return reply.code(statusCode).send({
 		success: false,

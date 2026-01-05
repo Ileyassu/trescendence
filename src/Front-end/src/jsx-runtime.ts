@@ -23,9 +23,9 @@ export const jsx = {
       if (key === "className") {
         el.setAttribute("class", String(val));
       } else if (key.startsWith("on") && typeof val === "function") {
-        // Handle event listeners (onClick, onSubmit, etc.)
+        
         const eventName = key.substring(2).toLowerCase();
-        // cast handler to EventListener to satisfy TypeScript overloads
+        
         el.addEventListener(eventName, val as EventListener);
       } else {
         el.setAttribute(key, String(val));
@@ -36,6 +36,6 @@ export const jsx = {
       el.append(child instanceof Node ? child : document.createTextNode(child))
     );
 
-    return el;
+    return el;  
   },
 };

@@ -12,7 +12,7 @@ const header = Header({
 export function SignupPage() {
   const container = document.createElement("div");
 
-  // Check if already logged in (async)
+  
   (async () => {
     const token = localStorage.getItem("token");
     if (token) {

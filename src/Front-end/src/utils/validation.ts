@@ -1,22 +1,16 @@
-/**
- * Form validation utilities
- * Provides client-side validation for common input types
- */
+
 
 export interface ValidationResult {
   valid: boolean;
   error?: string;
 }
 
-/**
- * Validate email format
- */
 export function validateEmail(email: string): ValidationResult {
   if (!email || email.trim() === "") {
     return { valid: false, error: "Email is required" };
   }
 
-  // RFC 5322 simplified regex
+  
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailRegex.test(email)) {
@@ -26,10 +20,6 @@ export function validateEmail(email: string): ValidationResult {
   return { valid: true };
 }
 
-/**
- * Validate password strength
- * Requirements: at least 8 characters, 1 uppercase, 1 lowercase, 1 number
- */
 export function validatePassword(password: string): ValidationResult {
   if (!password || password.trim() === "") {
     return { valid: false, error: "Password is required" };
@@ -63,10 +53,6 @@ export function validatePassword(password: string): ValidationResult {
   return { valid: true };
 }
 
-/**
- * Validate username format
- * Requirements: 3-20 characters, alphanumeric and underscores only
- */
 export function validateUsername(username: string): ValidationResult {
   if (!username || username.trim() === "") {
     return { valid: false, error: "Username is required" };
@@ -96,9 +82,6 @@ export function validateUsername(username: string): ValidationResult {
   return { valid: true };
 }
 
-/**
- * Validate that two passwords match
- */
 export function validatePasswordMatch(
   password: string,
   confirmPassword: string
@@ -110,9 +93,6 @@ export function validatePasswordMatch(
   return { valid: true };
 }
 
-/**
- * Validate required field
- */
 export function validateRequired(
   value: string,
   fieldName: string

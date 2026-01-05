@@ -9,17 +9,13 @@ export interface ChatNotificationData {
   content: string;
 }
 
-// Track active notifications to prevent duplicates
 const activeNotifications = new Map<string, HTMLElement>();
 
-/**
- * Show a clickable chat notification
- */
 export async function showChatNotification(
   data: ChatNotificationData
 ): Promise<void> {
   try {
-    // Skip if we're already on the chat page with this chat open
+    
     const urlParams = new URLSearchParams(window.location.search);
     const currentChatId = urlParams.get("chatId");
     if (
@@ -29,7 +25,7 @@ export async function showChatNotification(
       return;
     }
 
-    // Get sender info if not provided
+    
     let senderName = data.senderName;
     let senderAvatar = data.senderAvatar;
 
@@ -45,10 +41,10 @@ export async function showChatNotification(
       }
     }
 
-    // Create unique notification key
+    
     const notificationKey = `chat-${data.chatId}-${Date.now()}`;
 
-    // Remove old notification from same chat if exists
+    
     const existingNotification = Array.from(activeNotifications.entries()).find(
       ([key]) => key.startsWith(`chat-${data.chatId}-`)
     );
@@ -57,7 +53,7 @@ export async function showChatNotification(
       activeNotifications.delete(existingNotification[0]);
     }
 
-    // Create notification element
+    
     const notification = document.createElement("div");
     notification.className = `
       fixed top-6 right-6 z-[9999] 
@@ -71,13 +67,13 @@ export async function showChatNotification(
       group
     `;
 
-    // Truncate message if too long
+    
     const truncatedContent =
       data.content.length > 50
         ? data.content.substring(0, 50) + "..."
         : data.content;
 
-    // Avatar HTML
+    
     const avatarHtml = senderAvatar
       ? `<img src="${senderAvatar}" alt="${senderName}" class="w-12 h-12 rounded-full object-cover ring-2 ring-primary/30" />`
       : `<div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-lg ring-2 ring-primary/30">
@@ -113,7 +109,7 @@ export async function showChatNotification(
       </div>
     `;
 
-    // Add animation styles if not already present
+    
     if (!document.getElementById("chat-notification-styles")) {
       const style = document.createElement("style");
       style.id = "chat-notification-styles";
@@ -132,25 +128,25 @@ export async function showChatNotification(
     document.body.appendChild(notification);
     activeNotifications.set(notificationKey, notification);
 
-    // Animate in
+    
     requestAnimationFrame(() => {
       notification.classList.remove("translate-x-full", "opacity-0");
     });
 
-    // Click handler to navigate to chat
+    
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      // Don't navigate if clicking close button
+      
       if (target.closest("[data-close-notification]")) {
         return;
       }
 
-      // Store the chat ID and navigate
+      
       localStorage.setItem("selectedChatId", String(data.chatId));
       window.location.href = `/chat?chatId=${data.chatId}`;
     };
 
-    // Close button handler
+    
     const closeBtn = notification.querySelector("[data-close-notification]");
     closeBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -159,12 +155,12 @@ export async function showChatNotification(
 
     notification.addEventListener("click", handleClick);
 
-    // Auto-remove after 5 seconds
+    
     setTimeout(() => {
       removeNotification(notificationKey, notification);
     }, 5000);
 
-    // Play notification sound (optional)
+    
     playNotificationSound();
 
     logger.log(
@@ -187,7 +183,7 @@ function removeNotification(key: string, element: HTMLElement): void {
 
 function playNotificationSound(): void {
   try {
-    // Create a subtle notification sound using Web Audio API
+    
     const audioContext = new (window.AudioContext ||
       (window as any).webkitAudioContext)();
     const oscillator = audioContext.createOscillator();
@@ -208,13 +204,10 @@ function playNotificationSound(): void {
     oscillator.start(audioContext.currentTime);
     oscillator.stop(audioContext.currentTime + 0.2);
   } catch (error) {
-    // Sound not critical, ignore errors
+    
   }
 }
 
-/**
- * Request browser notification permission
- */
 export async function requestNotificationPermission(): Promise<boolean> {
   if (!("Notification" in window)) {
     return false;
@@ -232,9 +225,6 @@ export async function requestNotificationPermission(): Promise<boolean> {
   return false;
 }
 
-/**
- * Show browser notification (for when tab is not focused)
- */
 export async function showBrowserNotification(
   data: ChatNotificationData
 ): Promise<void> {
@@ -242,7 +232,7 @@ export async function showBrowserNotification(
     return;
   }
 
-  // Only show if page is not visible
+  
   if (document.visibilityState === "visible") {
     return;
   }
@@ -272,6 +262,6 @@ export async function showBrowserNotification(
     notification.close();
   };
 
-  // Auto-close after 5 seconds
+  
   setTimeout(() => notification.close(), 5000);
 }

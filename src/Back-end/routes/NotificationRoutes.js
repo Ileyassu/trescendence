@@ -1,7 +1,7 @@
 const controller = require("../controllers/NotificationController");
 
 async function notificationRoutes(fastify) {
-  // REST endpoints
+  
   fastify.get(
     "/notifications",
     { preHandler: [fastify.authenticate] },
@@ -30,7 +30,7 @@ async function notificationRoutes(fastify) {
 }
 
 async function notificationWebSocketRoutes(fastify) {
-  // WebSocket endpoint
+  
   fastify.get(
     "/ws/notifications",
     {

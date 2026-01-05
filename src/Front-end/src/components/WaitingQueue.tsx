@@ -13,7 +13,7 @@ let currentWaitingModal: HTMLElement | null = null;
 let waitingInterval: number | null = null;
 
 export function showWaitingQueue(options: WaitingQueueOptions) {
-  // Remove any existing modal
+  
   hideWaitingQueue();
 
   const modal = document.createElement("div");
@@ -79,7 +79,7 @@ export function showWaitingQueue(options: WaitingQueueOptions) {
   document.body.appendChild(modal);
   currentWaitingModal = modal;
 
-  // Store match info for when opponent accepts
+  
   sessionStorage.setItem(
     "tournamentMatch",
     JSON.stringify({
@@ -90,7 +90,7 @@ export function showWaitingQueue(options: WaitingQueueOptions) {
     })
   );
 
-  // Timer
+  
   let seconds = 0;
   const timerElement = modal.querySelector("#waiting-timer");
   waitingInterval = window.setInterval(() => {
@@ -102,7 +102,7 @@ export function showWaitingQueue(options: WaitingQueueOptions) {
     }
   }, 1000);
 
-  // Cancel button
+  
   const cancelBtn = modal.querySelector("#cancel-waiting");
   cancelBtn?.addEventListener("click", () => {
     hideWaitingQueue();
@@ -122,7 +122,7 @@ export function hideWaitingQueue() {
     currentWaitingModal.remove();
     currentWaitingModal = null;
   }
-  // Also try by ID
+  
   const existing = document.getElementById("waiting-queue-modal");
   if (existing) existing.remove();
 }
