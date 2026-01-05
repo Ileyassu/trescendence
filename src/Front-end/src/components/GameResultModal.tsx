@@ -132,7 +132,7 @@ export function showGameResultModal(data: GameResultData): void {
         {/* Action Button */}
         <button
           id="btn-back-to-game"
-          class="w-full py-4 bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 text-white font-bold rounded-xl transition-all duration-300 shadow-lg shadow-primary/30 flex items-center justify-center gap-2"
+          class="w-full py-4 bg-linear-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-black font-bold rounded-xl transition-all duration-300 shadow-lg shadow-primary/30 flex items-center justify-center gap-2"
         >
           <span>Back to Game Menu</span>
           <span id="icon-arrow"></span>
