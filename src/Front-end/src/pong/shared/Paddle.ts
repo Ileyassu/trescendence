@@ -1,12 +1,6 @@
-import {
-  Mesh,
-  MeshBuilder,
-  Scene,
-  StandardMaterial,
-  Color3,
-  Vector3,
-} from "@babylonjs/core";
+import {Mesh,MeshBuilder,Scene,StandardMaterial,Color3,Vector3,} from "@babylonjs/core";
 import { AdvancedDynamicTexture, TextBlock } from "@babylonjs/gui/2D";
+import { AdvancedDynamicTexture, TextBlock, Control } from "@babylonjs/gui";
 
 export class Paddle {
   public mesh: Mesh;
@@ -16,12 +10,7 @@ export class Paddle {
   private scene: Scene;
   public username: string;
 
-  constructor(
-    scene: Scene,
-    position: Vector3,
-    username: string,
-    color: string = "#ff5733"
-  ) {
+  constructor(scene: Scene,position: Vector3,username: string,color: string = "#ff5733") {
     this.scene = scene;
     this.username = username;
 
@@ -39,28 +28,52 @@ export class Paddle {
     this.mesh.material = paddleMaterial;
 
     this.createScore(position.x);
+    this.createusername(position.x);
   }
 
   private createScore(x: number) {
-    this.scoreDisplay = MeshBuilder.CreatePlane(
-      "score",
-      { width: 2, height: 2 },
-      this.scene
-    );
-    this.scoreDisplay.position = new Vector3(x < 0 ? -9 : 9, 0, 0);
-    this.scoreDisplay.rotation.x = Math.PI / 3;
-    this.scoreDisplay.rotation.y = Math.PI;
+    this.scoreDisplay = AdvancedDynamicTexture.CreateFullscreenUI("UI");
 
-    const texture = AdvancedDynamicTexture.CreateForMesh(this.scoreDisplay);
     this.scoreText = new TextBlock();
-    this.scoreText.textHorizontalAlignment =
-      TextBlock.HORIZONTAL_ALIGNMENT_CENTER;
+    // this.scoreText.textHorizontalAlignment = TextBlock.HORIZONTAL_ALIGNMENT_CENTER;
     this.scoreText.text = "0";
     this.scoreText.color = "white";
-    this.scoreText.fontSize = 1000;
-    texture.addControl(this.scoreText);
+    this.scoreText.fontSize = 100;
+    if (x < 0) {
+      this.scoreText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; // Center horizontally
+      this.scoreText.paddingLeft = "20px"; // Add some padding from the left
+    } else {
+      this.scoreText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT; // Center horizontally
+        this.scoreText.paddingRight = "20px"; // Add some padding from the righ
+    }
+    this.scoreText.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; // Position at the top
+    this.scoreText.paddingTop = "50px"; // Add some padding from the top
+    this.scoreDisplay.addControl(this.scoreText);
   }
+  private createusername(x: number) {
+        // Create a fullscreen UI for the username
+        const guiTexture = AdvancedDynamicTexture.CreateFullscreenUI("UI");
 
+        // Create a TextBlock for the username
+        const usernameText = new TextBlock();
+        usernameText.text = `${this.username}`; // Display the username (e.g., Player 1, Player 2)
+        usernameText.color = "white"; // Text color
+        usernameText.fontSize = 24; // Font size
+        usernameText.fontWeight = "bold"; // Bold text
+        if (x < 0) {  
+        usernameText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; // Center horizontally
+        usernameText.paddingLeft = "20px"; // Add some padding from the left
+        } 
+        else {
+        usernameText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT; // Center horizontally
+        usernameText.paddingRight = "20px"; // Add some padding from the right
+        }
+        usernameText.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; // Position at the top
+        usernameText.paddingTop = "20px"; // Add some padding from the top
+    
+        // Add the TextBlock to the GUI
+        guiTexture.addControl(usernameText);
+  }
   public updateScore(newScore: number) {
     this.score = newScore;
     if (this.scoreText) {

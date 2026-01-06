@@ -127,8 +127,8 @@ export class AIGame {
     this.ball.mesh.position.x += this.ballVelocity.x;
     this.ball.mesh.position.z += this.ballVelocity.z;
 
-    
-    if (this.ball.mesh.position.z > 3 || this.ball.mesh.position.z < -3) {
+    const wallExtent = 0.1;
+    if (this.ball.mesh.position.z > 3 - wallExtent || this.ball.mesh.position.z < -3 + wallExtent) {
       this.ballVelocity.z = -this.ballVelocity.z;
       this.ball.mesh.position.z = Math.max(
         -3,

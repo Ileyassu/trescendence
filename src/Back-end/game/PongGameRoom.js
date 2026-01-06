@@ -108,13 +108,13 @@ class PongGameRoom {
   updateBall() {
     this.state.ballX += this.speedX;
     this.state.ballY += this.speedY;
-
-    if (this.state.ballY > 3) {
-      this.state.ballY = 3;
+    const wallExtent = 0.1;
+    if (this.state.ballY > 3 - wallExtent) {
+      this.state.ballY = 3 - wallExtent;
       this.speedY = -this.speedY;
     }
-    if (this.state.ballY < -3) {
-      this.state.ballY = -3;
+    if (this.state.ballY < -3 + wallExtent) {
+      this.state.ballY = -3 + wallExtent;
       this.speedY = -this.speedY;
     }
 

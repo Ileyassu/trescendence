@@ -12,29 +12,14 @@ export class LocalGame {
     private gameActive = false;
     private onGameEnd: ((leftScore: number, rightScore: number) => void) | null = null;
 
-    constructor(
-        scene: Scene,
-        player1Name: string,
-        player2Name: string,
-        onGameEnd?: (leftScore: number, rightScore: number) => void
-    ) {
+    constructor(scene: Scene,player1Name: string,player2Name: string,onGameEnd?: (leftScore: number, rightScore: number) => void) {
         this.scene = scene;
         this.onGameEnd = onGameEnd || null;
 
         
-        this.leftPaddle = new Paddle(
-            scene,
-            new Vector3(5.5, 0.1, 0),
-            player1Name,
-            "#06b6d4" 
-        );
+        this.leftPaddle = new Paddle(scene,new Vector3(5.5, 0.1, 0),player1Name,"#06b6d4" );
 
-        this.rightPaddle = new Paddle(
-            scene,
-            new Vector3(-5.5, 0.1, 0),
-            player2Name,
-            "#ec4899" 
-        );
+        this.rightPaddle = new Paddle(scene,new Vector3(-5.5, 0.1, 0),player2Name,"#ec4899" );
 
         
         this.ball = new Ball(scene, new Vector3(0, 0.15, 0));
@@ -83,8 +68,8 @@ export class LocalGame {
         this.ball.mesh.position.x += this.ballVelocity.x;
         this.ball.mesh.position.z += this.ballVelocity.z;
 
-        
-        if (this.ball.mesh.position.z > 3 || this.ball.mesh.position.z < -3) {
+        const wallExtent = 0.1;
+        if (this.ball.mesh.position.z > 3 - wallExtent || this.ball.mesh.position.z < -3 + wallExtent) {
             this.ballVelocity.z = -this.ballVelocity.z;
             this.ball.mesh.position.z = Math.max(-3, Math.min(3, this.ball.mesh.position.z));
         }
