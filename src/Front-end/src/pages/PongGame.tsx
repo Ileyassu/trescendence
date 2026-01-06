@@ -10,6 +10,7 @@ import { RemoteClient } from "@/pong/RemoteClient";
 import { GameMode } from "@/pong/shared/types";
 import { updateMatchResult } from "@/utils/tournamentApi";
 import { showGameResultModal } from "@/components/GameResultModal";
+import { showConfirmExitModal } from "@/components/ConfirmExitModal";
 
 export function PongGame() {
   let currentMode: GameMode = "menu";
@@ -636,8 +637,10 @@ export function PongGame() {
     startGame("remote");
   });
   btnBack.addEventListener("click", () => {
-    window.history.pushState({}, '', '/game');
-    backToMenu();
+    showConfirmExitModal(() => {
+      window.history.pushState({}, '', '/game');
+      backToMenu();
+    });
   });
 
   // Check for mode parameter in URL and auto-start game
