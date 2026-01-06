@@ -19,12 +19,14 @@ export class RemoteClient {
   private rightPaddle: Paddle;
   private ball: Ball;
   private ws: WebSocket | null = null;
+  private myname: string = "Player1";
+  private player2: string = "Player2";
   private myPaddle: "left" | "right" | null = null;
   private onGameOver: ((data: GameOverData) => void) | null = null;
 
   constructor(scene: Scene, playerName: string) {
     this.scene = scene;
-
+    this.myname = playerName; 
     this.leftPaddle = new Paddle(
       scene,
       new Vector3(-5.5, 0.1, 0),
@@ -63,7 +65,7 @@ export class RemoteClient {
       const paddle =
         this.myPaddle === "left" ? this.leftPaddle : this.rightPaddle;
       let moved = false;
-
+      
       if (inputMap["w"] || inputMap["W"] || inputMap["ArrowUp"]) {
         paddle.moveUp(0.1);
         moved = true;
@@ -91,7 +93,7 @@ export class RemoteClient {
 
     this.ws.onopen = () => {
       console.log("✅ Connected to Pong server");
-      this.send({ type: "join" });
+      this.send({ type: "join" , username: this.myname  });
     };
 
     this.ws.onmessage = (event) => {
@@ -214,10 +216,15 @@ export class RemoteClient {
     if (data.type === "assignPaddle") {
       this.myPaddle = data.paddle;
       console.log(`🎮 Assigned paddle: ${this.myPaddle}`);
-
+      this.myname = data.usernames[0] || "Player1";
+      this.player2 = data.usernames[1] || "Player2";
       if (this.myPaddle === "left") {
+        this.leftPaddle.updateUsername( this.myname);
+        this.rightPaddle.updateUsername( this.player2);
         this.leftPaddle.username = "You";
       } else {
+        this.rightPaddle.updateUsername( this.myname);
+        this.leftPaddle.updateUsername( this.player2);
         this.rightPaddle.username = "You";
       }
     } else if (data.type === "gameState") {

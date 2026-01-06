@@ -6,9 +6,11 @@ const reset = "\x1b[0m";
 const bold = "\x1b[1m";
 
 class PongGameRoom {
-  constructor(playerLeft, playerRight) {
+  constructor(playerLeft, playerRight, _leftusername, _rightusername) {
     this.left = playerLeft;
     this.right = playerRight;
+    this.leftusername = _leftusername ||"player1";
+    this.rightusername = _rightusername ||"player2";
     this.speedX = 0.04;
     this.speedY = 0.04;
     this.scoreLeft = 0;
@@ -27,8 +29,8 @@ class PongGameRoom {
 
     this.createMatchRecord();
 
-    this.send(this.left, { type: "assignPaddle", paddle: "left" });
-    this.send(this.right, { type: "assignPaddle", paddle: "right" });
+    this.send(this.left, { type: "assignPaddle", paddle: "left", usernames: [this.leftusername,this.rightusername] });
+    this.send(this.right, { type: "assignPaddle", paddle: "right", usernames: [this.rightusername,this.leftusername] });
 
     this.startGameLoop();
   }

@@ -81,7 +81,9 @@ export class Paddle {
       this.scoreText.text = String(newScore);
     }
   }
-
+  public updateUsername(newUsername: string) {
+    this.usernameText.text = newUsername;
+  }
   public moveUp(distance: number) {
     
     

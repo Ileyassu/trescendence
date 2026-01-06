@@ -21,8 +21,7 @@ export class GameScene {
         );
         this.camera.fov = 0.8;
         this.camera.setTarget(Vector3.Zero());
-        
-        
+
         const light = new HemisphericLight('light', new Vector3(0, 1, 0), this.scene);
         light.intensity = 0.8;
 

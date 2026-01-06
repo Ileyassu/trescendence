@@ -3,24 +3,33 @@ const { PongGameRoom } = require("./PongGameRoom");
 class PongRoomManager {
   constructor() {
     this.waitingPlayer = null;
-
+    this.usenames = new Map();
     this.activeRooms = new Map();
 
     this.tournamentRooms = new Map();
 
     this.challengeRooms = new Map();
   }
-
+  setUsenames(data) {
+    if (!data || !data.socket || !data.username) 
+    {
+      console.error("Invalid data for setting username");
+      return;
+    }
+    this.usenames.set(data.socket, data.username);
+  }
   handleJoin(socket) {
     if (this.waitingPlayer) {
       if (this.waitingPlayer === socket) return;
 
       console.log("⚡ Pong match found! Pairing players...");
-      const room = new PongGameRoom(this.waitingPlayer, socket);
+      const username1 = this.usenames.get(this.waitingPlayer) || "Player1";
+      const username2 = this.usenames.get(socket) || "Player2";
+      const room = new PongGameRoom(this.waitingPlayer, socket, username1, username2);
 
       this.activeRooms.set(this.waitingPlayer, room);
       this.activeRooms.set(socket, room);
-
+      
       this.waitingPlayer = null;
     } else {
       this.waitingPlayer = socket;
@@ -52,10 +61,10 @@ class PongRoomManager {
     if (matchRoom.player1Socket && matchRoom.player2Socket) {
       console.log(`⚡ Tournament match ${matchId} ready! Starting game...`);
 
-      const room = new PongGameRoom(
-        matchRoom.player1Socket,
-        matchRoom.player2Socket
-      );
+      const username1 = this.usenames.get(matchRoom.player1Socket) || "Player1";
+      const username2 = this.usenames.get(matchRoom.player2Socket) || "Player2";
+      const room = new PongGameRoom(matchRoom.player1Socket, matchRoom.player2Socket, username1, username2);
+
       room.matchId = matchId;
       room.isTournament = true;
       matchRoom.room = room;
@@ -112,10 +121,10 @@ class PongRoomManager {
     if (challengeRoom.player1Socket && challengeRoom.player2Socket) {
       console.log(`⚡ Challenge ${challengeId} ready! Starting game...`);
 
-      const room = new PongGameRoom(
-        challengeRoom.player1Socket,
-        challengeRoom.player2Socket
-      );
+      const username1 = this.usenames.get(matchRoom.player1Socket) || "Player1";
+      const username2 = this.usenames.get(matchRoom.player2Socket) || "Player2";
+      const room = new PongGameRoom(matchRoom.player1Socket, matchRoom.player2Socket, username1, username2);
+
       room.challengeId = challengeId;
       room.isChallenge = true;
       challengeRoom.room = room;

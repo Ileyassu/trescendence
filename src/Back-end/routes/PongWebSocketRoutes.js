@@ -47,6 +47,7 @@ async function pongWebSocketRoutes(fastify) {
 
         if (data.type === "join") {
           
+          roomManager.setUsenames( {socket : socket, username: data.username}) ;
           roomManager.handleJoin(socket);
         } else if (data.type === "join_tournament") {
           
