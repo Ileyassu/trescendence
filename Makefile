@@ -5,7 +5,7 @@ UPLOADS_DIR = ~/data/uploads
 server = $(shell hostname -I | awk '{print $$1}')
 
 up:
-	echo "SERVER_IP=$(server)" >> .env
+	echo "SERVER_IP=$(server).nip.io" >> .env
 	mkdir -p $(DB_DIR)
 	mkdir -p $(UPLOADS_DIR)
 	$(CMD) -f $(COMPOSE) up -d --build

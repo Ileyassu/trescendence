@@ -39,7 +39,7 @@ export class Paddle {
     this.scoreText.text = "0";
     this.scoreText.color = "white";
     this.scoreText.fontSize = 100;
-    if (x < 0) {
+    if (x > 0) {
       this.scoreText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; // Center horizontally
       this.scoreText.paddingLeft = "20px"; // Add some padding from the left
     } else {
@@ -60,7 +60,7 @@ export class Paddle {
         usernameText.color = "white"; // Text color
         usernameText.fontSize = 24; // Font size
         usernameText.fontWeight = "bold"; // Bold text
-        if (x < 0) {  
+        if (x > 0) {  
         usernameText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; // Center horizontally
         usernameText.paddingLeft = "20px"; // Add some padding from the left
         } 
