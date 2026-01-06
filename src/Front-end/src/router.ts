@@ -74,6 +74,11 @@ export class Router {
 
     const component = this.routes.get(normalizedPath);
 
+    // Call cleanup function on the current page before unmounting
+    const currentChild = this.container.firstElementChild as any;
+    if (currentChild && typeof currentChild.__cleanup === 'function') {
+      currentChild.__cleanup();
+    }
 
     this.container.innerHTML = '';
 

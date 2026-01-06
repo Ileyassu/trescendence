@@ -11,6 +11,9 @@ export class LocalGame {
     private ballVelocity = { x: 0.04, z: 0.04 };
     private gameActive = false;
     private onGameEnd: ((leftScore: number, rightScore: number) => void) | null = null;
+    private keydownHandler: (event: KeyboardEvent) => void;
+    private keyupHandler: (event: KeyboardEvent) => void;
+    private renderObserver: any;
 
     constructor(scene: Scene,player1Name: string,player2Name: string,onGameEnd?: (leftScore: number, rightScore: number) => void) {
         this.scene = scene;
@@ -21,28 +24,31 @@ export class LocalGame {
 
         this.rightPaddle = new Paddle(scene,new Vector3(-5.5, 0.1, 0),player2Name,"#ec4899" );
 
-        
+
         this.ball = new Ball(scene, new Vector3(0, 0.15, 0));
 
-        
+
         this.setupControls();
     }
 
     private setupControls() {
         const inputMap: { [key: string]: boolean } = {};
 
-        window.addEventListener('keydown', (event) => {
+        this.keydownHandler = (event) => {
             inputMap[event.key] = true;
-        });
+        };
 
-        window.addEventListener('keyup', (event) => {
+        this.keyupHandler = (event) => {
             inputMap[event.key] = false;
-        });
+        };
 
-        this.scene.onBeforeRenderObservable.add(() => {
+        window.addEventListener('keydown', this.keydownHandler);
+        window.addEventListener('keyup', this.keyupHandler);
+
+        this.renderObserver = this.scene.onBeforeRenderObservable.add(() => {
             if (!this.gameActive) return;
 
-            
+
             if (inputMap['w'] || inputMap['W']) {
                 this.leftPaddle.moveUp(0.1);
             }
@@ -50,7 +56,7 @@ export class LocalGame {
                 this.leftPaddle.moveDown(0.1);
             }
 
-            
+
             if (inputMap['ArrowUp']) {
                 this.rightPaddle.moveUp(0.1);
             }
@@ -58,13 +64,13 @@ export class LocalGame {
                 this.rightPaddle.moveDown(0.1);
             }
 
-            
+
             this.updateBall();
         });
     }
 
     private updateBall() {
-        
+
         this.ball.mesh.position.x += this.ballVelocity.x;
         this.ball.mesh.position.z += this.ballVelocity.z;
 
@@ -74,11 +80,11 @@ export class LocalGame {
             this.ball.mesh.position.z = Math.max(-3, Math.min(3, this.ball.mesh.position.z));
         }
 
-        
+
         this.checkPaddleCollision(this.leftPaddle, 5.5);
         this.checkPaddleCollision(this.rightPaddle, -5.5);
 
-        
+
         if (this.ball.mesh.position.x > 6) {
             this.rightPaddle.updateScore(this.rightPaddle.score + 1);
             this.resetBall();
@@ -94,17 +100,17 @@ export class LocalGame {
         const ballPos = this.ball.mesh.position;
         const paddleZ = paddle.mesh.position.z;
 
-        
+
         const isAtPaddle = this.ballVelocity.x > 0
             ? ballPos.x >= paddleX - 0.1 && ballPos.x <= paddleX + 0.1
             : ballPos.x <= paddleX + 0.1 && ballPos.x >= paddleX - 0.1;
 
-        
+
         const isWithinPaddle = ballPos.z >= paddleZ - 0.5 && ballPos.z <= paddleZ + 0.5;
 
         if (isAtPaddle && isWithinPaddle) {
             this.ballVelocity.x = -this.ballVelocity.x;
-            
+
             this.ball.mesh.position.x = paddleX + (this.ballVelocity.x > 0 ? 0.2 : -0.2);
         }
     }
@@ -130,5 +136,18 @@ export class LocalGame {
 
     public stop() {
         this.gameActive = false;
+
+        // Remove event listeners
+        if (this.keydownHandler) {
+            window.removeEventListener('keydown', this.keydownHandler);
+        }
+        if (this.keyupHandler) {
+            window.removeEventListener('keyup', this.keyupHandler);
+        }
+
+        // Remove render observer
+        if (this.renderObserver) {
+            this.scene.onBeforeRenderObservable.remove(this.renderObserver);
+        }
     }
 }
