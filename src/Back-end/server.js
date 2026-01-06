@@ -34,7 +34,7 @@ fastify.addHook("onSend", async (_request, reply) => {
       "script-src 'self'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
-      `connect-src 'self' ${process.env.WS_URL || "wss://localhost:3000"}`,
+      `connect-src 'self' wss://${process.env.SERVER_IP || "localhost"}:3000"}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
     ].join("; ")
@@ -70,7 +70,7 @@ fastify.register(rateLimit, {
 
 // CORS configuration
 fastify.register(cors, {
-  origin: ["http://localhost:5173", "https://localhost:5173"],
+  origin: ["http://localhost:5173", "https://localhost:5173", `http://${process.env.SERVER_IP}:5173`, `https://${process.env.SERVER_IP}:5173`],
   methods: ["GET", "POST", "PUT", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"],
 });
@@ -102,7 +102,7 @@ fastify.register(oauth2, {
   },
   scope: ["profile", "email"],
   startRedirectPath: "/login/auth/google",
-  callbackUri: "https://localhost:3000/login/auth/google/callback",
+  callbackUri: `https://${process.env.SERVER_IP || "localhost"}:3000/login/auth/google/callback`,
 });
 
 // 42 Intra OAuth2
@@ -122,7 +122,7 @@ fastify.register(oauth2, {
   },
   scope: ["public"],
   startRedirectPath: "/login/auth/42",
-  callbackUri: "https://localhost:3000/login/auth/42/callback",
+  callbackUri: `https://${process.env.SERVER_IP}:3000/login/auth/42/callback`,
 });
 
 // GitHub OAuth2
@@ -137,7 +137,7 @@ fastify.register(oauth2, {
   },
   scope: ["user"],
   startRedirectPath: "/login/auth/github",
-  callbackUri: "https://localhost:3000/login/auth/github/callback",
+  callbackUri: `https://${process.env.SERVER_IP}:3000/login/auth/github/callback`,
 });
 
 // WebSocket support

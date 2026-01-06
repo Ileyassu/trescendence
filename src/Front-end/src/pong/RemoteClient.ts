@@ -3,6 +3,8 @@ import { Paddle } from "./shared/Paddle";
 import { Ball } from "./shared/Ball";
 import { GameState } from "./shared/types";
 
+
+
 export interface GameOverData {
   winner: "left" | "right";
   leftScore: number;
@@ -85,7 +87,7 @@ export class RemoteClient {
       throw new Error("Not authenticated");
     }
 
-    this.ws = new WebSocket(`wss://localhost:3000/ws/pong?token=${token}`);
+    this.ws = new WebSocket(`wss://${window.location.hostname}:3000/ws/pong?token=${token}`);
 
     this.ws.onopen = () => {
       console.log("✅ Connected to Pong server");
@@ -119,7 +121,7 @@ export class RemoteClient {
       throw new Error("Not authenticated");
     }
 
-    this.ws = new WebSocket(`wss://localhost:3000/ws/pong?token=${token}`);
+    this.ws = new WebSocket(`wss://${window.location.hostname}:3000/ws/pong?token=${token}`);
 
     this.ws.onopen = () => {
       console.log("✅ Connected to Pong server for tournament match");
@@ -164,7 +166,7 @@ export class RemoteClient {
       throw new Error("Not authenticated");
     }
 
-    this.ws = new WebSocket(`wss://localhost:3000/ws/pong?token=${token}`);
+    this.ws = new WebSocket(`wss://${window.location.hostname}:3000/ws/pong?token=${token}`);
 
     this.ws.onopen = () => {
       console.log("✅ Connected to Pong server for challenge match");

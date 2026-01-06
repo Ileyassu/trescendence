@@ -2,13 +2,18 @@ COMPOSE = ./src/docker-compose.yml
 CMD = docker compose
 DB_DIR = ~/data/db
 UPLOADS_DIR = ~/data/uploads
+server = $(shell hostname -I | awk '{print $$1}')
 
 up:
+	echo "SERVER_IP=$(server)" >> .env
 	mkdir -p $(DB_DIR)
 	mkdir -p $(UPLOADS_DIR)
 	$(CMD) -f $(COMPOSE) up -d --build
 
 down:
+	@if [ -f .env ] && tail -n 1 .env | grep -q "SERVER_IP=$(server)"; then \
+		sed -i '$$ d' .env; \
+	fi
 	$(CMD) -f $(COMPOSE) down --rmi all --volumes
 
 re: down up
@@ -16,7 +21,7 @@ re: down up
 logs:
 	$(CMD) -f $(COMPOSE) logs -f
 
-clean: down
+clean:
 	rm -rf $(DB_DIR)/*
 	rm -rf $(UPLOADS_DIR)/*
 	docker system prune -a -f
