@@ -11,9 +11,12 @@ export class AIGame {
   private ballVelocity = { x: 0.04, z: 0.04 };
   private gameActive = false;
   private aiReactionTime = 0;
-  private aiReactionDelay = 3; 
+  private aiReactionDelay = 3;
   private onGameEnd: ((playerScore: number, aiScore: number) => void) | null =
     null;
+  private keydownHandler: (event: KeyboardEvent) => void;
+  private keyupHandler: (event: KeyboardEvent) => void;
+  private renderObserver: any;
 
   constructor(
     scene: Scene,
@@ -23,44 +26,47 @@ export class AIGame {
     this.scene = scene;
     this.onGameEnd = onGameEnd || null;
 
-    
+
     this.playerPaddle = new Paddle(
       scene,
       new Vector3(5.5, 0.1, 0),
       playerName,
-      "#06b6d4" 
+      "#06b6d4"
     );
 
-    
+
     this.aiPaddle = new Paddle(
       scene,
       new Vector3(-5.5, 0.1, 0),
       "AI",
-      "#ec4899" 
+      "#ec4899"
     );
 
-    
+
     this.ball = new Ball(scene, new Vector3(0, 0.15, 0));
 
-    
+
     this.setupControls();
   }
 
   private setupControls() {
     const inputMap: { [key: string]: boolean } = {};
 
-    window.addEventListener("keydown", (event) => {
+    this.keydownHandler = (event) => {
       inputMap[event.key] = true;
-    });
+    };
 
-    window.addEventListener("keyup", (event) => {
+    this.keyupHandler = (event) => {
       inputMap[event.key] = false;
-    });
+    };
 
-    this.scene.onBeforeRenderObservable.add(() => {
+    window.addEventListener("keydown", this.keydownHandler);
+    window.addEventListener("keyup", this.keyupHandler);
+
+    this.renderObserver = this.scene.onBeforeRenderObservable.add(() => {
       if (!this.gameActive) return;
 
-      
+
       if (inputMap["w"] || inputMap["W"] || inputMap["ArrowUp"]) {
         this.playerPaddle.moveUp(0.1);
       }
@@ -68,19 +74,19 @@ export class AIGame {
         this.playerPaddle.moveDown(0.1);
       }
 
-      
+
       this.updateAI();
 
-      
+
       this.updateBall();
     });
   }
 
   private updateAI() {
-    
+
     this.aiReactionTime++;
 
-    
+
     if (
       this.aiReactionTime >= this.aiReactionDelay &&
       this.ball.mesh.position.x < 0
@@ -91,28 +97,28 @@ export class AIGame {
       const paddleZ = this.aiPaddle.mesh.position.z;
       const diff = ballZ - paddleZ;
 
-      
+
       const error = (Math.random() - 0.5) * 0.15;
       const targetDiff = diff + error;
 
-      
+
       let speed = 0.1;
       const distance = Math.abs(targetDiff);
 
       if (distance > 1) {
-        speed = 0.15; 
+        speed = 0.15;
       } else if (distance < 0.3) {
-        speed = 0.08; 
+        speed = 0.08;
       }
 
-      
-      
-      const canMoveUp = paddleZ > -2.4; 
-      const canMoveDown = paddleZ < 2.4; 
+
+
+      const canMoveUp = paddleZ > -2.4;
+      const canMoveDown = paddleZ < 2.4;
 
       if (Math.abs(targetDiff) > 0.15) {
-        
-        
+
+
         if (targetDiff > 0 && canMoveDown) {
           this.aiPaddle.moveDown(speed);
         } else if (targetDiff < 0 && canMoveUp) {
@@ -123,11 +129,11 @@ export class AIGame {
   }
 
   private updateBall() {
-    
+
     this.ball.mesh.position.x += this.ballVelocity.x;
     this.ball.mesh.position.z += this.ballVelocity.z;
 
-    
+
     if (this.ball.mesh.position.z > 3 || this.ball.mesh.position.z < -3) {
       this.ballVelocity.z = -this.ballVelocity.z;
       this.ball.mesh.position.z = Math.max(
@@ -136,11 +142,11 @@ export class AIGame {
       );
     }
 
-    
+
     this.checkPaddleCollision(this.playerPaddle, 5.5);
     this.checkPaddleCollision(this.aiPaddle, -5.5);
 
-    
+
     if (this.ball.mesh.position.x > 6) {
       this.aiPaddle.updateScore(this.aiPaddle.score + 1);
       this.resetBall();
@@ -192,5 +198,18 @@ export class AIGame {
 
   public stop() {
     this.gameActive = false;
+
+    // Remove event listeners
+    if (this.keydownHandler) {
+      window.removeEventListener("keydown", this.keydownHandler);
+    }
+    if (this.keyupHandler) {
+      window.removeEventListener("keyup", this.keyupHandler);
+    }
+
+    // Remove render observer
+    if (this.renderObserver) {
+      this.scene.onBeforeRenderObservable.remove(this.renderObserver);
+    }
   }
 }

@@ -347,23 +347,6 @@ export function PongGame() {
       const player1 = player1Name || "Player 1";
       const player2 = player2Name || "Player 2";
 
-      const user = getCachedUser();
-
-      const { createPongMatch, updatePongMatchScore } = await import(
-        "@/utils/api"
-      );
-      let matchId: number | null = null;
-
-      if (user) {
-        try {
-          const match = await createPongMatch(user.id, user.id);
-          matchId = match.id;
-          logger.log(`Created local match with ID: ${matchId}`);
-        } catch (error) {
-          logger.error("Failed to create match:", error);
-        }
-      }
-
       currentGame = new LocalGame(
         gameScene.scene,
         player1,
@@ -372,16 +355,7 @@ export function PongGame() {
           gameStatus.textContent = `Game Over! ${player1}: ${leftScore} - ${player2}: ${rightScore}`;
           logger.log(`Local game ended: ${leftScore}-${rightScore}`);
 
-          if (matchId) {
-            try {
-              await updatePongMatchScore(matchId, leftScore, rightScore);
-              logger.log(`Match ${matchId} score updated successfully`);
-              gameStatus.textContent += " | Stats updated!";
-            } catch (error) {
-              logger.error("Failed to update match score:", error);
-              gameStatus.textContent += " | Failed to save stats";
-            }
-          }
+          // Local games are not saved to match history
 
           // Show result modal
           const userIsPlayer1 = true; // In local mode, we consider the logged-in user as player1
@@ -408,19 +382,6 @@ export function PongGame() {
         return;
       }
 
-      const { createPongMatch, updatePongMatchScore } = await import(
-        "@/utils/api"
-      );
-      let matchId: number | null = null;
-
-      try {
-        const match = await createPongMatch(user.id, user.id);
-        matchId = match.id;
-        logger.log(`Created AI match with ID: ${matchId}`);
-      } catch (error) {
-        logger.error("Failed to create match:", error);
-      }
-
       currentGame = new AIGame(
         gameScene.scene,
         user?.username || "Player",
@@ -428,16 +389,7 @@ export function PongGame() {
           gameStatus.textContent = `Game Over! You: ${playerScore} - AI: ${aiScore}`;
           logger.log(`AI game ended: Player ${playerScore} - AI ${aiScore}`);
 
-          if (matchId) {
-            try {
-              await updatePongMatchScore(matchId, playerScore, aiScore);
-              logger.log(`Match ${matchId} score updated successfully`);
-              gameStatus.textContent += " | Stats updated!";
-            } catch (error) {
-              logger.error("Failed to update match score:", error);
-              gameStatus.textContent += " | Failed to save stats";
-            }
-          }
+          // AI games are not saved to match history
 
           // Show result modal
           showGameResultModal({
@@ -810,6 +762,27 @@ export function PongGame() {
       btnStartLocal.click();
     }
   });
+
+  // Cleanup function to stop games when navigating away
+  function cleanup() {
+    logger.log("Cleaning up PongGame...");
+    if (currentGame) {
+      if ("stop" in currentGame) {
+        (currentGame as LocalGame | AIGame).stop();
+      } else {
+        (currentGame as RemoteClient).disconnect();
+      }
+      currentGame = null;
+    }
+
+    if (gameScene) {
+      gameScene.dispose();
+      gameScene = null;
+    }
+  }
+
+  // Register cleanup function on the container element
+  (container as any).__cleanup = cleanup;
 
   (async () => {
     const { requireAuth } = await import("@/requiredAuth");
