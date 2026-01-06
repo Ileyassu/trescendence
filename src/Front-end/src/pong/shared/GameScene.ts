@@ -1,4 +1,4 @@
-import {DirectionalLight, ShadowGenerator,PhotoDome  ,Scene, Engine, ArcRotateCamera, Vector3, HemisphericLight, MeshBuilder, StandardMaterial, Color3,Texture } from '@babylonjs/core';
+import {Color4, DirectionalLight, ShadowGenerator,PhotoDome  ,Scene, Engine, ArcRotateCamera, Vector3, HemisphericLight, MeshBuilder, StandardMaterial, Color3,Texture } from '@babylonjs/core';
 import { AdvancedDynamicTexture, Button, Control } from '@babylonjs/gui';
 
 export class GameScene {
@@ -10,16 +10,7 @@ export class GameScene {
         this.engine = new Engine(canvas, true);
         this.scene = new Scene(this.engine);
 
-        const galaxyDome = new PhotoDome(
-            "galaxyDome", // Name for the dome
-            "../../public/media/asset_game/backgroun.png", // PATH TO YOUR IMAGE
-            {
-                resolution:  100, // Lower res for geometry, image texture stays high res
-                size: 20,     // How big the dome is (should be larger than your scene content)
-                useDirectMapping: false // 'false' is usually better for equirectangular images
-            },
-            this.scene
-        );
+        this.scene.clearColor = new Color4(0, 0, .1, 0.9);
         this.camera = new ArcRotateCamera(
             "camera",
             Math.PI / 2,

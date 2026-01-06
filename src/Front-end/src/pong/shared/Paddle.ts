@@ -7,6 +7,7 @@ export class Paddle {
   public score: number = 0;
   public scoreDisplay: Mesh | null = null;
   public scoreText: TextBlock | null = null;
+  public usernameText: TextBlock | null = null;
   private scene: Scene;
   public username: string;
 
@@ -55,24 +56,24 @@ export class Paddle {
         const guiTexture = AdvancedDynamicTexture.CreateFullscreenUI("UI");
 
         // Create a TextBlock for the username
-        const usernameText = new TextBlock();
-        usernameText.text = `${this.username}`; // Display the username (e.g., Player 1, Player 2)
-        usernameText.color = "white"; // Text color
-        usernameText.fontSize = 24; // Font size
-        usernameText.fontWeight = "bold"; // Bold text
+        this.usernameText = new TextBlock();
+        this.usernameText.text = `${this.username}`; // Display the username (e.g., Player 1, Player 2)
+        this.usernameText.color ="white"; // Text color
+        this.usernameText.fontSize = 24; // Font size
+        this.usernameText.fontWeight = "bold"; // Bold text
         if (x > 0) {  
-        usernameText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; // Center horizontally
-        usernameText.paddingLeft = "20px"; // Add some padding from the left
+        this.usernameText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; // Center horizontally
+        this.usernameText.paddingLeft = "20px"; // Add some padding from the left
         } 
         else {
-        usernameText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT; // Center horizontally
-        usernameText.paddingRight = "20px"; // Add some padding from the right
+        this.usernameText.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT; // Center horizontally
+        this.usernameText.paddingRight = "20px"; // Add some padding from the right
         }
-        usernameText.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; // Position at the top
-        usernameText.paddingTop = "20px"; // Add some padding from the top
+        this.usernameText.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; // Position at the top
+        this.usernameText.paddingTop = "20px"; // Add some padding from the top
     
         // Add the TextBlock to the GUI
-        guiTexture.addControl(usernameText);
+        guiTexture.addControl(this.usernameText);
   }
   public updateScore(newScore: number) {
     this.score = newScore;
