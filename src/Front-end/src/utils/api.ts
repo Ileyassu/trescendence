@@ -15,6 +15,7 @@ export interface User {
   pong_matches_won?: number;
   scores_count?: number;
   tournament_wins?: number;
+  oauth_user?: boolean;
 }
 
 interface ApiError {

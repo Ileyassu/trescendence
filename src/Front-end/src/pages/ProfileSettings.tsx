@@ -379,47 +379,51 @@ export function ProfileSettings() {
                   </h2>
 
                   <div class="space-y-4">
-                    {}
-                    <div>
-                      <label class="block text-white text-sm font-medium mb-1.5">
-                        Current Password
-                      </label>
-                      <input
-                        id="current-password"
-                        type="password"
-                        placeholder="Enter current password"
-                        class="w-full bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-                      />
-                    </div>
+                    {!user?.oauth_user && (
+                      <>
+                        {}
+                        <div>
+                          <label class="block text-white text-sm font-medium mb-1.5">
+                            Current Password
+                          </label>
+                          <input
+                            id="current-password"
+                            type="password"
+                            placeholder="Enter current password"
+                            class="w-full bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                          />
+                        </div>
+
+                        {}
+                        <div>
+                          <label class="block text-white text-sm font-medium mb-1.5">
+                            New Password
+                          </label>
+                          <input
+                            id="new-password"
+                            type="password"
+                            placeholder="Enter new password"
+                            class="w-full bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                          />
+                        </div>
+
+                        {}
+                        <div>
+                          <label class="block text-white text-sm font-medium mb-1.5">
+                            Confirm New Password
+                          </label>
+                          <input
+                            id="confirm-password"
+                            type="password"
+                            placeholder="Confirm new password"
+                            class="w-full bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                          />
+                        </div>
+                      </>
+                    )}
 
                     {}
-                    <div>
-                      <label class="block text-white text-sm font-medium mb-1.5">
-                        New Password
-                      </label>
-                      <input
-                        id="new-password"
-                        type="password"
-                        placeholder="Enter new password"
-                        class="w-full bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-                      />
-                    </div>
-
-                    {}
-                    <div>
-                      <label class="block text-white text-sm font-medium mb-1.5">
-                        Confirm New Password
-                      </label>
-                      <input
-                        id="confirm-password"
-                        type="password"
-                        placeholder="Confirm new password"
-                        class="w-full bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-                      />
-                    </div>
-
-                    {}
-                    <div class="pt-4 mt-4 border-t border-primary/10">
+                    <div class={`pt-4 ${!user?.oauth_user ? 'mt-4 border-t border-primary/10' : ''}`}>
                       <div class="bg-black/30 border border-primary/10 rounded-lg p-4">
                         <div class="flex items-start justify-between gap-3">
                           <div class="flex items-start gap-3 flex-1">
