@@ -58,14 +58,12 @@ async function createChat(request, reply) {
   if (!user_1 || !user_2)
     throw ValidationError("user_1 and user_2 are required");
 
-  
   const user1Validation = validateUserId(user_1, "user_1");
   if (!user1Validation.valid) throw ValidationError(user1Validation.error);
 
   const user2Validation = validateUserId(user_2, "user_2");
   if (!user2Validation.valid) throw ValidationError(user2Validation.error);
 
-  
   if (user1Validation.value === user2Validation.value) {
     throw ValidationError("Cannot create chat with yourself");
   }
@@ -85,7 +83,6 @@ async function createChat(request, reply) {
 async function getChatById(request, reply) {
   const { id } = request.params;
 
-  
   const validation = validateChatId(id);
   if (!validation.valid) throw ValidationError(validation.error);
 
@@ -98,7 +95,6 @@ async function getChatsByUserId(request, reply) {
   const userId = parseInt(request.params.userId);
   const requestingUserId = request.user.id;
 
-  
   if (userId !== requestingUserId) {
     return reply
       .status(403)
@@ -122,7 +118,6 @@ async function getAllMessagesByChatId(request, reply) {
 }
 
 async function chatWebSocketHandler(connection, req, fastify) {
-  
   const token = req.query.token;
   if (!token) {
     connection.close(4001, "Authentication required");
@@ -162,14 +157,12 @@ async function chatWebSocketHandler(connection, req, fastify) {
         }${reset}`
       );
 
-      
       const chatIdValidation = validateChatId(chatId);
       if (!chatIdValidation.valid) {
         connection.send(JSON.stringify({ error: chatIdValidation.error }));
         return;
       }
 
-      
       const messageValidation = validateMessage(messageText);
       if (!messageValidation.valid) {
         connection.send(JSON.stringify({ error: messageValidation.error }));
@@ -218,7 +211,6 @@ async function chatWebSocketHandler(connection, req, fastify) {
         }, From: ${userId}, To: ${receiverId}${reset}`
       );
 
-      
       const response = {
         chatId: chatIdValidation.value,
         senderId: userId,
@@ -226,7 +218,6 @@ async function chatWebSocketHandler(connection, req, fastify) {
         timestamp: new Date().toISOString(),
       };
 
-      
       const deliveredCount = sendToUser(receiverId, response);
       if (deliveredCount > 0) {
         console.log(
@@ -237,7 +228,6 @@ async function chatWebSocketHandler(connection, req, fastify) {
           `${time()} ${green}${bold}[INFO]${reset} ${bold}User ${receiverId} is offline - message saved to database${reset}`
         );
 
-        
         try {
           const truncatedMessage =
             sanitizedMessage.length > 50
@@ -261,7 +251,6 @@ async function chatWebSocketHandler(connection, req, fastify) {
         }
       }
 
-      
       sendToUser(userId, { ...response, delivered: true });
     } catch (err) {
       console.error(`${time()} [ERROR] Error handling WebSocket message:`, err);

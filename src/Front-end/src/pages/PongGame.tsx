@@ -337,6 +337,9 @@ export function PongGame() {
     modeMenu.classList.add("hidden");
     gameContainer.classList.remove("hidden");
 
+    // Wait for layout to complete before initializing game scene
+    await new Promise(resolve => setTimeout(resolve, 50));
+
     gameScene = new GameScene(canvas);
 
     if (mode === "local") {
@@ -598,14 +601,19 @@ export function PongGame() {
   });
 
   // Check for mode parameter in URL and auto-start game
+  // Add a delay to ensure canvas is properly sized and DOM is ready
   const urlParams = new URLSearchParams(window.location.search);
   const mode = urlParams.get("mode");
-  if (mode === "local") {
-    showPlayerNamesModal();
-  } else if (mode === "ai") {
-    startGame("ai");
-  } else if (mode === "remote") {
-    startGame("remote");
+  if (mode === "local" || mode === "ai" || mode === "remote") {
+    setTimeout(() => {
+      if (mode === "local") {
+        showPlayerNamesModal();
+      } else if (mode === "ai") {
+        startGame("ai");
+      } else if (mode === "remote") {
+        startGame("remote");
+      }
+    }, 100);
   }
 
   const btnStartTournament = container.querySelector(

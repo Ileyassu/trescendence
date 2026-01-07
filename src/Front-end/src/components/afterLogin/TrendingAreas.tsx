@@ -15,9 +15,9 @@ export function TrendingAreas() {
         {}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           {}
-          <a
-            href="/game?mode=local"
-            class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer block"
+          <button
+            id="btn-local-dashboard"
+            class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer"
           >
             <div class="flex flex-col items-center gap-4">
               <div
@@ -30,12 +30,12 @@ export function TrendingAreas() {
               </p>
               <span class="text-cyan-400 text-xs">WASD + Arrow Keys</span>
             </div>
-          </a>
+          </button>
 
           {}
-          <a
-            href="/game?mode=ai"
-            class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer block"
+          <button
+            id="btn-ai-dashboard"
+            class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer"
           >
             <div class="flex flex-col items-center gap-4">
               <div
@@ -48,12 +48,12 @@ export function TrendingAreas() {
               </p>
               <span class="text-pink-400 text-xs">Single Player</span>
             </div>
-          </a>
+          </button>
 
           {}
-          <a
-            href="/game?mode=remote"
-            class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer block"
+          <button
+            id="btn-remote-dashboard"
+            class="bg-primary-dark/40 backdrop-blur-xl border border-primary/20 rounded-xl p-8 hover:border-primary/50 transition-all duration-300 hover:scale-105 cursor-pointer"
           >
             <div class="flex flex-col items-center gap-4">
               <div
@@ -66,7 +66,7 @@ export function TrendingAreas() {
               </p>
               <span class="text-purple-400 text-xs">Matchmaking</span>
             </div>
-          </a>
+          </button>
         </div>
 
         {}
@@ -106,6 +106,28 @@ export function TrendingAreas() {
     iconRemote.appendChild(
       createElement(Gamepad2, { size: 32, color: "#8b5cf6" })
     );
+
+  // Add event listeners for navigation
+  const btnLocalDashboard = section.querySelector("#btn-local-dashboard");
+  if (btnLocalDashboard) {
+    btnLocalDashboard.addEventListener("click", () => {
+      window.location.href = "/game?mode=local";
+    });
+  }
+
+  const btnAIDashboard = section.querySelector("#btn-ai-dashboard");
+  if (btnAIDashboard) {
+    btnAIDashboard.addEventListener("click", () => {
+      window.location.href = "/game?mode=ai";
+    });
+  }
+
+  const btnRemoteDashboard = section.querySelector("#btn-remote-dashboard");
+  if (btnRemoteDashboard) {
+    btnRemoteDashboard.addEventListener("click", () => {
+      window.location.href = "/game?mode=remote";
+    });
+  }
 
   return section;
 }

@@ -971,12 +971,16 @@ export async function isBlocked(userId: number): Promise<boolean> {
   return result.isBlocked;
 }
 
-export async function getBlockStatus(userId: number): Promise<{iBlockedThem: boolean, theyBlockedMe: boolean}> {
+export async function getBlockStatus(
+  userId: number
+): Promise<{ iBlockedThem: boolean; theyBlockedMe: boolean }> {
   const response = await fetch(`${API_URL}/users/${userId}/blockstatus`, {
     method: "GET",
     headers: getAuthHeaders(),
   });
-  return handleResponse<{iBlockedThem: boolean, theyBlockedMe: boolean}>(response);
+  return handleResponse<{ iBlockedThem: boolean; theyBlockedMe: boolean }>(
+    response
+  );
 }
 
 export async function blockUser(

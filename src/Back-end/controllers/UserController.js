@@ -28,51 +28,42 @@ function sanitizeOAuthData(text) {
 }
 
 function generateUniqueUsername(baseUsername) {
-
   let username = baseUsername.toLowerCase().replace(/[^a-z0-9_]/g, "_");
 
-
   username = username.replace(/^_+|_+$/g, "").replace(/_+/g, "_");
-
 
   if (username.length < 3) {
     username = username + "_user";
   }
 
-
   if (username.length > 20) {
     username = username.substring(0, 20);
   }
 
-
   username = username.replace(/_+$/g, "");
-
 
   if (username.length < 3) {
     username = "user";
   }
 
-
   if (!UserService.getUserByUsername(username)) {
     return username;
   }
-
 
   let attempts = 0;
   while (attempts < 100) {
     const randomNum = Math.floor(1000 + Math.random() * 9000);
 
-
     const maxBaseLength = 20 - 5;
-    let truncatedBase = username.substring(0, maxBaseLength).replace(/_+$/g, "");
-
+    let truncatedBase = username
+      .substring(0, maxBaseLength)
+      .replace(/_+$/g, "");
 
     if (truncatedBase.length < 2) {
       truncatedBase = "user";
     }
 
     const newUsername = `${truncatedBase}_${randomNum}`;
-
 
     if (
       newUsername.length >= 3 &&
@@ -85,11 +76,9 @@ function generateUniqueUsername(baseUsername) {
     attempts++;
   }
 
-
   const randomNum = Math.floor(100 + Math.random() * 900);
   const maxBaseLength = 20 - 4;
   let truncatedBase = username.substring(0, maxBaseLength).replace(/_+$/g, "");
-
 
   if (truncatedBase.length < 2) {
     truncatedBase = "user";
@@ -97,10 +86,11 @@ function generateUniqueUsername(baseUsername) {
 
   const finalUsername = `${truncatedBase}_${randomNum}`;
 
-
   if (finalUsername.length < 3 || finalUsername.length > 20) {
     console.error(
-      `${time()} ${red}${bold}[ERROR]${reset} Generated invalid username: "${finalUsername}" (length: ${finalUsername.length})`
+      `${time()} ${red}${bold}[ERROR]${reset} Generated invalid username: "${finalUsername}" (length: ${
+        finalUsername.length
+      })`
     );
     return "user_" + Math.floor(100 + Math.random() * 900);
   }
@@ -122,7 +112,6 @@ function getAllUsers(request, reply) {
 
 function getUserById(request, reply) {
   const { id } = request.params;
-
 
   const validation = validateUserId(id, "User ID");
   if (!validation.valid) throw ValidationError(validation.error);
@@ -222,20 +211,19 @@ async function googleLogin(request, reply) {
   if (!profile.name || !profile.email)
     throw ValidationError("Google account has no name or email");
 
-
   const sanitizedName = sanitizeOAuthData(profile.name);
   const sanitizedEmail = sanitizeOAuthData(profile.email).toLowerCase();
-
 
   let user = UserService.getUserByEmail(sanitizedEmail);
 
   if (!user) {
-
     const uniqueUsername = generateUniqueUsername(sanitizedName);
     const randomPassword = Math.random().toString(36).slice(-8);
 
     console.log(
-      `${time()} ${green}${bold}[DEBUG]${reset} Generated username for OAuth: "${uniqueUsername}" (length: ${uniqueUsername.length})`
+      `${time()} ${green}${bold}[DEBUG]${reset} Generated username for OAuth: "${uniqueUsername}" (length: ${
+        uniqueUsername.length
+      })`
     );
 
     try {
@@ -249,7 +237,6 @@ async function googleLogin(request, reply) {
         `${time()} ${green}${bold}[INFO]${reset} ${bold}New OAuth user created - Username: ${uniqueUsername} (original: ${sanitizedName})${reset}`
       );
     } catch (err) {
-
       const fallbackUsername = `${sanitizedName}_${Date.now()}`;
       user = UserService.createUser(
         fallbackUsername,
@@ -278,7 +265,6 @@ async function googleLogin(request, reply) {
     { expiresIn: "30d" }
   );
 
-
   if (user.two_factor_enabled) {
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for Google OAuth user ID: ${
@@ -295,7 +281,6 @@ async function googleLogin(request, reply) {
       user.id
     }, Username: ${user.username}${reset}`
   );
-
 
   return reply.redirect(
     `http://${process.env.SERVER_IP}:5173/auth/callback#token=${jwtToken}&userId=${user.id}`
@@ -352,20 +337,19 @@ async function intraLogin(request, reply) {
     throw error;
   }
 
-
   const sanitizedLogin = sanitizeOAuthData(profile.login);
   const sanitizedEmail = sanitizeOAuthData(profile.email).toLowerCase();
-
 
   let user = UserService.getUserByEmail(sanitizedEmail);
 
   if (!user) {
-
     const uniqueUsername = generateUniqueUsername(sanitizedLogin);
     const randomPassword = Math.random().toString(36).slice(-8);
 
     console.log(
-      `${time()} ${green}${bold}[DEBUG]${reset} Generated username for 42 OAuth: "${uniqueUsername}" (length: ${uniqueUsername.length})`
+      `${time()} ${green}${bold}[DEBUG]${reset} Generated username for 42 OAuth: "${uniqueUsername}" (length: ${
+        uniqueUsername.length
+      })`
     );
 
     try {
@@ -409,7 +393,6 @@ async function intraLogin(request, reply) {
     { expiresIn: "30d" }
   );
 
-
   if (user.two_factor_enabled) {
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA required for 42 Intra OAuth user ID: ${
@@ -426,7 +409,6 @@ async function intraLogin(request, reply) {
       user.id
     }, Username: ${user.username}${reset}`
   );
-
 
   return reply.redirect(
     `http://${process.env.SERVER_IP}:5173/auth/callback#token=${jwtToken}&userId=${user.id}`
@@ -474,7 +456,6 @@ async function githubLogin(request, reply) {
       throw ValidationError("GitHub account has no login");
     }
 
-
     const sanitizedLogin = sanitizeOAuthData(profile.login);
 
     const sanitizedEmail = profile.email
@@ -485,7 +466,6 @@ async function githubLogin(request, reply) {
       `[DEBUG] GitHub OAuth - login: "${sanitizedLogin}", email: "${sanitizedEmail}"`
     );
 
-
     let user = UserService.getUserByEmail(sanitizedEmail);
 
     console.log(
@@ -495,7 +475,6 @@ async function githubLogin(request, reply) {
     );
 
     if (!user) {
-
       const uniqueUsername = generateUniqueUsername(sanitizedLogin);
       const randomPassword = Math.random().toString(36).slice(-8);
 
@@ -533,8 +512,6 @@ async function githubLogin(request, reply) {
           `[ERROR] Failed to create user: ${err.message || JSON.stringify(err)}`
         );
 
-
-
         if (err.message && err.message.includes("Email")) {
           console.log(`[INFO] Email conflict detected, fetching existing user`);
           user = UserService.getUserByEmail(sanitizedEmail);
@@ -542,7 +519,6 @@ async function githubLogin(request, reply) {
             throw new Error("User exists but could not retrieve");
           }
         } else {
-
           const fallbackUsername = `gh_${timestamp}_${Math.random()
             .toString(36)
             .slice(-4)}`;
@@ -559,7 +535,6 @@ async function githubLogin(request, reply) {
       }
     }
 
-
     if (!user) {
       throw new Error("Failed to create or retrieve user");
     }
@@ -567,7 +542,6 @@ async function githubLogin(request, reply) {
       { id: user.id, username: user.username, role: "user" },
       { expiresIn: "30d" }
     );
-
 
     if (user.two_factor_enabled) {
       console.log(
@@ -585,7 +559,6 @@ async function githubLogin(request, reply) {
         user.id
       }, Username: ${user.username}${reset}`
     );
-
 
     return reply.redirect(
       `http://${process.env.SERVER_IP}:5173/auth/callback#token=${jwtToken}&userId=${user.id}`
@@ -606,7 +579,6 @@ async function githubLogin(request, reply) {
 async function updateUserPassword(request, reply) {
   const { id } = request.params;
   const { oldPassword, newPassword } = request.body;
-
 
   const idValidation = validateUserId(id, "User ID");
   if (!idValidation.valid) throw ValidationError(idValidation.error);
@@ -640,7 +612,6 @@ async function updateUserPassword(request, reply) {
 async function updateUserUsername(request, reply) {
   const { id } = request.params;
   const { newUsername } = request.body;
-
 
   const idValidation = validateUserId(id, "User ID");
   if (!idValidation.valid) throw ValidationError(idValidation.error);
@@ -691,7 +662,6 @@ async function updateUserEmail(request, reply) {
 async function updateUserImage(request, reply) {
   const { id } = request.params;
 
-
   const idValidation = validateUserId(id, "User ID");
   if (!idValidation.valid) throw ValidationError(idValidation.error);
 
@@ -701,11 +671,9 @@ async function updateUserImage(request, reply) {
   const user = UserService.getUserById(idValidation.value);
   if (!user) throw NotFoundError("User not found");
 
-
   const mimetype = data.mimetype;
   const buffer = await data.toBuffer();
   const fileSize = buffer.length;
-
 
   const fileValidation = validateAvatarFile(data, mimetype, fileSize);
   if (!fileValidation.valid) throw ValidationError(fileValidation.error);
@@ -748,10 +716,8 @@ async function updateUserBio(request, reply) {
   const { id } = request.params;
   const { bio } = request.body;
 
-
   const idValidation = validateUserId(id, "User ID");
   if (!idValidation.valid) throw ValidationError(idValidation.error);
-
 
   const sanitizedBio = sanitizeText(bio);
 
@@ -787,8 +753,7 @@ async function deleteUserImage(request, reply) {
   const user = UserService.getUserById(id);
   if (!user) throw NotFoundError("User not found");
 
-  if (!user.image_url)
-    throw ValidationError("User has no image to delete");
+  if (!user.image_url) throw ValidationError("User has no image to delete");
   if (user.image_url && UserService.fs.existsSync(user.image_url))
     UserService.fs.unlinkSync(user.image_url);
   UserService.updateUserImage(id, null);
@@ -804,7 +769,6 @@ async function deleteUserImage(request, reply) {
 async function updateUserSocialLinks(request, reply) {
   const { id } = request.params;
   const { github, linkedin, instagram } = request.body;
-
 
   const idValidation = validateUserId(id, "User ID");
   if (!idValidation.valid) throw ValidationError(idValidation.error);
@@ -837,7 +801,6 @@ function followUser(request, reply) {
   const follower_id = request.user.id;
   const followed_id = request.body.followed_id;
 
-
   if (!followed_id) throw ValidationError("followed_id is required");
 
   const validation = validateUserId(followed_id, "Followed user ID");
@@ -846,9 +809,7 @@ function followUser(request, reply) {
   try {
     const result = UserService.followUser(follower_id, validation.value);
 
-
     const followerUser = UserService.getUserById(follower_id);
-
 
     const notification = NotificationService.createNotification(
       validation.value,
@@ -857,7 +818,6 @@ function followUser(request, reply) {
       `${followerUser.username} started following you`,
       null
     );
-
 
     broadcastNotification(validation.value, notification);
 
@@ -877,7 +837,6 @@ function unfollowUser(request, reply) {
   const follower_id = request.user.id;
   const followed_id = request.body.followed_id;
 
-
   if (!followed_id) throw ValidationError("followed_id is required");
 
   const validation = validateUserId(followed_id, "Followed user ID");
@@ -893,7 +852,6 @@ function unfollowUser(request, reply) {
 }
 
 function getFollowers(request, reply) {
-
   const followed_id = parseInt(request.params.id);
 
   const validation = validateUserId(followed_id, "User ID");
@@ -904,7 +862,6 @@ function getFollowers(request, reply) {
 }
 
 function getFollowing(request, reply) {
-
   const follower_id = parseInt(request.params.id);
 
   const validation = validateUserId(follower_id, "User ID");
@@ -935,7 +892,6 @@ async function blockUser(request, reply) {
   const blockerId = request.user.id;
   const blockedId = request.body.blocked_id;
 
-
   if (!blockedId) throw ValidationError("blocked_id is required");
 
   const validation = validateUserId(blockedId, "Blocked user ID");
@@ -958,7 +914,6 @@ async function blockUser(request, reply) {
 async function unblockUser(request, reply) {
   const blockerId = request.user.id;
   const blockedId = request.body.blocked_id;
-
 
   if (!blockedId) throw ValidationError("blocked_id is required");
 
@@ -1003,7 +958,6 @@ async function getBlockStatus(request, reply) {
 async function setupTwoFactorAuth(request, reply) {
   const { id } = request.params;
 
-
   if (request.user.id !== parseInt(id))
     throw ForbiddenError("You can only setup 2FA for your own account");
 
@@ -1021,7 +975,6 @@ async function setupTwoFactorAuth(request, reply) {
     });
   }
 
-
   const setupData = await UserService.setupTwoFactorAuth(id);
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA setup initiated - User ID: ${id}${reset}`
@@ -1038,7 +991,6 @@ async function enableTwoFactorAuth(request, reply) {
   const { id } = request.params;
   const { code } = request.body;
 
-
   if (request.user.id !== parseInt(id))
     throw ForbiddenError("You can only enable 2FA for your own account");
 
@@ -1051,7 +1003,6 @@ async function enableTwoFactorAuth(request, reply) {
     throw ValidationError(
       "Please setup 2FA first by calling /users/:id/2fa/setup"
     );
-
 
   const now = new Date();
   console.log(
@@ -1080,12 +1031,10 @@ async function enableTwoFactorAuth(request, reply) {
     }`
   );
 
-
   const expectedToken = Fa2.generateCurrentToken(user.two_factor_secret);
   console.log(
     `${time()} ${green}${bold}[DEBUG]${reset} Expected current token: ${expectedToken}`
   );
-
 
   for (let i = -3; i <= 3; i++) {
     const testTime = Math.floor(now.getTime() / 1000) + i * 30;
@@ -1097,14 +1046,12 @@ async function enableTwoFactorAuth(request, reply) {
     );
   }
 
-
   const isValid = Fa2.verify2FAToken(user.two_factor_secret, code);
   console.log(
     `${time()} ${green}${bold}[DEBUG]${reset} Verification result: ${isValid}`
   );
 
   if (!isValid) throw AuthenticationError("Invalid verification code");
-
 
   const result = await UserService.enableTwoFactorAuth(id);
   console.log(
@@ -1117,24 +1064,18 @@ async function disableTwoFactorAuth(request, reply) {
   const { id } = request.params;
   const { password } = request.body;
 
-
   if (request.user.id !== parseInt(id))
     throw ForbiddenError("You can only disable 2FA for your own account");
 
   const user = UserService.getUserById(id);
   if (!user) throw NotFoundError("User not found");
 
-
   if (user.oauth_user) {
-
-
     console.log(
       `${time()} ${green}${bold}[INFO]${reset} ${bold}OAuth user disabling 2FA - User ID: ${id}${reset}`
     );
   } else {
-
     if (!password) throw ValidationError("Password required to disable 2FA");
-
 
     if (!UserService.verifyUserPassword(id, password))
       throw AuthenticationError("Invalid password");
@@ -1168,7 +1109,6 @@ async function verifyTwoFactorAuth(request, reply) {
 
   if (!user.two_factor_enabled || !user.two_factor_secret)
     throw ValidationError("2FA is not enabled for this account");
-
 
   const expectedToken = Fa2.generateCurrentToken(user.two_factor_secret);
   console.log(

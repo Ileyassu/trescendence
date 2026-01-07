@@ -32,12 +32,10 @@ export function Chat() {
     return (<div></div>) as HTMLElement;
   }
 
-
   const globalChat = getGlobalChatService();
   if (globalChat) {
     globalChat.setNotificationsEnabled(false);
   }
-
 
   window.addEventListener("beforeunload", () => {
     if (globalChat) {
@@ -52,7 +50,6 @@ export function Chat() {
   let followers: Follower[] = [];
   let iBlockedThem: boolean = false;
   let theyBlockedMe: boolean = false;
-
 
   function showToast(
     message: string,
@@ -77,7 +74,6 @@ export function Chat() {
     setTimeout(() => toast.remove(), 3000);
   }
 
-
   function formatTime(timestamp: string): string {
     const date = new Date(timestamp);
     const now = new Date();
@@ -101,7 +97,6 @@ export function Chat() {
     }
   }
 
-
   function renderMessage(
     msg: Message | ChatMessage,
     isOwn: boolean
@@ -112,13 +107,10 @@ export function Chat() {
       "time" in msg ? msg.time : msg.timestamp || new Date().toISOString();
     const senderId = "sender_id" in msg ? msg.sender_id : msg.senderId;
 
-
     if (content && content.includes("CHALLENGE:")) {
       const gameType = "pong";
       const gameIcon = "🎮";
       const gameLabel = "Pong";
-
-
 
       const challengeId = `challenge_${senderId}_${currentChatId}`;
 
@@ -126,7 +118,7 @@ export function Chat() {
         <div class={`flex ${isOwn ? "justify-end" : "justify-start"} mb-4`}>
           <div
             class={`max-w-[70%] px-4 py-4 rounded-2xl bg-gradient-to-r from-cyan-500/30 to-blue-500/30 text-white rounded-bl-sm border border-cyan-500/50`}
-            >
+          >
             <p class="text-sm font-semibold mb-3">
               {gameIcon} {isOwn ? "You challenged" : "Challenge"} - {gameLabel}
             </p>
@@ -164,7 +156,6 @@ export function Chat() {
       </div>
     ) as HTMLElement;
   }
-
 
   const container = (
     <div class="flex min-h-screen bg-black">
@@ -315,8 +306,16 @@ export function Chat() {
 
                   {}
                   <div class="p-6 border-t border-white/10">
-                    <div id="blocked-message" class="hidden mb-4 p-4 bg-red-500/20 border border-red-500/40 rounded-lg text-center">
-                      <p id="blocked-message-text" class="text-red-300 font-medium">This user is unavailable to chat</p>
+                    <div
+                      id="blocked-message"
+                      class="hidden mb-4 p-4 bg-red-500/20 border border-red-500/40 rounded-lg text-center"
+                    >
+                      <p
+                        id="blocked-message-text"
+                        class="text-red-300 font-medium"
+                      >
+                        This user is unavailable to chat
+                      </p>
                     </div>
                     <div id="chat-input-container" class="flex gap-3">
                       <button
@@ -346,7 +345,10 @@ export function Chat() {
                         Send
                       </button>
                     </div>
-                    <p id="chat-help-text" class="text-secondary-text text-xs mt-2">
+                    <p
+                      id="chat-help-text"
+                      class="text-secondary-text text-xs mt-2"
+                    >
                       Press Enter to send • Max 500 characters
                     </p>
                   </div>
@@ -358,9 +360,6 @@ export function Chat() {
       </div>
     </div>
   ) as HTMLElement;
-
-
-
 
   async function loadMessages(chatId: number) {
     try {
@@ -375,17 +374,14 @@ export function Chat() {
 
       currentChatId = chatId;
 
-
       const newUrl = `${window.location.pathname}?chatId=${chatId}`;
       window.history.replaceState({}, "", newUrl);
-
 
       const chat = await getChatById(chatId);
       logger.log("Chat details:", chat);
       const otherUserId =
         chat.user1_id === user!.id ? chat.user2_id : chat.user1_id;
       currentOtherUserId = otherUserId;
-
 
       const otherUser = await getUserById(otherUserId);
       logger.log("Other user:", otherUser);
@@ -397,7 +393,9 @@ export function Chat() {
       logger.log("Block status:", blockStatus);
 
       // Update block button text based on who blocked whom
-      const blockToggleBtn = container.querySelector("#block-toggle-btn") as HTMLButtonElement;
+      const blockToggleBtn = container.querySelector(
+        "#block-toggle-btn"
+      ) as HTMLButtonElement;
       if (blockToggleBtn) {
         if (iBlockedThem) {
           blockToggleBtn.textContent = "Unblock";
@@ -408,13 +406,25 @@ export function Chat() {
       }
 
       // Update UI based on block status
-      const blockedMessage = container.querySelector("#blocked-message") as HTMLElement;
-      const blockedMessageText = container.querySelector("#blocked-message-text") as HTMLElement;
-      const chatInputContainer = container.querySelector("#chat-input-container") as HTMLElement;
-      const chatHelpText = container.querySelector("#chat-help-text") as HTMLElement;
-      const messageInput = container.querySelector("#message-input") as HTMLInputElement;
+      const blockedMessage = container.querySelector(
+        "#blocked-message"
+      ) as HTMLElement;
+      const blockedMessageText = container.querySelector(
+        "#blocked-message-text"
+      ) as HTMLElement;
+      const chatInputContainer = container.querySelector(
+        "#chat-input-container"
+      ) as HTMLElement;
+      const chatHelpText = container.querySelector(
+        "#chat-help-text"
+      ) as HTMLElement;
+      const messageInput = container.querySelector(
+        "#message-input"
+      ) as HTMLInputElement;
       const sendBtn = container.querySelector("#send-btn") as HTMLButtonElement;
-      const challengeBtn = container.querySelector("#challenge-btn") as HTMLButtonElement;
+      const challengeBtn = container.querySelector(
+        "#challenge-btn"
+      ) as HTMLButtonElement;
 
       // Show appropriate message and disable chat if either user blocked the other
       if (theyBlockedMe || iBlockedThem) {
@@ -429,7 +439,7 @@ export function Chat() {
           }
           blockedMessage.classList.remove("hidden");
         }
-        
+
         // Disable input and buttons if they blocked me
         if (theyBlockedMe) {
           if (messageInput) {
@@ -450,7 +460,7 @@ export function Chat() {
       } else {
         // Hide blocked message and enable input
         if (blockedMessage) blockedMessage.classList.add("hidden");
-        
+
         if (messageInput) {
           messageInput.disabled = false;
           messageInput.placeholder = "Type a message...";
@@ -466,7 +476,6 @@ export function Chat() {
         }
         if (chatHelpText) chatHelpText.classList.remove("hidden");
       }
-
 
       const chatHeader = container.querySelector(
         "#chat-header-text"
@@ -485,7 +494,6 @@ export function Chat() {
         chatSubtitle.className = "text-sm text-secondary-text";
       }
 
-
       if (chatAvatar && otherUser) {
         const avatarUrl = await loadUserAvatar(otherUser);
         if (avatarUrl) {
@@ -496,7 +504,9 @@ export function Chat() {
           )}" class="w-10 h-10 rounded-full object-cover" id="chat-header-avatar" />`;
 
           // Add onerror handler for fallback
-          const imgElement = chatAvatar.querySelector('#chat-header-avatar') as HTMLImageElement;
+          const imgElement = chatAvatar.querySelector(
+            "#chat-header-avatar"
+          ) as HTMLImageElement;
           if (imgElement) {
             imgElement.onerror = () => {
               chatAvatar.innerHTML = `
@@ -515,14 +525,11 @@ export function Chat() {
         }
       }
 
-
       messages = await getChatMessages(chatId);
       logger.log("Messages loaded:", messages.length);
 
-
       messagesContainer.innerHTML = "";
       messages.forEach((msg) => {
-
         if (
           msg.message_content &&
           msg.message_content.includes("CHALLENGE_ACCEPTED:")
@@ -534,15 +541,12 @@ export function Chat() {
         const messageEl = renderMessage(msg, isOwn);
         messagesContainer.appendChild(messageEl);
 
-
         if (msg.message_content && msg.message_content.includes("CHALLENGE:")) {
           setupChallengeButtonHandler(messageEl);
         }
       });
 
-
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
-
 
       const emptyChatState = container.querySelector(
         "#empty-chat-state"
@@ -558,7 +562,6 @@ export function Chat() {
     }
   }
 
-
   async function loadFollowers() {
     try {
       logger.log("Loading followers...");
@@ -570,7 +573,6 @@ export function Chat() {
       showToast("Failed to load followers", "error");
     }
   }
-
 
   async function renderFollowersList() {
     const chatList = container.querySelector("#chat-list") as HTMLElement;
@@ -591,9 +593,7 @@ export function Chat() {
       return;
     }
 
-
     chatList.innerHTML = "";
-
 
     for (const follower of followers) {
       const followerUser = await getUserById(follower.id);
@@ -610,7 +610,9 @@ export function Chat() {
             avatarUrl
               ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(
                   follower.username
-                )}" class="w-12 h-12 rounded-full object-cover follower-avatar" data-username="${escapeHtml(follower.username)}" />`
+                )}" class="w-12 h-12 rounded-full object-cover follower-avatar" data-username="${escapeHtml(
+                  follower.username
+                )}" />`
               : `<div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold border-2 border-primary/30">
                   ${escapeHtml(follower.username[0].toUpperCase())}
                 </div>`
@@ -626,7 +628,9 @@ export function Chat() {
 
       // Add onerror handler to avatar image if it exists
       if (avatarUrl) {
-        const avatarImg = followerItem.querySelector('.follower-avatar') as HTMLImageElement;
+        const avatarImg = followerItem.querySelector(
+          ".follower-avatar"
+        ) as HTMLImageElement;
         if (avatarImg) {
           avatarImg.onerror = () => {
             const username = avatarImg.dataset.username || follower.username;
@@ -637,7 +641,6 @@ export function Chat() {
         }
       }
 
-
       followerItem.addEventListener("click", async () => {
         await startChatWithUser(follower.id);
       });
@@ -645,7 +648,6 @@ export function Chat() {
       chatList.appendChild(followerItem);
     }
   }
-
 
   async function startChatWithUser(otherUserId: number) {
     try {
@@ -657,7 +659,6 @@ export function Chat() {
       logger.error("Failed to create chat:", error);
     }
   }
-
 
   function toggleView(showFollowersView: boolean) {
     const followersBtn = container.querySelector(
@@ -687,7 +688,6 @@ export function Chat() {
     }
   }
 
-
   async function loadUserChats() {
     const chatList = container.querySelector("#chat-list") as HTMLElement;
     if (!chatList) return;
@@ -707,7 +707,6 @@ export function Chat() {
         return;
       }
 
-
       const chatsWithMessages = await Promise.all(
         chats.map(async (chat) => {
           const chatMessages = await getChatMessages(chat.id);
@@ -719,13 +718,11 @@ export function Chat() {
         })
       );
 
-
       chatsWithMessages.sort((a, b) => {
         const timeA = a.lastMessage?.time || 0;
         const timeB = b.lastMessage?.time || 0;
         return new Date(timeB).getTime() - new Date(timeA).getTime();
       });
-
 
       chatList.innerHTML = "";
       for (const { chat, lastMessage } of chatsWithMessages) {
@@ -745,7 +742,9 @@ export function Chat() {
               avatarUrl
                 ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(
                     otherUser.username
-                  )}" class="w-12 h-12 rounded-full object-cover chat-list-avatar" data-username="${escapeHtml(otherUser.username)}" />`
+                  )}" class="w-12 h-12 rounded-full object-cover chat-list-avatar" data-username="${escapeHtml(
+                    otherUser.username
+                  )}" />`
                 : `<div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold border-2 border-primary/30">
                     ${escapeHtml(otherUser.username[0].toUpperCase())}
                   </div>`
@@ -778,10 +777,13 @@ export function Chat() {
 
         // Add onerror handler to avatar image if it exists
         if (avatarUrl) {
-          const chatAvatarImg = chatItem.querySelector('.chat-list-avatar') as HTMLImageElement;
+          const chatAvatarImg = chatItem.querySelector(
+            ".chat-list-avatar"
+          ) as HTMLImageElement;
           if (chatAvatarImg) {
             chatAvatarImg.onerror = () => {
-              const username = chatAvatarImg.dataset.username || otherUser.username;
+              const username =
+                chatAvatarImg.dataset.username || otherUser.username;
               chatAvatarImg.outerHTML = `<div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold border-2 border-primary/30">
                 ${escapeHtml(username[0].toUpperCase())}
               </div>`;
@@ -799,7 +801,6 @@ export function Chat() {
       `;
     }
   }
-
 
   function sendMessage() {
     if (!currentChatId || !chatService) {
@@ -826,12 +827,9 @@ export function Chat() {
 
     logger.log("Sending message:", messageText);
 
-
     const sent = chatService.sendMessage(currentChatId, messageText);
     if (sent) {
-
       input.value = "";
-
 
       const messagesContainer = container.querySelector(
         "#messages-container"
@@ -850,7 +848,6 @@ export function Chat() {
     }
   }
 
-
   function sendChallenge() {
     if (!currentChatId || !chatService) {
       showToast("Select a chat first", "error");
@@ -863,11 +860,9 @@ export function Chat() {
       return;
     }
 
-
     if (chatService && currentChatId) {
       const challengeMessage = "🎮 CHALLENGE:pong - Wanna play Pong?";
       chatService.sendMessage(currentChatId, challengeMessage);
-
 
       const messagesContainer = container.querySelector(
         "#messages-container"
@@ -883,14 +878,12 @@ export function Chat() {
         messagesContainer.appendChild(messageEl);
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
 
-
         setupChallengeButtonHandler(messageEl);
       }
 
       showToast("Pong challenge sent!", "success");
     }
   }
-
 
   async function handleBlockToggle() {
     if (!currentOtherUserId || !user) {
@@ -899,13 +892,25 @@ export function Chat() {
     }
 
     try {
-      const blockToggleBtn = container.querySelector("#block-toggle-btn") as HTMLButtonElement;
-      const blockedMessage = container.querySelector("#blocked-message") as HTMLElement;
-      const blockedMessageText = container.querySelector("#blocked-message-text") as HTMLElement;
-      const messageInput = container.querySelector("#message-input") as HTMLInputElement;
+      const blockToggleBtn = container.querySelector(
+        "#block-toggle-btn"
+      ) as HTMLButtonElement;
+      const blockedMessage = container.querySelector(
+        "#blocked-message"
+      ) as HTMLElement;
+      const blockedMessageText = container.querySelector(
+        "#blocked-message-text"
+      ) as HTMLElement;
+      const messageInput = container.querySelector(
+        "#message-input"
+      ) as HTMLInputElement;
       const sendBtn = container.querySelector("#send-btn") as HTMLButtonElement;
-      const challengeBtn = container.querySelector("#challenge-btn") as HTMLButtonElement;
-      const chatHelpText = container.querySelector("#chat-help-text") as HTMLElement;
+      const challengeBtn = container.querySelector(
+        "#challenge-btn"
+      ) as HTMLButtonElement;
+      const chatHelpText = container.querySelector(
+        "#chat-help-text"
+      ) as HTMLElement;
 
       if (!blockToggleBtn) return;
 
@@ -915,7 +920,7 @@ export function Chat() {
         iBlockedThem = false;
         blockToggleBtn.textContent = "Block";
         showToast("User unblocked successfully", "success");
-        
+
         // Update UI based on whether they still have us blocked
         if (theyBlockedMe) {
           // They still block us, so show that message
@@ -927,7 +932,7 @@ export function Chat() {
         } else {
           // Neither is blocking, enable chat
           if (blockedMessage) blockedMessage.classList.add("hidden");
-          
+
           if (messageInput) {
             messageInput.disabled = false;
             messageInput.placeholder = "Type a message...";
@@ -949,7 +954,7 @@ export function Chat() {
         iBlockedThem = true;
         blockToggleBtn.textContent = "Unblock";
         showToast("User blocked successfully", "success");
-        
+
         // Update blocked message
         if (blockedMessage && blockedMessageText) {
           if (theyBlockedMe) {
@@ -959,7 +964,7 @@ export function Chat() {
           }
           blockedMessage.classList.remove("hidden");
         }
-        
+
         // Note: We don't disable input when I block them unless they also blocked me
         // Only disable if they blocked me
         if (!theyBlockedMe) {
@@ -973,7 +978,6 @@ export function Chat() {
     }
   }
 
-
   function setupChallengeButtonHandler(messageEl: HTMLElement) {
     const btn = messageEl.querySelector("[id^='challenge-']");
     if (!btn) return;
@@ -982,7 +986,6 @@ export function Chat() {
       const button = e.target as HTMLButtonElement;
       const buttonId = button.id;
 
-
       const challengeId = button.getAttribute("data-challenge-id");
       const challengerId = parseInt(
         button.getAttribute("data-challenger-id") || "0"
@@ -990,7 +993,6 @@ export function Chat() {
       const gameType = button.getAttribute("data-game-type") || "pong";
 
       if (buttonId.includes("Awaiting")) {
-
         if (challengeId && currentOtherUserId) {
           const gameData = {
             mode: gameType,
@@ -1010,14 +1012,12 @@ export function Chat() {
         return;
       }
 
-
       if (chatService && currentChatId) {
         chatService.sendMessage(
           currentChatId,
           `CHALLENGE_ACCEPTED:${gameType}:${challengeId}`
         );
       }
-
 
       if (challengeId && challengerId && user) {
         const gameData = {
@@ -1035,14 +1035,12 @@ export function Chat() {
         );
         showToast("Challenge accepted! Starting game...", "success");
 
-
         setTimeout(() => {
           window.location.href = "/game";
         }, 300);
       }
     });
   }
-
 
   const messageIcon = container.querySelector("#message-icon");
   if (messageIcon) {
@@ -1086,7 +1084,6 @@ export function Chat() {
     );
   }
 
-
   chatService = new ChatService({
     onMessage: (message) => {
       logger.log("Received message via WebSocket:", message);
@@ -1116,16 +1113,13 @@ export function Chat() {
           ? (message.message_content as string)
           : (message.content as string);
 
-
       if (
         messageContent &&
         typeof messageContent === "string" &&
         messageContent.includes("CHALLENGE_ACCEPTED:")
       ) {
-
         if (message.senderId !== user.id) {
           logger.log("Challenge accepted! Message:", messageContent);
-
 
           const firstColon = messageContent.indexOf(":");
           const secondColon = messageContent.indexOf(":", firstColon + 1);
@@ -1143,7 +1137,6 @@ export function Chat() {
             "challengeId:",
             challengeId
           );
-
 
           const messagesContainer = container.querySelector(
             "#messages-container"
@@ -1165,7 +1158,6 @@ export function Chat() {
                 buttonChallengeId
               );
 
-
               if (
                 (challengeId && buttonChallengeId === challengeId) ||
                 (!challengeId &&
@@ -1181,12 +1173,10 @@ export function Chat() {
                 );
                 button.classList.remove("bg-white/20", "hover:bg-white/30");
 
-
                 showToast(
                   "Challenge accepted! Click 'Play Now!' to start the game.",
                   "success"
                 );
-
 
                 button.onclick = () => {
                   if (currentOtherUserId) {
@@ -1214,7 +1204,6 @@ export function Chat() {
         return;
       }
 
-
       if (message.senderId !== user.id) {
         logger.log("Adding received message to UI");
 
@@ -1225,7 +1214,6 @@ export function Chat() {
           const messageEl = renderMessage(message, false);
           messagesContainer.appendChild(messageEl);
           messagesContainer.scrollTop = messagesContainer.scrollHeight;
-
 
           if (messageContent && messageContent.includes("CHALLENGE:")) {
             setupChallengeButtonHandler(messageEl);
@@ -1247,7 +1235,6 @@ export function Chat() {
   chatService.setNotificationsEnabled(false);
   chatService.connect();
 
-
   const followersBtn = container.querySelector("#followers-btn");
   followersBtn?.addEventListener("click", () => toggleView(true));
 
@@ -1266,7 +1253,6 @@ export function Chat() {
     }
   });
 
-
   const challengeBtn = container.querySelector("#challenge-btn");
   if (challengeBtn) {
     challengeBtn.addEventListener("click", sendChallenge);
@@ -1278,23 +1264,18 @@ export function Chat() {
     blockToggleBtn.addEventListener("click", handleBlockToggle);
   }
 
-
   window.addEventListener("beforeunload", () => {
     chatService?.disconnect();
   });
-
 
   const urlParams = new URLSearchParams(window.location.search);
   const urlChatId = urlParams.get("chatId");
   const storedChatId = localStorage.getItem("selectedChatId");
   const initialChatId = urlChatId || storedChatId;
 
-
   logger.log("Chat page initializing, chatId from URL/storage:", initialChatId);
 
-
   loadFollowers();
-
 
   if (initialChatId) {
     const chatId = parseInt(initialChatId);
