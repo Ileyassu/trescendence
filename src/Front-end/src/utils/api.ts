@@ -962,6 +962,47 @@ export async function isFollowing(userId: number): Promise<boolean> {
   return result.isFollowing;
 }
 
+export async function isBlocked(userId: number): Promise<boolean> {
+  const response = await fetch(`${API_URL}/users/${userId}/isblocked`, {
+    method: "GET",
+    headers: getAuthHeaders(),
+  });
+  const result = await handleResponse<{ isBlocked: boolean }>(response);
+  return result.isBlocked;
+}
+
+export async function getBlockStatus(userId: number): Promise<{iBlockedThem: boolean, theyBlockedMe: boolean}> {
+  const response = await fetch(`${API_URL}/users/${userId}/blockstatus`, {
+    method: "GET",
+    headers: getAuthHeaders(),
+  });
+  return handleResponse<{iBlockedThem: boolean, theyBlockedMe: boolean}>(response);
+}
+
+export async function blockUser(
+  userId: number,
+  blockedId: number
+): Promise<{ code: string; message: string }> {
+  const response = await fetch(`${API_URL}/users/${userId}/block`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ blocked_id: blockedId }),
+  });
+  return handleResponse<{ code: string; message: string }>(response);
+}
+
+export async function unblockUser(
+  userId: number,
+  blockedId: number
+): Promise<{ code: string; message: string }> {
+  const response = await fetch(`${API_URL}/users/${userId}/unblock`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ blocked_id: blockedId }),
+  });
+  return handleResponse<{ code: string; message: string }>(response);
+}
+
 // Export cache clearing function for manual cache invalidation
 export function clearApiCache(): void {
   apiCache.clear();

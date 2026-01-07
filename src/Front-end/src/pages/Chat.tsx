@@ -8,6 +8,10 @@ import {
   loadUserAvatar,
   getFollowers,
   Follower,
+  isBlocked,
+  getBlockStatus,
+  blockUser,
+  unblockUser,
 } from "@/utils/api";
 import ChatService, { ChatMessage } from "@/utils/chatService";
 import {
@@ -46,6 +50,8 @@ export function Chat() {
   let currentOtherUserId: number | null = null;
   let messages: Message[] = [];
   let followers: Follower[] = [];
+  let iBlockedThem: boolean = false;
+  let theyBlockedMe: boolean = false;
 
 
   function showToast(
@@ -293,6 +299,12 @@ export function Chat() {
                         Offline
                       </p>
                     </div>
+                    <button
+                      id="block-toggle-btn"
+                      class="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 hover:text-red-200 rounded-lg transition-all duration-300 font-medium text-sm"
+                    >
+                      Block
+                    </button>
                   </div>
 
                   {}
@@ -303,7 +315,10 @@ export function Chat() {
 
                   {}
                   <div class="p-6 border-t border-white/10">
-                    <div class="flex gap-3">
+                    <div id="blocked-message" class="hidden mb-4 p-4 bg-red-500/20 border border-red-500/40 rounded-lg text-center">
+                      <p id="blocked-message-text" class="text-red-300 font-medium">This user is unavailable to chat</p>
+                    </div>
+                    <div id="chat-input-container" class="flex gap-3">
                       <button
                         id="challenge-btn"
                         class="flex items-center gap-2 px-4 py-2 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-white rounded-lg transition-all duration-300"
@@ -331,7 +346,7 @@ export function Chat() {
                         Send
                       </button>
                     </div>
-                    <p class="text-secondary-text text-xs mt-2">
+                    <p id="chat-help-text" class="text-secondary-text text-xs mt-2">
                       Press Enter to send • Max 500 characters
                     </p>
                   </div>
@@ -374,6 +389,83 @@ export function Chat() {
 
       const otherUser = await getUserById(otherUserId);
       logger.log("Other user:", otherUser);
+
+      // Check block status
+      const blockStatus = await getBlockStatus(otherUserId);
+      iBlockedThem = blockStatus.iBlockedThem;
+      theyBlockedMe = blockStatus.theyBlockedMe;
+      logger.log("Block status:", blockStatus);
+
+      // Update block button text based on who blocked whom
+      const blockToggleBtn = container.querySelector("#block-toggle-btn") as HTMLButtonElement;
+      if (blockToggleBtn) {
+        if (iBlockedThem) {
+          blockToggleBtn.textContent = "Unblock";
+        } else {
+          blockToggleBtn.textContent = "Block";
+        }
+        blockToggleBtn.dataset.userId = String(otherUserId);
+      }
+
+      // Update UI based on block status
+      const blockedMessage = container.querySelector("#blocked-message") as HTMLElement;
+      const blockedMessageText = container.querySelector("#blocked-message-text") as HTMLElement;
+      const chatInputContainer = container.querySelector("#chat-input-container") as HTMLElement;
+      const chatHelpText = container.querySelector("#chat-help-text") as HTMLElement;
+      const messageInput = container.querySelector("#message-input") as HTMLInputElement;
+      const sendBtn = container.querySelector("#send-btn") as HTMLButtonElement;
+      const challengeBtn = container.querySelector("#challenge-btn") as HTMLButtonElement;
+
+      // Show appropriate message and disable chat if either user blocked the other
+      if (theyBlockedMe || iBlockedThem) {
+        // Show blocked message with appropriate text
+        if (blockedMessage && blockedMessageText) {
+          if (theyBlockedMe && iBlockedThem) {
+            blockedMessageText.textContent = "You both have blocked each other";
+          } else if (theyBlockedMe) {
+            blockedMessageText.textContent = "This user has blocked you";
+          } else {
+            blockedMessageText.textContent = "You have blocked this user";
+          }
+          blockedMessage.classList.remove("hidden");
+        }
+        
+        // Disable input and buttons if they blocked me
+        if (theyBlockedMe) {
+          if (messageInput) {
+            messageInput.disabled = true;
+            messageInput.placeholder = "Chat unavailable";
+            messageInput.classList.add("opacity-50", "cursor-not-allowed");
+          }
+          if (sendBtn) {
+            sendBtn.disabled = true;
+            sendBtn.classList.add("opacity-50", "cursor-not-allowed");
+          }
+          if (challengeBtn) {
+            challengeBtn.disabled = true;
+            challengeBtn.classList.add("opacity-50", "cursor-not-allowed");
+          }
+          if (chatHelpText) chatHelpText.classList.add("hidden");
+        }
+      } else {
+        // Hide blocked message and enable input
+        if (blockedMessage) blockedMessage.classList.add("hidden");
+        
+        if (messageInput) {
+          messageInput.disabled = false;
+          messageInput.placeholder = "Type a message...";
+          messageInput.classList.remove("opacity-50", "cursor-not-allowed");
+        }
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        }
+        if (challengeBtn) {
+          challengeBtn.disabled = false;
+          challengeBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        }
+        if (chatHelpText) chatHelpText.classList.remove("hidden");
+      }
 
 
       const chatHeader = container.querySelector(
@@ -715,6 +807,12 @@ export function Chat() {
       return;
     }
 
+    // Prevent sending if they blocked me
+    if (theyBlockedMe) {
+      showToast("Cannot send message - user has blocked you", "error");
+      return;
+    }
+
     const input = container.querySelector("#message-input") as HTMLInputElement;
     if (!input) return;
 
@@ -759,6 +857,12 @@ export function Chat() {
       return;
     }
 
+    // Prevent sending challenge if they blocked me
+    if (theyBlockedMe) {
+      showToast("Cannot send challenge - user has blocked you", "error");
+      return;
+    }
+
 
     if (chatService && currentChatId) {
       const challengeMessage = "🎮 CHALLENGE:pong - Wanna play Pong?";
@@ -784,6 +888,88 @@ export function Chat() {
       }
 
       showToast("Pong challenge sent!", "success");
+    }
+  }
+
+
+  async function handleBlockToggle() {
+    if (!currentOtherUserId || !user) {
+      showToast("No user selected", "error");
+      return;
+    }
+
+    try {
+      const blockToggleBtn = container.querySelector("#block-toggle-btn") as HTMLButtonElement;
+      const blockedMessage = container.querySelector("#blocked-message") as HTMLElement;
+      const blockedMessageText = container.querySelector("#blocked-message-text") as HTMLElement;
+      const messageInput = container.querySelector("#message-input") as HTMLInputElement;
+      const sendBtn = container.querySelector("#send-btn") as HTMLButtonElement;
+      const challengeBtn = container.querySelector("#challenge-btn") as HTMLButtonElement;
+      const chatHelpText = container.querySelector("#chat-help-text") as HTMLElement;
+
+      if (!blockToggleBtn) return;
+
+      if (iBlockedThem) {
+        // Unblock the user
+        await unblockUser(user.id, currentOtherUserId);
+        iBlockedThem = false;
+        blockToggleBtn.textContent = "Block";
+        showToast("User unblocked successfully", "success");
+        
+        // Update UI based on whether they still have us blocked
+        if (theyBlockedMe) {
+          // They still block us, so show that message
+          if (blockedMessage && blockedMessageText) {
+            blockedMessageText.textContent = "This user has blocked you";
+            blockedMessage.classList.remove("hidden");
+          }
+          // Keep chat disabled because they blocked us
+        } else {
+          // Neither is blocking, enable chat
+          if (blockedMessage) blockedMessage.classList.add("hidden");
+          
+          if (messageInput) {
+            messageInput.disabled = false;
+            messageInput.placeholder = "Type a message...";
+            messageInput.classList.remove("opacity-50", "cursor-not-allowed");
+          }
+          if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.classList.remove("opacity-50", "cursor-not-allowed");
+          }
+          if (challengeBtn) {
+            challengeBtn.disabled = false;
+            challengeBtn.classList.remove("opacity-50", "cursor-not-allowed");
+          }
+          if (chatHelpText) chatHelpText.classList.remove("hidden");
+        }
+      } else {
+        // Block the user
+        await blockUser(user.id, currentOtherUserId);
+        iBlockedThem = true;
+        blockToggleBtn.textContent = "Unblock";
+        showToast("User blocked successfully", "success");
+        
+        // Update blocked message
+        if (blockedMessage && blockedMessageText) {
+          if (theyBlockedMe) {
+            blockedMessageText.textContent = "You both have blocked each other";
+          } else {
+            blockedMessageText.textContent = "You have blocked this user";
+          }
+          blockedMessage.classList.remove("hidden");
+        }
+        
+        // Note: We don't disable input when I block them unless they also blocked me
+        // Only disable if they blocked me
+        if (!theyBlockedMe) {
+          // Chat stays enabled, but messages won't be delivered
+          // This allows the user to still see the interface
+        }
+      }
+    } catch (error) {
+      logger.error("Failed to toggle block status:", error);
+      showToast("Failed to update block status", "error");
     }
   }
 
@@ -911,6 +1097,11 @@ export function Chat() {
         message.chatId
       );
 
+      // Block messages if I blocked them (they can still send, but I won't see them)
+      if (message.senderId !== user.id && iBlockedThem) {
+        logger.log("Message blocked - I blocked this user:", message.senderId);
+        return;
+      }
 
       if (message.chatId !== currentChatId) {
         if (message.senderId !== user.id) {
@@ -1079,6 +1270,12 @@ export function Chat() {
   const challengeBtn = container.querySelector("#challenge-btn");
   if (challengeBtn) {
     challengeBtn.addEventListener("click", sendChallenge);
+  }
+
+  // Block/Unblock button event listener
+  const blockToggleBtn = container.querySelector("#block-toggle-btn");
+  if (blockToggleBtn) {
+    blockToggleBtn.addEventListener("click", handleBlockToggle);
   }
 
 

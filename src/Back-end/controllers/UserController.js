@@ -978,6 +978,28 @@ async function unblockUser(request, reply) {
   }
 }
 
+async function isBlocked(request, reply) {
+  const userId = request.user.id;
+  const otherUserId = parseInt(request.params.id);
+
+  const validation = validateUserId(otherUserId, "User ID");
+  if (!validation.valid) throw ValidationError(validation.error);
+
+  const blocked = UserService.isBlocked(userId, validation.value);
+  return reply.send({ isBlocked: blocked });
+}
+
+async function getBlockStatus(request, reply) {
+  const userId = request.user.id;
+  const otherUserId = parseInt(request.params.id);
+
+  const validation = validateUserId(otherUserId, "User ID");
+  if (!validation.valid) throw ValidationError(validation.error);
+
+  const status = UserService.getBlockStatus(userId, validation.value);
+  return reply.send(status);
+}
+
 async function setupTwoFactorAuth(request, reply) {
   const { id } = request.params;
 
@@ -1214,6 +1236,8 @@ module.exports = {
   isFollowing,
   blockUser,
   unblockUser,
+  isBlocked,
+  getBlockStatus,
   searchUsersByUsername,
   googleLogin,
   intraLogin,

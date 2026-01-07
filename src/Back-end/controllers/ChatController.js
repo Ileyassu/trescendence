@@ -1,5 +1,6 @@
 const ChatService = require("../services/ChatService");
 const NotificationService = require("../services/NotificationServices");
+const UserService = require("../services/UserService");
 const {
   validateMessage,
   validateChatId,
@@ -189,6 +190,18 @@ async function chatWebSocketHandler(connection, req, fastify) {
       else {
         connection.send(
           JSON.stringify({ error: "You are not a participant of this chat" })
+        );
+        return;
+      }
+
+      // Check if users are blocked
+      const isBlocked = UserService.isBlocked(userId, receiverId);
+      if (isBlocked) {
+        connection.send(
+          JSON.stringify({ error: "Cannot send message to this user" })
+        );
+        console.log(
+          `${time()} ${green}${bold}[INFO]${reset} ${bold}Message blocked - User ${userId} and ${receiverId} have blocked each other${reset}`
         );
         return;
       }

@@ -214,6 +214,26 @@ async function userRoutes(fastify) {
 
   
   fastify.get(
+    "/users/:id/isblocked",
+    {
+      preHandler: [fastify.authenticate],
+      config: { rateLimit: { max: 100, timeWindow: "1 minute" } },
+    },
+    controller.isBlocked
+  );
+
+  
+  fastify.get(
+    "/users/:id/blockstatus",
+    {
+      preHandler: [fastify.authenticate],
+      config: { rateLimit: { max: 100, timeWindow: "1 minute" } },
+    },
+    controller.getBlockStatus
+  );
+
+  
+  fastify.get(
     "/users/:id/2fa/setup",
     {
       preHandler: [fastify.authenticate],

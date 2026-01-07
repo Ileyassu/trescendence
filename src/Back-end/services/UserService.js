@@ -323,6 +323,40 @@ function getBlockedUsers(userId) {
   return db.prepare(`SELECT * FROM block WHERE blocker_id = ?`).all(userId);
 }
 
+function isBlocked(blockerId, blockedId) {
+  const result = db
+    .prepare(
+      `SELECT COUNT(*) as count FROM block 
+       WHERE (blocker_id = ? AND blocked_id = ?) 
+       OR (blocker_id = ? AND blocked_id = ?)`
+    )
+    .get(blockerId, blockedId, blockedId, blockerId);
+  return result.count > 0;
+}
+
+function getBlockStatus(userId, otherUserId) {
+  // Check if I blocked them
+  const iBlockedThem = db
+    .prepare(
+      `SELECT COUNT(*) as count FROM block 
+       WHERE blocker_id = ? AND blocked_id = ?`
+    )
+    .get(userId, otherUserId);
+  
+  // Check if they blocked me
+  const theyBlockedMe = db
+    .prepare(
+      `SELECT COUNT(*) as count FROM block 
+       WHERE blocker_id = ? AND blocked_id = ?`
+    )
+    .get(otherUserId, userId);
+  
+  return {
+    iBlockedThem: iBlockedThem.count > 0,
+    theyBlockedMe: theyBlockedMe.count > 0
+  };
+}
+
 async function setupTwoFactorAuth(userId) {
   const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
   if (!user) {
@@ -429,6 +463,8 @@ module.exports = {
   blockUser,
   unblockUser,
   getBlockedUsers,
+  isBlocked,
+  getBlockStatus,
   getUserByPartOfUsername,
   getUserByUsername,
   setupTwoFactorAuth,
