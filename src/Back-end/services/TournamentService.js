@@ -8,11 +8,9 @@ function createTournament(
   creatorId,
   name,
   maxParticipants,
-  startDate,
-  prize = null,
   description = null
 ) {
-  
+
   const validSizes = [4, 8, 16, 32];
   if (!validSizes.includes(maxParticipants)) {
     throw {
@@ -22,6 +20,7 @@ function createTournament(
   }
 
   const totalRounds = calculateRounds(maxParticipants);
+  const startDate = new Date().toISOString();
 
   const stmt = db.prepare(`
     INSERT INTO tournaments (name, creator_id, max_participants, total_rounds, prize, description, start_date)
@@ -33,12 +32,12 @@ function createTournament(
     creatorId,
     maxParticipants,
     totalRounds,
-    prize,
+    null,
     description,
     startDate
   );
 
-  
+
   joinTournament(result.lastInsertRowid, creatorId);
 
   return getTournamentById(result.lastInsertRowid);
@@ -139,7 +138,7 @@ function joinTournament(tournamentId, userId) {
     throw { code: "BAD_REQUEST", message: "Tournament is full" };
   }
 
-  
+
   const existing = db
     .prepare(
       `
@@ -152,7 +151,7 @@ function joinTournament(tournamentId, userId) {
     throw { code: "BAD_REQUEST", message: "Already joined this tournament" };
   }
 
-  
+
   db.prepare(
     `
     INSERT INTO tournament_participants (tournament_id, user_id)
@@ -160,7 +159,7 @@ function joinTournament(tournamentId, userId) {
   `
   ).run(tournamentId, userId);
 
-  
+
   db.prepare(
     `
     UPDATE tournaments SET current_participants = current_participants + 1 WHERE id = ?
@@ -202,7 +201,7 @@ function leaveTournament(tournamentId, userId) {
     };
   }
 
-  
+
   db.prepare(
     `
     UPDATE tournaments SET current_participants = current_participants - 1 WHERE id = ?
@@ -248,10 +247,10 @@ function generateBracket(tournamentId) {
     };
   }
 
-  
+
   const shuffled = [...participants].sort(() => Math.random() - 0.5);
 
-  
+
   shuffled.forEach((p, index) => {
     db.prepare(
       `
@@ -263,14 +262,14 @@ function generateBracket(tournamentId) {
   const numParticipants = shuffled.length;
   const totalRounds = calculateRounds(numParticipants);
 
-  
+
   const bracketSize = Math.pow(2, totalRounds);
   const byes = bracketSize - numParticipants;
 
-  
+
   const matchesByRound = {};
 
-  
+
   for (let round = totalRounds; round >= 1; round--) {
     const matchesInRound = Math.pow(2, totalRounds - round);
     matchesByRound[round] = [];
@@ -285,7 +284,7 @@ function generateBracket(tournamentId) {
     }
   }
 
-  
+
   for (let round = 1; round < totalRounds; round++) {
     const currentMatches = matchesByRound[round];
     const nextMatches = matchesByRound[round + 1];
@@ -300,14 +299,14 @@ function generateBracket(tournamentId) {
     });
   }
 
-  
+
   const firstRoundMatches = matchesByRound[1];
   let playerIndex = 0;
 
   for (let i = 0; i < firstRoundMatches.length; i++) {
     const matchId = firstRoundMatches[i];
 
-    
+
     if (playerIndex < shuffled.length) {
       db.prepare(
         `
@@ -317,7 +316,7 @@ function generateBracket(tournamentId) {
       playerIndex++;
     }
 
-    
+
     if (playerIndex < shuffled.length) {
       db.prepare(
         `
@@ -328,22 +327,22 @@ function generateBracket(tournamentId) {
     }
   }
 
-  
+
   for (const matchId of firstRoundMatches) {
     const match = db
       .prepare(`SELECT * FROM tournament_matches WHERE id = ?`)
       .get(matchId);
 
     if (match.player1_id && !match.player2_id) {
-      
+
       advanceWinner(matchId, match.player1_id);
     } else if (match.player2_id && !match.player1_id) {
-      
+
       advanceWinner(matchId, match.player2_id);
     }
   }
 
-  
+
   db.prepare(
     `
     UPDATE tournaments SET status = 'in_progress', current_round = 1, total_rounds = ? WHERE id = ?
@@ -400,7 +399,7 @@ function getBracket(tournamentId) {
     )
     .all(tournamentId);
 
-  
+
   const bracket = {};
   matches.forEach((match) => {
     if (!bracket[match.round]) {
@@ -452,7 +451,7 @@ function updateMatchResult(matchId, player1Score, player2Score) {
     };
   }
 
-  
+
   let winnerId = null;
   let loserId = null;
 
@@ -466,29 +465,29 @@ function updateMatchResult(matchId, player1Score, player2Score) {
     throw { code: "BAD_REQUEST", message: "Match cannot end in a tie" };
   }
 
-  
+
   db.prepare(
     `
-    UPDATE tournament_matches 
+    UPDATE tournament_matches
     SET player1_score = ?, player2_score = ?, winner_id = ?, status = 'completed', completed_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `
   ).run(player1Score, player2Score, winnerId, matchId);
 
-  
+
   const tournament = getTournamentById(match.tournament_id);
   db.prepare(
     `
-    UPDATE tournament_participants 
-    SET eliminated = 1, eliminated_round = ? 
+    UPDATE tournament_participants
+    SET eliminated = 1, eliminated_round = ?
     WHERE tournament_id = ? AND user_id = ?
   `
   ).run(match.round, match.tournament_id, loserId);
 
-  
+
   advanceWinner(matchId, winnerId);
 
-  
+
   checkTournamentComplete(match.tournament_id);
 
   return getMatch(matchId);
@@ -500,7 +499,7 @@ function advanceWinner(matchId, winnerId) {
     .get(matchId);
 
   if (!match.next_match_id) {
-    
+
     return;
   }
 
@@ -508,8 +507,8 @@ function advanceWinner(matchId, winnerId) {
     .prepare(`SELECT * FROM tournament_matches WHERE id = ?`)
     .get(match.next_match_id);
 
-  
-  
+
+
   if (match.match_position % 2 === 1) {
     db.prepare(`UPDATE tournament_matches SET player1_id = ? WHERE id = ?`).run(
       winnerId,
@@ -526,27 +525,27 @@ function advanceWinner(matchId, winnerId) {
 function checkTournamentComplete(tournamentId) {
   const tournament = getTournamentById(tournamentId);
 
-  
+
   const finalMatch = db
     .prepare(
       `
-    SELECT * FROM tournament_matches 
+    SELECT * FROM tournament_matches
     WHERE tournament_id = ? AND round = ? AND match_position = 1
   `
     )
     .get(tournamentId, tournament.total_rounds);
 
   if (finalMatch && finalMatch.status === "completed" && finalMatch.winner_id) {
-    
+
     db.prepare(
       `
-      UPDATE tournaments 
+      UPDATE tournaments
       SET status = 'completed', winner_id = ?, completed_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `
     ).run(finalMatch.winner_id, tournamentId);
 
-    
+
     db.prepare(
       `UPDATE users SET tournament_wins = tournament_wins + 1 WHERE id = ?`
     ).run(finalMatch.winner_id);
@@ -554,11 +553,11 @@ function checkTournamentComplete(tournamentId) {
     return true;
   }
 
-  
+
   const lowestIncompleteRound = db
     .prepare(
       `
-    SELECT MIN(round) as min_round FROM tournament_matches 
+    SELECT MIN(round) as min_round FROM tournament_matches
     WHERE tournament_id = ? AND status != 'completed'
   `
     )

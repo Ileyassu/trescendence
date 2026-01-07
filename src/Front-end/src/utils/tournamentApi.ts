@@ -169,8 +169,6 @@ export async function getTournamentParticipants(
 export async function createTournament(
   name: string,
   maxParticipants: number,
-  startDate: string,
-  prize?: string,
   description?: string
 ): Promise<Tournament> {
   const response = await fetch(`${API_URL}/tournaments`, {
@@ -179,8 +177,6 @@ export async function createTournament(
     body: JSON.stringify({
       name,
       maxParticipants,
-      startDate,
-      prize,
       description,
     }),
   });

@@ -275,13 +275,6 @@ export function Tournaments() {
               }
             </div>
           </div>
-          <div class="text-right">
-            ${
-              tournament.prize
-                ? `<div class="text-primary font-bold text-lg">${tournament.prize}</div><div class="text-secondary-text text-xs">Prize Pool</div>`
-                : ""
-            }
-          </div>
         </div>
 
         ${
@@ -290,18 +283,12 @@ export function Tournaments() {
             : ""
         }
 
-        <div class="grid grid-cols-2 gap-4 mb-4">
+        <div class="mb-4">
           <div class="bg-black/30 rounded-lg p-3">
             <div class="text-secondary-text text-xs mb-1">Participants</div>
             <div class="text-white font-bold">${
               tournament.current_participants
             }/${tournament.max_participants}</div>
-          </div>
-          <div class="bg-black/30 rounded-lg p-3">
-            <div class="text-secondary-text text-xs mb-1">Start Date</div>
-            <div class="text-white font-bold text-sm">${formatDate(
-              tournament.start_date
-            )}</div>
           </div>
         </div>
 
@@ -804,18 +791,6 @@ export function Tournaments() {
                   tournament.current_participants
                 }/${tournament.max_participants}</div>
               </div>
-              <div class="bg-black/30 rounded-lg p-4">
-                <div class="text-secondary-text text-xs mb-1">Start Date</div>
-                <div class="text-white font-bold text-sm">${formatDate(
-                  tournament.start_date
-                )}</div>
-              </div>
-              <div class="bg-black/30 rounded-lg p-4">
-                <div class="text-secondary-text text-xs mb-1">Prize</div>
-                <div class="text-primary font-bold">${
-                  tournament.prize || "None"
-                }</div>
-              </div>
             </div>
 
             ${
@@ -917,40 +892,18 @@ export function Tournaments() {
             />
           </div>
 
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-white text-sm font-medium mb-2">Max Participants *</label>
-              <select
-                name="maxParticipants"
-                required
-                class="w-full bg-black/40 border border-primary/20 rounded-lg px-4 py-3 text-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-              >
-                <option value="4">4 Players</option>
-                <option value="8" selected>8 Players</option>
-                <option value="16">16 Players</option>
-                <option value="32">32 Players</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-white text-sm font-medium mb-2">Start Date *</label>
-              <input
-                type="datetime-local"
-                name="startDate"
-                required
-                class="w-full bg-black/40 border border-primary/20 rounded-lg px-4 py-3 text-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-              />
-            </div>
-          </div>
-
           <div>
-            <label class="block text-white text-sm font-medium mb-2">Prize Pool</label>
-            <input
-              type="text"
-              name="prize"
-              placeholder="e.g., 1000 Points"
-              class="w-full bg-black/40 border border-primary/20 rounded-lg px-4 py-3 text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-            />
+            <label class="block text-white text-sm font-medium mb-2">Max Participants *</label>
+            <select
+              name="maxParticipants"
+              required
+              class="w-full bg-black/40 border border-primary/20 rounded-lg px-4 py-3 text-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+            >
+              <option value="4">4 Players</option>
+              <option value="8" selected>8 Players</option>
+              <option value="16">16 Players</option>
+              <option value="32">32 Players</option>
+            </select>
           </div>
 
           <div>
@@ -1005,8 +958,6 @@ export function Tournaments() {
         await createTournament(
           formData.get("name") as string,
           parseInt(formData.get("maxParticipants") as string),
-          formData.get("startDate") as string,
-          (formData.get("prize") as string) || undefined,
           (formData.get("description") as string) || undefined
         );
 

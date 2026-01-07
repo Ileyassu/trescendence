@@ -2,11 +2,11 @@ const TournamentService = require("../services/TournamentService");
 const { ValidationError, NotFoundError } = require("../utils/errorHandler");
 
 async function createTournament(request, reply) {
-  const { name, maxParticipants, startDate, prize, description } = request.body;
+  const { name, maxParticipants, description } = request.body;
   const userId = request.user.id;
 
-  if (!name || !startDate) {
-    throw ValidationError("Name and start date are required");
+  if (!name) {
+    throw ValidationError("Name is required");
   }
 
   if (!maxParticipants || ![4, 8, 16, 32].includes(maxParticipants)) {
@@ -17,8 +17,6 @@ async function createTournament(request, reply) {
     userId,
     name,
     maxParticipants,
-    startDate,
-    prize || null,
     description || null
   );
 
@@ -237,25 +235,25 @@ async function sendMatchInvite(request, reply) {
       throw NotFoundError("Match not found");
     }
 
-    
+
     if (match.player1_id !== userId && match.player2_id !== userId) {
       return reply.code(403).send({ error: "You are not part of this match" });
     }
 
-    
+
     if (match.status !== "pending") {
       throw ValidationError("Match is not pending");
     }
 
-    
+
     const opponentId =
       match.player1_id === userId ? match.player2_id : match.player1_id;
     const isPlayer1 = match.player1_id === userId;
 
-    
+
     const tournament = TournamentService.getTournamentById(match.tournament_id);
 
-    
+
     const notification = NotificationService.createNotification(
       opponentId,
       "tournament_match",
@@ -266,12 +264,12 @@ async function sendMatchInvite(request, reply) {
         tournamentId: match.tournament_id,
         tournamentName: tournament.name,
         inviterId: userId,
-        isPlayer1: !isPlayer1, 
+        isPlayer1: !isPlayer1,
         round: match.round,
       }
     );
 
-    
+
     const { notificationClients } = require("./NotificationController");
     if (notificationClients && notificationClients.has(opponentId)) {
       const db = require("../db/db_config");
@@ -321,25 +319,25 @@ async function acceptMatchInvite(request, reply) {
       throw NotFoundError("Match not found");
     }
 
-    
+
     if (match.player1_id !== userId && match.player2_id !== userId) {
       return reply.code(403).send({ error: "You are not part of this match" });
     }
 
-    
+
     if (match.status !== "pending") {
       throw ValidationError("Match is not pending");
     }
 
-    
+
     const opponentId =
       match.player1_id === userId ? match.player2_id : match.player1_id;
     const isPlayer1 = match.player1_id === userId;
 
-    
+
     const tournament = TournamentService.getTournamentById(match.tournament_id);
 
-    
+
     const notification = NotificationService.createNotification(
       opponentId,
       "tournament_match_accepted",
@@ -350,12 +348,12 @@ async function acceptMatchInvite(request, reply) {
         tournamentId: match.tournament_id,
         tournamentName: tournament.name,
         accepterId: userId,
-        isPlayer1: !isPlayer1, 
+        isPlayer1: !isPlayer1,
         startGame: true,
       }
     );
 
-    
+
     const { notificationClients } = require("./NotificationController");
     if (notificationClients && notificationClients.has(opponentId)) {
       const db = require("../db/db_config");
