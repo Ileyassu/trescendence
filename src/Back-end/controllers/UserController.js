@@ -510,6 +510,21 @@ async function githubLogin(request, reply) {
           sanitizedEmail,
           true
         );
+        if (profile.avatar_url) {
+          const image = await fetch(profile.avatar_url);
+          if (image.ok) {
+            const arrayBuffer = await image.arrayBuffer();
+            const buffer = Buffer.from(arrayBuffer);
+            const fileName = `user_${user.id}_${Date.now()}.jpg`;
+            const filePath = UserService.path.join(
+              __dirname,
+              "../../../uploads",
+              fileName
+            );
+            UserService.fs.writeFileSync(filePath, buffer);
+            UserService.updateUserImage(user.id, filePath);
+          }
+        }
         console.log(
           `${time()} ${green}${bold}[INFO]${reset} ${bold}New OAuth user created - Username: ${uniqueUsername}${reset}`
         );
@@ -548,28 +563,6 @@ async function githubLogin(request, reply) {
     if (!user) {
       throw new Error("Failed to create or retrieve user");
     }
-
-
-    if (
-      profile.avatar_url &&
-      user.image_url &&
-      user.image_url.includes("default_profile.png")
-    ) {
-      const image = await fetch(profile.avatar_url);
-      if (image.ok) {
-        const arrayBuffer = await image.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
-        const fileName = `user_${user.id}_${Date.now()}.jpg`;
-        const filePath = UserService.path.join(
-          __dirname,
-          "../../../uploads",
-          fileName
-        );
-        UserService.fs.writeFileSync(filePath, buffer);
-        UserService.updateUserImage(user.id, filePath);
-      }
-    }
-
     const jwtToken = request.server.jwt.sign(
       { id: user.id, username: user.username, role: "user" },
       { expiresIn: "30d" }
