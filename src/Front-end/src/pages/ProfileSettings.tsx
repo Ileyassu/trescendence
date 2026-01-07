@@ -380,7 +380,7 @@ export function ProfileSettings() {
 
                   <div class="space-y-4">
                     {!user?.oauth_user && (
-                      <>
+                      <div class="space-y-4">
                         {}
                         <div>
                           <label class="block text-white text-sm font-medium mb-1.5">
@@ -419,7 +419,7 @@ export function ProfileSettings() {
                             class="w-full bg-black/40 border border-primary/20 rounded-lg px-3 py-2 text-sm text-white placeholder:text-secondary-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                           />
                         </div>
-                      </>
+                      </div>
                     )}
 
                     {}
