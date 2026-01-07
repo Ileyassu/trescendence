@@ -21,7 +21,7 @@ re: down up
 logs:
 	$(CMD) -f $(COMPOSE) logs -f
 
-clean:
+clean: down
 	rm -rf $(DB_DIR)/*
 	rm -rf $(UPLOADS_DIR)/*
 	docker system prune -a -f

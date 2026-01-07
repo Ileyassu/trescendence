@@ -11,7 +11,7 @@ export class AIGame {
   private ballVelocity = { x: 0.04, z: 0.04 };
   private gameActive = false;
   private aiReactionTime = 0;
-  private aiReactionDelay = 3;
+  private aiReactionDelay = 2;
   private onGameEnd: ((playerScore: number, aiScore: number) => void) | null =
     null;
   private keydownHandler: (event: KeyboardEvent) => void;
@@ -87,10 +87,7 @@ export class AIGame {
     this.aiReactionTime++;
 
 
-    if (
-      this.aiReactionTime >= this.aiReactionDelay &&
-      this.ball.mesh.position.x < 0
-    ) {
+    if (this.aiReactionTime >= this.aiReactionDelay && this.ball.mesh.position.x < 0) {
       this.aiReactionTime = 0;
 
       const ballZ = this.ball.mesh.position.z;
@@ -105,16 +102,12 @@ export class AIGame {
       let speed = 0.1;
       const distance = Math.abs(targetDiff);
 
-      if (distance > 1) {
-        speed = 0.15;
-      } else if (distance < 0.3) {
-        speed = 0.08;
-      }
+      
 
 
 
-      const canMoveUp = paddleZ > -2.4;
-      const canMoveDown = paddleZ < 2.4;
+      const canMoveUp = paddleZ > -2.4 + speed && this.ballVelocity.x < 0;
+      const canMoveDown = paddleZ < 2.4 - speed && this.ballVelocity.x < 0;
 
       if (Math.abs(targetDiff) > 0.15) {
 
@@ -172,8 +165,15 @@ export class AIGame {
 
     if (isAtPaddle && isWithinPaddle) {
       this.ballVelocity.x = -this.ballVelocity.x;
-      this.ball.mesh.position.x =
-        paddleX + (this.ballVelocity.x > 0 ? 0.2 : -0.2);
+      if (Math.abs(this.ballVelocity.x) < 0.5  && this.ballVelocity.x > 0)
+        this.ballVelocity.x +=  0.001;
+    if (Math.abs(this.ballVelocity.x) < 0.5  && this.ballVelocity.x < 0)
+        this.ballVelocity.x -=  0.001;
+    if (Math.abs(this.ballVelocity.z) < 0.5 && this.ballVelocity.z > 0)
+        this.ballVelocity.z +=  0.001;
+    if (Math.abs(this.ballVelocity.z) < 0.5 && this.ballVelocity.z < 0)
+        this.ballVelocity.z -=  0.001;
+    this.ball.mesh.position.x =  paddleX + (this.ballVelocity.x > 0 ? 0.2 : -0.2);
     }
   }
 

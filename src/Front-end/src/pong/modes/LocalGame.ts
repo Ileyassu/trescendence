@@ -2,6 +2,7 @@ import { Scene } from '@babylonjs/core';
 import { Vector3 } from '@babylonjs/core';
 import { Paddle } from '../shared/Paddle';
 import { Ball } from '../shared/Ball';
+import { LoginForm } from '@/components/forms/LoginForm';
 
 export class LocalGame {
     private scene: Scene;
@@ -77,6 +78,7 @@ export class LocalGame {
         const wallExtent = 0.1;
         if (this.ball.mesh.position.z > 3 - wallExtent || this.ball.mesh.position.z < -3 + wallExtent) {
             this.ballVelocity.z = -this.ballVelocity.z;
+            
             this.ball.mesh.position.z = Math.max(-3, Math.min(3, this.ball.mesh.position.z));
         }
 
@@ -110,8 +112,17 @@ export class LocalGame {
 
         if (isAtPaddle && isWithinPaddle) {
             this.ballVelocity.x = -this.ballVelocity.x;
-
             this.ball.mesh.position.x = paddleX + (this.ballVelocity.x > 0 ? 0.2 : -0.2);
+            if (Math.abs(this.ballVelocity.x) < 0.5  && this.ballVelocity.x > 0)
+                this.ballVelocity.x +=  0.001;
+            if (Math.abs(this.ballVelocity.x) < 0.5  && this.ballVelocity.x < 0)
+                this.ballVelocity.x -=  0.001;
+            if (Math.abs(this.ballVelocity.z) < 0.5 && this.ballVelocity.z > 0)
+                this.ballVelocity.z +=  0.001;
+            if (Math.abs(this.ballVelocity.z) < 0.5 && this.ballVelocity.z < 0)
+                this.ballVelocity.z -=  0.001;
+            console.log(`x ${this.ballVelocity.x}  y ${this.ballVelocity.z}`);
+            
         }
     }
 

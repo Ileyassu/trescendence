@@ -51,7 +51,7 @@ export class GameScene {
         const wall = MeshBuilder.CreateBox(name, {width: 12, height: 0.2, depth: 0.2}, this.scene);
         wall.position = position;
         wall.material = new StandardMaterial(name + "Material", this.scene);
-        (wall.material as StandardMaterial).diffuseColor = Color3.FromHexString("#5a7e8a");
+        (wall.material as StandardMaterial).diffuseColor = Color3.FromHexString("#06b6d4");
     }
 
     public dispose() {

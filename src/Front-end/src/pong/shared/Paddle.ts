@@ -11,7 +11,7 @@ export class Paddle {
   private scene: Scene;
   public username: string;
 
-  constructor(scene: Scene,position: Vector3,username: string,color: string = "#ff5733") {
+  constructor(scene: Scene,position: Vector3,username: string,color: string = "#06b6d4") {
     this.scene = scene;
     this.username = username;
 
@@ -25,7 +25,7 @@ export class Paddle {
     this.mesh.rotate(Vector3.Up(), Math.PI / 2);
 
     const paddleMaterial = new StandardMaterial("paddleMaterial", this.scene);
-    paddleMaterial.diffuseColor = Color3.FromHexString(color);
+    paddleMaterial.diffuseColor = Color3.FromHexString("#06b6d4");
     this.mesh.material = paddleMaterial;
 
     this.createScore(position.x);

@@ -98,6 +98,7 @@ class PongGameRoom {
       if (ballLeftEdge <= paddleRightEdge && ballX > paddlex) {
         this.speedX = -this.speedX;
         this.state.ballX = paddleRightEdge + ballRadius;
+        this.addSeepd();
       }
     } else {
       const ballRightEdge = ballX + ballRadius;
@@ -106,10 +107,20 @@ class PongGameRoom {
       if (ballRightEdge >= paddleLeftEdge && ballX < paddlex) {
         this.speedX = -this.speedX;
         this.state.ballX = paddleLeftEdge - ballRadius;
+        this.addSeepd();
       }
     }
   }
-
+  addSeepd () {
+    if (Math.abs(this.speedX) < 0.5  && this.speedX > 0)
+      this.speedX +=  0.001;
+  if (Math.abs(this.speedX) < 0.5  && this.speedX < 0)
+      this.speedX -=  0.001;
+  if (Math.abs(this.speedY) < 0.5 && this.speedY > 0)
+      this.speedY +=  0.001;
+  if (Math.abs(this.speedY) < 0.5 && this.speedY < 0)
+      this.speedY -=  0.001;
+  }
   updateBall() {
     this.state.ballX += this.speedX;
     this.state.ballY += this.speedY;
