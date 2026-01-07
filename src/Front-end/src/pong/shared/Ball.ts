@@ -4,7 +4,7 @@ export class Ball {
     public mesh: Mesh;
     private scene: Scene;
 
-    constructor(scene: Scene, position: Vector3, color: string = "#ffffff") {
+    constructor(scene: Scene, position: Vector3, color: string = "#8feeff") {
         this.scene = scene;
 
         this.mesh = MeshBuilder.CreateSphere('ball', {diameter: 0.2}, this.scene);

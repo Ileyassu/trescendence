@@ -578,7 +578,7 @@ export function Profile() {
                   avatarWrapper.appendChild(avatarInitial);
                 };
                 avatarWrapper.innerHTML = "";
-                avatarWrapper.className = "w-10 h-10 rounded-full overflow-hidden";
+                avatarWrapper.className = "rounded-full w-10 h-10 border-2 border-primary/30 group-hover:border-primary transition-all duration-300 bg-primary/20 flex items-center justify-center text-primary font-bold";
                 avatarWrapper.appendChild(img);
               }
             } catch (error) {

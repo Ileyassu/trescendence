@@ -11,7 +11,7 @@ class PongRoomManager {
     this.challengeRooms = new Map();
   }
   setUsenames(data) {
-    if (!data || !data.socket || !data.username) 
+    if (!data || !data.socket || !data.username)
     {
       console.error("Invalid data for setting username");
       return;
@@ -29,7 +29,7 @@ class PongRoomManager {
 
       this.activeRooms.set(this.waitingPlayer, room);
       this.activeRooms.set(socket, room);
-      
+
       this.waitingPlayer = null;
     } else {
       this.waitingPlayer = socket;
@@ -121,9 +121,9 @@ class PongRoomManager {
     if (challengeRoom.player1Socket && challengeRoom.player2Socket) {
       console.log(`⚡ Challenge ${challengeId} ready! Starting game...`);
 
-      const username1 = this.usenames.get(matchRoom.player1Socket) || "Player1";
-      const username2 = this.usenames.get(matchRoom.player2Socket) || "Player2";
-      const room = new PongGameRoom(matchRoom.player1Socket, matchRoom.player2Socket, username1, username2);
+      const username1 = this.usenames.get(challengeRoom.player1Socket) || "Player1";
+      const username2 = this.usenames.get(challengeRoom.player2Socket) || "Player2";
+      const room = new PongGameRoom(challengeRoom.player1Socket, challengeRoom.player2Socket, username1, username2);
 
       room.challengeId = challengeId;
       room.isChallenge = true;

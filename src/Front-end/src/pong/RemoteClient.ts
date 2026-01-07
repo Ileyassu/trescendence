@@ -26,7 +26,7 @@ export class RemoteClient {
 
   constructor(scene: Scene, playerName: string) {
     this.scene = scene;
-    this.myname = playerName; 
+    this.myname = playerName;
     this.leftPaddle = new Paddle(
       scene,
       new Vector3(-5.5, 0.1, 0),
@@ -65,7 +65,7 @@ export class RemoteClient {
       const paddle =
         this.myPaddle === "left" ? this.leftPaddle : this.rightPaddle;
       let moved = false;
-      
+
       if (inputMap["w"] || inputMap["W"] || inputMap["ArrowUp"]) {
         paddle.moveUp(0.1);
         moved = true;
@@ -127,7 +127,7 @@ export class RemoteClient {
 
     this.ws.onopen = () => {
       console.log("✅ Connected to Pong server for tournament match");
-      this.send({ type: "join_tournament", matchId, isPlayer1 });
+      this.send({ type: "join_tournament", matchId, isPlayer1, username: this.myname });
     };
 
     this.ws.onmessage = (event) => {
@@ -182,6 +182,7 @@ export class RemoteClient {
         challengeId,
         challengerId,
         challengedId,
+        username: this.myname,
       });
     };
 

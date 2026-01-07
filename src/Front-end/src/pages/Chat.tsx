@@ -119,12 +119,8 @@ export function Chat() {
       return (
         <div class={`flex ${isOwn ? "justify-end" : "justify-start"} mb-4`}>
           <div
-            class={`max-w-[70%] px-4 py-4 rounded-2xl ${
-              isOwn
-                ? "bg-gradient-to-r from-primary to-primary-light text-white rounded-br-sm"
-                : "bg-gradient-to-r from-cyan-500/30 to-blue-500/30 text-white rounded-bl-sm border border-cyan-500/50"
-            }`}
-          >
+            class={`max-w-[70%] px-4 py-4 rounded-2xl bg-gradient-to-r from-cyan-500/30 to-blue-500/30 text-white rounded-bl-sm border border-cyan-500/50`}
+            >
             <p class="text-sm font-semibold mb-3">
               {gameIcon} {isOwn ? "You challenged" : "Challenge"} - {gameLabel}
             </p>
@@ -133,7 +129,7 @@ export function Chat() {
               data-challenge-id={challengeId}
               data-challenger-id={String(senderId)}
               data-game-type={gameType}
-              class="w-full px-3 py-2 bg-primary hover:bg-primary-light text-white rounded-lg font-semibold transition-all text-sm"
+              class="flex items-center gap-2 px-4 py-2 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-white rounded-lg transition-all duration-300"
             >
               {isOwn ? "Awaiting response..." : "Accept Challenge"}
             </button>
@@ -150,7 +146,7 @@ export function Chat() {
         <div
           class={`max-w-[70%] px-4 py-3 rounded-2xl ${
             isOwn
-              ? "bg-primary text-white rounded-br-sm"
+              ? "bg-primary/20 hover:bg-primary/30 border border-primary/40 text-white rounded-br-sm"
               : "bg-white/10 text-white rounded-bl-sm"
           }`}
         >
@@ -310,7 +306,7 @@ export function Chat() {
                     <div class="flex gap-3">
                       <button
                         id="challenge-btn"
-                        class="px-4 py-3 bg-primary hover:bg-primary-light text-white font-semibold rounded-xl transition-all flex items-center gap-2 group"
+                        class="flex items-center gap-2 px-4 py-2 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-white rounded-lg transition-all duration-300"
                       >
                         <span
                           id="challenge-emoji"
@@ -329,7 +325,7 @@ export function Chat() {
                       />
                       <button
                         id="send-btn"
-                        class="px-6 py-3 bg-primary hover:bg-primary-light rounded-xl text-white font-semibold transition-all flex items-center gap-2"
+                        class="flex items-center gap-2 px-4 py-2 bg-primary/20 hover:bg-primary/30 border border-primary/40 text-white rounded-lg transition-all duration-300"
                       >
                         <div id="send-icon"></div>
                         Send
@@ -562,14 +558,11 @@ export function Chat() {
   async function startChatWithUser(otherUserId: number) {
     try {
       logger.log("Starting chat with user:", otherUserId);
-      showToast("Creating chat...", "info");
       const chatId = await createChat(user!.id, otherUserId);
       logger.log("Chat created with ID:", chatId);
       await loadMessages(chatId);
-      showToast("Chat ready!", "success");
     } catch (error) {
       logger.error("Failed to create chat:", error);
-      showToast("Failed to create chat", "error");
     }
   }
 
