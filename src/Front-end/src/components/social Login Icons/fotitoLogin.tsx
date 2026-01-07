@@ -6,6 +6,11 @@ interface fotitoIcons {
 export function FotitoLogin({ path, link }: fotitoIcons) {
   const handleClick = () => {
     if (link) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("userId");
+      localStorage.removeItem("tempUserId");
+      localStorage.removeItem("justLoggedIn");
+
       location.href = link;
     }
   };
