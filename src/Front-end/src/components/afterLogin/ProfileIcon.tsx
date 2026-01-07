@@ -6,7 +6,7 @@ import { logger } from "@/utils/logger";
 export function ProfileIcon() {
   const user = getCachedUser();
 
-  
+
   if (!user) {
     const loadingContainer = (
       <div class="flex items-center justify-center p-2">
@@ -88,7 +88,7 @@ export function ProfileIcon() {
     </div>
   ) as HTMLElement;
 
-  
+
   const menuItems = [
     { icon: User, label: "My Profile", href: "/profile" },
     { icon: Mail, label: "Messages", href: "/chat" },
@@ -122,7 +122,7 @@ export function ProfileIcon() {
     });
   }
 
-  
+
   const logoutBtn = container.querySelector("#logout-btn");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", (e) => {
@@ -141,7 +141,7 @@ export function ProfileIcon() {
     }
   }
 
-  
+
   loadUserAvatar(user)
     .then((avatarUrl) => {
       const profileAvatar = container.querySelector(
@@ -151,6 +151,31 @@ export function ProfileIcon() {
         "#dropdown-avatar"
       ) as HTMLImageElement;
 
+      // Add onerror handlers to both avatars
+      if (profileAvatar) {
+        profileAvatar.onerror = () => {
+          const parent = profileAvatar.parentElement;
+          if (parent) {
+            const avatarDiv = document.createElement("div");
+            avatarDiv.className = "rounded-full w-10 h-10 border-2 border-primary/30 group-hover:border-primary transition-all duration-300 bg-primary/20 flex items-center justify-center text-primary font-bold";
+            avatarDiv.textContent = username.charAt(0).toUpperCase();
+            parent.replaceChild(avatarDiv, profileAvatar);
+          }
+        };
+      }
+
+      if (dropdownAvatar) {
+        dropdownAvatar.onerror = () => {
+          const parent = dropdownAvatar.parentElement;
+          if (parent) {
+            const avatarDiv = document.createElement("div");
+            avatarDiv.className = "w-12 h-12 rounded-full border-2 border-primary/40 bg-primary/20 flex items-center justify-center text-primary font-bold text-lg";
+            avatarDiv.textContent = username.charAt(0).toUpperCase();
+            parent.replaceChild(avatarDiv, dropdownAvatar);
+          }
+        };
+      }
+
       if (avatarUrl) {
         if (profileAvatar) {
           profileAvatar.src = avatarUrl;
@@ -159,7 +184,7 @@ export function ProfileIcon() {
           dropdownAvatar.src = avatarUrl;
         }
       } else {
-        
+
         if (profileAvatar) {
           const parent = profileAvatar.parentElement;
           if (parent) {
@@ -182,6 +207,29 @@ export function ProfileIcon() {
     })
     .catch((err) => {
       logger.error("Failed to load avatar:", err);
+      // Handle error case - show fallback for both avatars
+      const profileAvatar = container.querySelector("#profile-avatar");
+      const dropdownAvatar = container.querySelector("#dropdown-avatar");
+
+      if (profileAvatar && profileAvatar.tagName === 'IMG') {
+        const parent = profileAvatar.parentElement;
+        if (parent) {
+          const avatarDiv = document.createElement("div");
+          avatarDiv.className = "rounded-full w-10 h-10 border-2 border-primary/30 group-hover:border-primary transition-all duration-300 bg-primary/20 flex items-center justify-center text-primary font-bold";
+          avatarDiv.textContent = username.charAt(0).toUpperCase();
+          parent.replaceChild(avatarDiv, profileAvatar);
+        }
+      }
+
+      if (dropdownAvatar && dropdownAvatar.tagName === 'IMG') {
+        const parent = dropdownAvatar.parentElement;
+        if (parent) {
+          const avatarDiv = document.createElement("div");
+          avatarDiv.className = "w-12 h-12 rounded-full border-2 border-primary/40 bg-primary/20 flex items-center justify-center text-primary font-bold text-lg";
+          avatarDiv.textContent = username.charAt(0).toUpperCase();
+          parent.replaceChild(avatarDiv, dropdownAvatar);
+        }
+      }
     });
 
   return container;

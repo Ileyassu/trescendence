@@ -15,7 +15,7 @@ export async function showChatNotification(
   data: ChatNotificationData
 ): Promise<void> {
   try {
-    
+
     const urlParams = new URLSearchParams(window.location.search);
     const currentChatId = urlParams.get("chatId");
     if (
@@ -25,7 +25,7 @@ export async function showChatNotification(
       return;
     }
 
-    
+
     let senderName = data.senderName;
     let senderAvatar = data.senderAvatar;
 
@@ -41,10 +41,10 @@ export async function showChatNotification(
       }
     }
 
-    
+
     const notificationKey = `chat-${data.chatId}-${Date.now()}`;
 
-    
+
     const existingNotification = Array.from(activeNotifications.entries()).find(
       ([key]) => key.startsWith(`chat-${data.chatId}-`)
     );
@@ -53,12 +53,12 @@ export async function showChatNotification(
       activeNotifications.delete(existingNotification[0]);
     }
 
-    
+
     const notification = document.createElement("div");
     notification.className = `
-      fixed top-6 right-6 z-[9999] 
-      bg-primary-dark/95 backdrop-blur-xl 
-      border border-primary/30 
+      fixed top-6 right-6 z-[9999]
+      bg-primary-dark/95 backdrop-blur-xl
+      border border-primary/30
       rounded-2xl shadow-2xl shadow-primary/20
       p-4 max-w-sm w-full
       transform translate-x-full opacity-0
@@ -67,16 +67,16 @@ export async function showChatNotification(
       group
     `;
 
-    
+
     const truncatedContent =
       data.content.length > 50
         ? data.content.substring(0, 50) + "..."
         : data.content;
 
-    
+
     const avatarHtml = senderAvatar
-      ? `<img src="${senderAvatar}" alt="${senderName}" class="w-12 h-12 rounded-full object-cover ring-2 ring-primary/30" />`
-      : `<div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-lg ring-2 ring-primary/30">
+      ? `<img src="${senderAvatar}" alt="${senderName}" class="w-12 h-12 rounded-full object-cover ring-2 ring-primary/30 chat-notif-avatar" data-sender-name="${senderName}" />`
+      : `<div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-lg border-2 border-primary/30">
           ${(senderName || "?")[0].toUpperCase()}
         </div>`;
 
@@ -95,7 +95,7 @@ export async function showChatNotification(
             Click to open chat →
           </p>
         </div>
-        <button 
+        <button
           class="flex-shrink-0 text-secondary-text hover:text-white transition-colors p-1 -mr-1 -mt-1"
           data-close-notification
         >
@@ -109,7 +109,7 @@ export async function showChatNotification(
       </div>
     `;
 
-    
+
     if (!document.getElementById("chat-notification-styles")) {
       const style = document.createElement("style");
       style.id = "chat-notification-styles";
@@ -126,27 +126,41 @@ export async function showChatNotification(
     }
 
     document.body.appendChild(notification);
+
+    // Add onerror handler to avatar image if it exists
+    if (senderAvatar) {
+      const avatarImg = notification.querySelector('.chat-notif-avatar') as HTMLImageElement;
+      if (avatarImg) {
+        avatarImg.onerror = () => {
+          const name = avatarImg.dataset.senderName || 'User';
+          avatarImg.outerHTML = `<div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-lg border-2 border-primary/30">
+            ${name[0].toUpperCase()}
+          </div>`;
+        };
+      }
+    }
+
     activeNotifications.set(notificationKey, notification);
 
-    
+
     requestAnimationFrame(() => {
       notification.classList.remove("translate-x-full", "opacity-0");
     });
 
-    
+
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      
+
       if (target.closest("[data-close-notification]")) {
         return;
       }
 
-      
+
       localStorage.setItem("selectedChatId", String(data.chatId));
       window.location.href = `/chat?chatId=${data.chatId}`;
     };
 
-    
+
     const closeBtn = notification.querySelector("[data-close-notification]");
     closeBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -155,12 +169,12 @@ export async function showChatNotification(
 
     notification.addEventListener("click", handleClick);
 
-    
+
     setTimeout(() => {
       removeNotification(notificationKey, notification);
     }, 5000);
 
-    
+
     playNotificationSound();
 
     logger.log(
@@ -183,7 +197,7 @@ function removeNotification(key: string, element: HTMLElement): void {
 
 function playNotificationSound(): void {
   try {
-    
+
     const audioContext = new (window.AudioContext ||
       (window as any).webkitAudioContext)();
     const oscillator = audioContext.createOscillator();
@@ -204,7 +218,7 @@ function playNotificationSound(): void {
     oscillator.start(audioContext.currentTime);
     oscillator.stop(audioContext.currentTime + 0.2);
   } catch (error) {
-    
+
   }
 }
 
@@ -232,7 +246,7 @@ export async function showBrowserNotification(
     return;
   }
 
-  
+
   if (document.visibilityState === "visible") {
     return;
   }
@@ -262,6 +276,6 @@ export async function showBrowserNotification(
     notification.close();
   };
 
-  
+
   setTimeout(() => notification.close(), 5000);
 }

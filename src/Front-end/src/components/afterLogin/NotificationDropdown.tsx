@@ -302,11 +302,41 @@ export function NotificationDropdown() {
               (img as HTMLImageElement).src = reader.result as string;
             };
             reader.readAsDataURL(blob);
+          } else {
+            // Trigger fallback when no image available
+            const imgElement = img as HTMLImageElement;
+            imgElement.onerror?.(new Event('error'));
           }
         })
         .catch(() => {
-          // Keep placeholder on error
+          // Trigger fallback on error
+          const imgElement = img as HTMLImageElement;
+          imgElement.onerror?.(new Event('error'));
         });
+
+      // Add onerror handler to replace with fallback
+      (img as HTMLImageElement).onerror = () => {
+        const imgElement = img as HTMLImageElement;
+        const parentElement = imgElement.parentElement;
+        if (!parentElement) return;
+
+        // Get notification item to find username
+        const notificationItem = imgElement.closest('.notification-item');
+        const senderUsername = imgElement.alt || 'User';
+
+        // Determine if notification is unread for styling
+        const isUnread = notificationItem?.classList.contains('bg-primary/5');
+
+        // Create fallback div
+        const fallback = document.createElement('div');
+        fallback.className = `w-11 h-11 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold border-2 ${
+          isUnread ? 'border-primary/50 ring-2 ring-primary/20' : 'border-gray-600/50'
+        } transition-all duration-200`;
+        fallback.textContent = senderUsername.charAt(0).toUpperCase();
+
+        // Replace img with fallback
+        parentElement.replaceChild(fallback, imgElement);
+      };
     });
   };
 

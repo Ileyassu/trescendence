@@ -510,6 +510,8 @@ export function PongGame() {
             `Tournament match ended. Winner: ${gameData.winner}, My paddle: ${myPaddle}, User won: ${userWon}, Score: ${myScore}-${opponentScore}, Reason: ${gameData.reason}`
           );
 
+          // NOTE: For regular online matches, the backend automatically saves the result
+          // For tournament matches, only the winner should update the tournament bracket
           if (userWon) {
             try {
               await updateMatchResult(
@@ -517,9 +519,9 @@ export function PongGame() {
                 gameData.leftScore,
                 gameData.rightScore
               );
-              gameStatus.textContent += " | Result recorded!";
+              gameStatus.textContent += " | Tournament result recorded!";
               logger.log(
-                `Tournament match ${matchInfo.matchId} result submitted`
+                `Tournament match ${matchInfo.matchId} result submitted to tournament bracket`
               );
             } catch (error: any) {
               logger.error("Failed to submit tournament result:", error);

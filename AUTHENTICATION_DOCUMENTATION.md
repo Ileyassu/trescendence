@@ -259,7 +259,7 @@ async function googleLogin(request, reply) {
   // Generate JWT token
   const jwtToken = request.server.jwt.sign(
     { id: user.id, username: user.username, role: "user" },
-    { expiresIn: "7d" }
+    { expiresIn: "30d" }
   );
 
   // Check if 2FA is enabled
@@ -473,7 +473,7 @@ async function verifyTwoFactorAuth(request, reply) {
     // Generate JWT token
     const jwtToken = request.server.jwt.sign(
       { id: user.id, username: user.username, role: "user" },
-      { expiresIn: "7d" }
+      { expiresIn: "30d" }
     );
 
     return reply.send({
@@ -556,7 +556,7 @@ fastify.decorate("authenticate", async (req, reply) => {
 ```javascript
 const jwtToken = request.server.jwt.sign(
   { id: user.id, username: user.username, role: "user" },
-  { expiresIn: "7d" }
+  { expiresIn: "30d" }
 );
 ```
 
@@ -1705,11 +1705,11 @@ Access to fetch has been blocked by CORS policy
 
 The ft_transcendence authentication system provides a robust, multi-layered security approach with:
 
-✅ **Multiple authentication methods** (password, OAuth2, 2FA)  
-✅ **Industry-standard security practices** (HTTPS, JWT, bcrypt)  
-✅ **Protection against common attacks** (XSS, CSRF, injection)  
-✅ **Rate limiting** to prevent brute force attacks  
-✅ **Flexible OAuth2 integration** with major providers  
+✅ **Multiple authentication methods** (password, OAuth2, 2FA)
+✅ **Industry-standard security practices** (HTTPS, JWT, bcrypt)
+✅ **Protection against common attacks** (XSS, CSRF, injection)
+✅ **Rate limiting** to prevent brute force attacks
+✅ **Flexible OAuth2 integration** with major providers
 ✅ **Optional 2FA** for enhanced security
 
 **Key Files to Reference:**

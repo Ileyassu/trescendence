@@ -402,6 +402,23 @@ export function Profile() {
           "#profile-page-avatar"
         ) as HTMLImageElement;
         if (profileAvatar) {
+          // Add onerror handler to the avatar image
+          profileAvatar.onerror = () => {
+            const parent = profileAvatar.parentElement;
+            if (parent) {
+              const avatarDiv = document.createElement("div");
+              avatarDiv.className = "w-32 h-32 rounded-full border-4 border-primary/30 bg-primary/20 flex items-center justify-center text-primary font-bold text-5xl";
+              avatarDiv.textContent = user.username.charAt(0).toUpperCase();
+
+              // Preserve the trophy badge
+              const badge = parent.querySelector("#trophy-badge");
+              parent.replaceChild(avatarDiv, profileAvatar);
+              if (badge && !parent.contains(badge)) {
+                parent.appendChild(badge);
+              }
+            }
+          };
+
           if (avatarUrl) {
             profileAvatar.src = avatarUrl;
           } else {
@@ -418,6 +435,17 @@ export function Profile() {
       })
       .catch((err) => {
         logger.error("Failed to load profile avatar:", err);
+        // Handle error case - show fallback
+        const profileAvatar = container.querySelector("#profile-page-avatar");
+        if (profileAvatar && profileAvatar.tagName === 'IMG') {
+          const parent = profileAvatar.parentElement;
+          if (parent) {
+            const avatarDiv = document.createElement("div");
+            avatarDiv.className = "w-32 h-32 rounded-full border-4 border-primary/30 bg-primary/20 flex items-center justify-center text-primary font-bold text-5xl";
+            avatarDiv.textContent = user.username.charAt(0).toUpperCase();
+            parent.replaceChild(avatarDiv, profileAvatar);
+          }
+        }
       });
 
 

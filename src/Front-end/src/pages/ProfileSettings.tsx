@@ -305,12 +305,12 @@ export function ProfileSettings() {
                         <img
                           id="settings-avatar"
                           src={profileImg}
-                          alt="Profile"
-                          class="w-20 h-20 rounded-full border-3 border-primary/30 object-cover"
+                          alt={username || "Profile"}
+                          class="w-20 h-20 rounded-full border-3 border-primary/30 object-cover relative z-0"
                         />
                         <label
                           for="avatar-upload"
-                          class="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer"
+                          class="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer z-20"
                         >
                           <span class="text-white text-sm font-medium">
                             Change
@@ -749,15 +749,29 @@ export function ProfileSettings() {
       ) as HTMLImageElement;
 
       if (profileAvatar) {
-        if (avatarUrl) {
-          profileAvatar.src = avatarUrl;
-        } else {
-
+        // Add onerror handler to the avatar image
+        profileAvatar.onerror = () => {
           const parent = profileAvatar.parentElement;
           if (parent) {
             const avatarDiv = document.createElement("div");
             avatarDiv.id = "settings-avatar";
-            avatarDiv.className = "w-20 h-20 rounded-full border-3 border-primary/30 bg-primary/20 flex items-center justify-center text-primary font-bold text-2xl";
+            avatarDiv.className = "w-20 h-20 rounded-full border-3 border-primary/30 bg-primary/20 flex items-center justify-center text-primary font-bold text-2xl relative z-10";
+            avatarDiv.textContent = user.username.charAt(0).toUpperCase();
+
+            // Replace the image
+            parent.replaceChild(avatarDiv, profileAvatar);
+          }
+        };
+
+        if (avatarUrl) {
+          profileAvatar.src = avatarUrl;
+        } else {
+          // No avatar - create fallback immediately
+          const parent = profileAvatar.parentElement;
+          if (parent) {
+            const avatarDiv = document.createElement("div");
+            avatarDiv.id = "settings-avatar";
+            avatarDiv.className = "w-20 h-20 rounded-full border-3 border-primary/30 bg-primary/20 flex items-center justify-center text-primary font-bold text-2xl relative z-10";
             avatarDiv.textContent = user.username.charAt(0).toUpperCase();
             parent.replaceChild(avatarDiv, profileAvatar);
           }
@@ -765,6 +779,18 @@ export function ProfileSettings() {
       }
     } catch (error) {
       logger.error("Failed to load profile image:", error);
+      // Also handle error case
+      const profileAvatar = container.querySelector("#settings-avatar");
+      if (profileAvatar && profileAvatar.tagName === 'IMG') {
+        const parent = profileAvatar.parentElement;
+        if (parent) {
+          const avatarDiv = document.createElement("div");
+          avatarDiv.id = "settings-avatar";
+          avatarDiv.className = "w-20 h-20 rounded-full border-3 border-primary/30 bg-primary/20 flex items-center justify-center text-primary font-bold text-2xl relative z-10";
+          avatarDiv.textContent = user.username.charAt(0).toUpperCase();
+          parent.replaceChild(avatarDiv, profileAvatar);
+        }
+      }
     }
   };
 
@@ -1056,7 +1082,7 @@ export function ProfileSettings() {
             const imgElement = document.createElement("img");
             imgElement.id = "settings-avatar";
             imgElement.alt = "Profile";
-            imgElement.className = "w-20 h-20 rounded-full border-3 border-primary/30 object-cover";
+            imgElement.className = "w-20 h-20 rounded-full border-3 border-primary/30 object-cover relative z-0";
             parent.replaceChild(imgElement, profileAvatar);
             profileAvatar = imgElement;
           }

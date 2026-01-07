@@ -20,6 +20,9 @@ class PongGameRoom {
     this.rightUserId = playerRight.userId;
     this.matchId = null;
 
+    // Flag to prevent duplicate game end processing
+    this.gameEnded = false;
+
     this.state = {
       ballX: 0,
       ballY: 0,
@@ -179,6 +182,15 @@ class PongGameRoom {
   }
   // Handle player disconnect - the disconnected player loses
   async handlePlayerDisconnect(disconnectedSocket) {
+    // Prevent duplicate processing
+    if (this.gameEnded) {
+      console.log(
+        `${time()} ${green}${bold}[PONG]${reset} ${bold}Game already ended, skipping duplicate disconnect handling${reset}`
+      );
+      return;
+    }
+    this.gameEnded = true;
+
     if (this.interval) {
       clearInterval(this.interval);
       this.interval = null;
@@ -200,8 +212,9 @@ class PongGameRoom {
       }-${this.scoreRight}${reset}`
     );
 
-    // Save match result
-    if (this.matchId) {
+    // Save match result only if NOT a tournament match
+    // Tournament matches are saved separately via TournamentService
+    if (this.matchId && !this.isTournament) {
       try {
         await PongService.updateMatchScore(
           this.matchId,
@@ -216,6 +229,12 @@ class PongGameRoom {
       } catch (error) {
         console.error(`${time()} [ERROR] Failed to update match score:`, error);
       }
+    } else if (this.isTournament) {
+      console.log(
+        `${time()} ${green}${bold}[PONG]${reset} ${bold}Tournament match ${
+          this.matchId
+        } completed (disconnect). Winner: ${winner}. Will be saved to tournament table by winner.${reset}`
+      );
     }
 
     // Notify the remaining player (send to both, but disconnected socket will fail gracefully)
@@ -237,12 +256,23 @@ class PongGameRoom {
     );
   }
   async end_game(winner) {
+    // Prevent duplicate processing
+    if (this.gameEnded) {
+      console.log(
+        `${time()} ${green}${bold}[PONG]${reset} ${bold}Game already ended, skipping duplicate end_game call${reset}`
+      );
+      return;
+    }
+    this.gameEnded = true;
+
     if (this.interval) {
       clearInterval(this.interval);
       this.interval = null;
     }
 
-    if (this.matchId) {
+    // Only save to pong_matches if this is NOT a tournament match
+    // Tournament matches are saved separately via TournamentService
+    if (this.matchId && !this.isTournament) {
       try {
         await PongService.updateMatchScore(
           this.matchId,
@@ -259,6 +289,14 @@ class PongGameRoom {
       } catch (error) {
         console.error(`${time()} [ERROR] Failed to update match score:`, error);
       }
+    } else if (this.isTournament) {
+      console.log(
+        `${time()} ${green}${bold}[PONG]${reset} ${bold}Tournament match ${
+          this.matchId
+        } completed. Winner: ${winner}, Score: ${this.scoreLeft}-${
+          this.scoreRight
+        }. Will be saved to tournament table by winner.${reset}`
+      );
     }
 
     this.broadcast({

@@ -119,7 +119,7 @@ function loginUser(username, password, fastify) {
   }
   const token = fastify.jwt.sign(
     { id: user.id, username: user.username, role: "user" },
-    { expiresIn: "24h" }
+    { expiresIn: "30d" }
   );
 
   return {
