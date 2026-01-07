@@ -979,11 +979,6 @@ async function setupTwoFactorAuth(request, reply) {
   console.log(
     `${time()} ${green}${bold}[INFO]${reset} ${bold}2FA setup initiated - User ID: ${id}${reset}`
   );
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Secret generated: ${
-      setupData.secret
-    }`
-  );
   return reply.code(200).send(setupData);
 }
 
@@ -1008,48 +1003,13 @@ async function enableTwoFactorAuth(request, reply) {
   console.log(
     `${time()} ${green}${bold}[DEBUG]${reset} Verifying 2FA code for user ${id}`
   );
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Server time: ${now.toISOString()} (Unix: ${Math.floor(
-      now.getTime() / 1000
-    )})`
-  );
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Secret exists: ${!!user.two_factor_secret}`
-  );
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Secret (first 10 chars): ${user.two_factor_secret?.substring(
-      0,
-      10
-    )}...`
-  );
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Code received: ${code}`
-  );
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Secret length: ${
-      user.two_factor_secret?.length
-    }`
-  );
-
   const expectedToken = Fa2.generateCurrentToken(user.two_factor_secret);
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Expected current token: ${expectedToken}`
-  );
-
   for (let i = -3; i <= 3; i++) {
     const testTime = Math.floor(now.getTime() / 1000) + i * 30;
     const testToken = Fa2.generateTokenAtTime(user.two_factor_secret, testTime);
-    console.log(
-      `${time()} ${green}${bold}[DEBUG]${reset} Token at ${
-        i * 30
-      }s offset: ${testToken}`
-    );
   }
 
   const isValid = Fa2.verify2FAToken(user.two_factor_secret, code);
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Verification result: ${isValid}`
-  );
 
   if (!isValid) throw AuthenticationError("Invalid verification code");
 
@@ -1092,10 +1052,6 @@ async function verifyTwoFactorAuth(request, reply) {
   const { id } = request.params;
   const { token: twoFactorToken } = request.body;
 
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} 2FA Verify - User ID: ${id}, Token: ${twoFactorToken}`
-  );
-
   if (!twoFactorToken) throw ValidationError("2FA token required");
 
   const user = UserService.getUserById(id);
@@ -1104,26 +1060,14 @@ async function verifyTwoFactorAuth(request, reply) {
   console.log(
     `${time()} ${green}${bold}[DEBUG]${reset} User found - 2FA Enabled: ${
       user.two_factor_enabled
-    }, Has Secret: ${!!user.two_factor_secret}`
+    }`
   );
 
   if (!user.two_factor_enabled || !user.two_factor_secret)
     throw ValidationError("2FA is not enabled for this account");
 
   const expectedToken = Fa2.generateCurrentToken(user.two_factor_secret);
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} ⚠️  EXPECTED 2FA TOKEN FOR FRONTEND: ${expectedToken}`
-  );
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Token received from frontend: ${twoFactorToken}`
-  );
-
   const isVerified = Fa2.verify2FAToken(user.two_factor_secret, twoFactorToken);
-
-  console.log(
-    `${time()} ${green}${bold}[DEBUG]${reset} Verification result: ${isVerified}`
-  );
-
   if (isVerified) {
     const jwtToken = request.server.jwt.sign(
       { id: user.id, username: user.username, role: "user" },
