@@ -2,7 +2,7 @@ import { Header } from "@/components/afterLogin/Header";
 import { Sidebar } from "@/components/afterLogin/Sidebar";
 import { createElement, Trophy, Users } from "lucide";
 import { logger } from "@/utils/logger";
-import { getCachedUser } from "@/utils/api";
+import { getCachedUser, loadUserAvatar } from "@/utils/api";
 import { showWaitingQueue } from "@/components/WaitingQueue";
 import {
   Tournament,
@@ -808,7 +808,7 @@ export function Tournaments() {
               <h3 class="text-white font-semibold mb-3">Participants (${
                 participants.length
               })</h3>
-              <div class="space-y-2 max-h-60 overflow-y-auto">
+              <div class="space-y-2 max-h-96 overflow-y-auto custom-scrollbar">
                 ${
                   participants.length > 0
                     ? participants
@@ -818,11 +818,9 @@ export function Tournaments() {
                     <span class="text-secondary-text text-sm w-6">#${
                       i + 1
                     }</span>
-                    ${
-                      p.image_url
-                        ? `<img src="${p.image_url}" class="w-8 h-8 rounded-full object-cover" onerror="this.outerHTML='<div class=\\"w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm\\">${p.username.charAt(0).toUpperCase()}</div>'" />`
-                        : `<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm">${p.username.charAt(0).toUpperCase()}</div>`
-                    }
+                    <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-sm" data-user-id="${p.user_id}">
+                      ${p.username.charAt(0).toUpperCase()}
+                    </div>
                     <span class="text-white font-medium">${p.username}</span>
                     ${
                       p.eliminated
@@ -849,6 +847,34 @@ export function Tournaments() {
       `;
 
       document.body.appendChild(modal);
+
+      // Load participant avatars
+      participants.forEach(async (p) => {
+        const avatarDiv = modal.querySelector(`[data-user-id="${p.user_id}"]`);
+        if (avatarDiv) {
+          try {
+            const avatarUrl = await loadUserAvatar({ id: p.user_id, username: p.username } as any);
+            if (avatarUrl && avatarUrl !== "/media/avatar/avatar.png") {
+              // Create image element
+              const img = document.createElement("img");
+              img.src = avatarUrl;
+              img.alt = p.username;
+              img.className = "w-8 h-8 rounded-full object-cover";
+
+              // Fallback on error
+              img.onerror = () => {
+                avatarDiv.innerHTML = p.username.charAt(0).toUpperCase();
+              };
+
+              // Replace the content with the image
+              avatarDiv.innerHTML = "";
+              avatarDiv.appendChild(img);
+            }
+          } catch (error) {
+            logger.warn(`Failed to load avatar for ${p.username}:`, error);
+          }
+        }
+      });
 
       modal
         .querySelector("#close-details-modal")
